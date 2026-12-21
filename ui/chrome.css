@@ -5,20 +5,6 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 button[data-icon],#dir{min-width:36px;height:36px;padding:8px}
 button.on{background:var(--tint);color:var(--accent)}
 i{display:block;flex:none;width:1px;height:17px;background:#ffffff1c;margin:0 4px}
-header{padding:0 13px;gap:4px;background:#121416;color:var(--dim)}
-header>button{flex:none}
-#tabs{gap:4px;min-width:0;padding:2px}
-#tabs span{display:flex;align-items:center;gap:2px;border:1px solid transparent;border-radius:10px;padding:0 5px 0 2px;color:#a0a5ab;flex:none}
-#tabs span:hover{background:var(--soft)}
-#tabs span.on{border-color:#ffffff0f;background:#25292b;color:#f3f6f6}
-#tabs button{font-size:14px;max-width:182px;padding:0 7px;height:34px;background:transparent}
-#tabs bdi{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#tabs button svg{width:16px;height:16px}
-#tabs span.on button:first-child svg{color:var(--accent)}
-#tabs button+button{width:24px;height:24px;opacity:.38;border-radius:7px}
-#tabs button+button svg{width:14px;height:14px}
-#tabs span.on button+button,#tabs span:hover button+button{opacity:.86}
-#tabs button+button:hover{background:#ffffff14}
 #tools{padding:5px 7px;gap:3px;background:#1b1d20eb;border-color:#ffffff18;box-shadow:0 5px 18px #0003,inset 0 1px #ffffff06;color:#adb2b7}
 #tools button{width:39px;border-radius:20px}
 #tools svg{width:20px;height:20px}
@@ -46,10 +32,6 @@ article.centered textarea,article.centered textarea[dir=auto]:placeholder-shown{
 #status.error:not([hidden]){display:flex;max-width:28%;white-space:normal}
 .quiet footer:has(#status.error:not([hidden])){opacity:1}
 #tools button#align svg{width:19px;height:19px}
-#win{display:flex;gap:2px;margin-left:6px;padding-left:8px;border-left:1px solid #ffffff1c}
-#win button{min-width:32px;width:32px;height:28px;padding:0;border-radius:8px}
-#win svg{width:15px;height:15px;stroke-width:1.5}
-#win #wclose:hover{background:#e5484d;color:#fff}
 #ask:hover{background:#acf2db}
 /* settings dialog */
 #prefs{--sunk:#121416;--line:#ffffff14;--line-strong:#ffffff26;--faint:#6b7178;--accent-soft:#8de8c51a;--accent-ink:#092a21;padding:0;width:min(980px,96vw);height:min(540px,94vh);max-height:94vh;overflow:hidden;background:#17181a}
@@ -179,3 +161,54 @@ article.centered textarea,article.centered textarea[dir=auto]:placeholder-shown{
 #emojisug button[aria-selected=true]{background:var(--tint);color:var(--accent)}
 #emojisug .emo{width:24px;height:24px;font-size:0;flex:none}
 #emojisug code{font:13px ui-monospace,Consolas,monospace;direction:ltr}
+
+/* top bar: menu and assistant on the left, text tabs in the middle, window controls on the right */
+header{direction:ltr;height:42px;padding:0;gap:0;background:#121416;color:var(--dim);transition:opacity .3s,background .3s}
+main{inset:43px 0 70px}
+aside{inset:42px auto 0 0}
+.lead{display:flex;align-items:center;flex:none;gap:2px;padding:0 4px 0 8px}
+#mainmenu,#chat{width:32px;min-width:32px;height:30px;padding:0;border-radius:9px;color:#6b7177}
+#mainmenu{color:var(--dim)}
+#mainmenu:hover,#mainmenu[aria-expanded=true],#chat:hover{background:var(--soft);color:#ebeff2}
+#chat.on{color:var(--accent);background:var(--tint)}
+#mainmenu svg,#chat svg{width:17px;height:17px}
+.strip{flex:1;min-width:0;display:flex;align-items:center;direction:rtl;gap:2px;padding:0 6px;height:100%}
+#tabs{gap:2px;min-width:0;flex:0 1 auto;padding:0}
+.tab{position:relative;flex:0 1 190px;min-width:104px;height:30px;padding:0 12px 0 28px;border-radius:9px;color:var(--dim);font-size:13.5px;justify-content:flex-start}
+.tab bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.tab:hover{background:var(--soft);color:#d4d8dc}
+.tab[aria-selected=true]{background:#1f2225;color:#ebeff2;box-shadow:inset 0 0 0 1px #ffffff0c}
+.tab[aria-selected=true]:after{content:'';position:absolute;bottom:-6px;right:12px;width:16px;height:2px;border-radius:2px 2px 0 0;background:var(--accent)}
+.tab .num{display:none;font:11px/1 'Segoe UI',sans-serif;color:var(--accent);min-width:10px}
+body.ctrl .tab .num{display:inline}
+.tab .x{position:absolute;left:5px;top:5px;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;color:#6b7177;opacity:0}
+.tab .x svg{width:13px;height:13px}
+.tab[aria-selected=true] .x,.tab:hover .x,.tab:focus-visible .x{opacity:1}
+.tab .x:hover{background:#ffffff14;color:#ebeff2}
+#more{height:30px;padding:0 9px;border-radius:9px;color:var(--dim);font-size:13px;flex:none}
+#more:hover,#more[aria-expanded=true]{background:var(--soft);color:#ebeff2}
+#more[hidden]{display:none}
+#new{width:30px;min-width:30px;height:30px;padding:0;border-radius:9px;color:#6b7177;flex:none}
+#new:hover{background:var(--soft);color:#ebeff2}
+#new svg{width:16px;height:16px}
+.space{flex:1;min-width:16px;align-self:stretch}
+#win{display:flex;align-self:stretch;flex:none}
+#win button{width:44px;min-width:44px;height:100%;padding:0;border-radius:0;color:#6b7177}
+#win svg{width:15px;height:15px;stroke-width:1.4}
+#win button:hover{background:#ffffff0d;color:#ebeff2}
+#win #wclose:hover{background:#c4314b;color:#fff}
+body.quiet header:not(:hover){opacity:1;background:transparent;border-color:transparent}
+body.quiet header:not(:hover) :is(.lead,#win,#new,#more,.tab:not([aria-selected=true]),.tab .x){opacity:0;pointer-events:none}
+body.quiet header:not(:hover) .tab[aria-selected=true]{background:transparent;box-shadow:none;color:#6b7177}
+body.quiet header:not(:hover) .tab[aria-selected=true]:after{opacity:0}
+.popmenu{position:fixed;top:46px;left:8px;width:230px;z-index:14;padding:5px;direction:rtl;background:var(--surface);border:1px solid #ffffff1a;border-radius:12px;box-shadow:0 18px 60px #000b;opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .16s,transform .2s,visibility 0s .2s}
+.popmenu.open{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.popmenu button,.popmenu button[data-icon]{width:100%;min-width:0;height:auto;justify-content:flex-start;gap:10px;padding:7px 10px;border-radius:8px;color:#c9ced2;font-size:14px}
+.popmenu button:hover{background:var(--soft);color:#ebeff2}
+.popmenu button.on{color:var(--accent)}
+.popmenu svg{width:16px;height:16px;color:#6b7177}
+.popmenu bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.popmenu kbd{margin-inline-start:auto;font:11.5px/1 'Segoe UI',sans-serif;color:#6b7177;direction:ltr}
+.popmenu hr{border:0;height:1px;background:var(--edge);margin:4px 6px}
+#overflow{max-height:330px;overflow:auto}
+@media (max-width:640px){.tab{min-width:92px;padding:0 10px 0 26px}#win button{width:38px;min-width:38px}}

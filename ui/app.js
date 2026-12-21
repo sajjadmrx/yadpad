@@ -16,6 +16,7 @@ function current(n,t,i){
  n.cursor=[i,t.selectionEnd];tabs();tools();save()
 }
 function tabs(){
+ if(window.maksUI?.drawTabs)return window.maksUI.drawTabs(state.tabs.map(id=>title(state.notes[id])),state.current,i=>openNote(state.tabs[i]),closeTab);
  const bar=$('tabs');bar.replaceChildren();
  state.tabs.forEach((id,i)=>{
  const s=document.createElement('span');bar.append(s);s.classList.toggle('on',i===state.current);
@@ -300,7 +301,10 @@ $('ask').onclick=async()=>{
 $('insert').onclick=()=>{const n=note(),i=n.blocks.length-1;n.blocks[i]+='\n'+reply;n.cursor=[i,n.blocks[i].length];draw()};
 document.addEventListener('keydown',e=>{
  if(!(e.ctrlKey||e.metaKey)||document.querySelector('dialog[open]'))return;
- if(!state)return;if(e.altKey||e.shiftKey||e.isComposing)return;const map={'\u0641':'new','\u062a':'chat','\u0635':'close','\u067e':'split','\\':'split',KeyT:'new',KeyJ:'chat',KeyW:'close',t:'new',j:'chat',Backslash:'split',w:'close'};
+ if(!state)return;
+ // Ctrl+Tab cycles the open notes and Ctrl+1..9 jumps to one (9 is the last).
+ if(!e.altKey&&!e.isComposing&&e.key==='Tab'){e.preventDefault();const n=state.tabs.length;openNote(state.tabs[(state.current+(e.shiftKey?n-1:1))%n]);return}
+ if(!e.altKey&&!e.shiftKey&&!e.isComposing&&/^[1-9]$/.test(e.key)){e.preventDefault();const i=e.key==='9'?state.tabs.length-1:+e.key-1;if(i<state.tabs.length)openNote(state.tabs[i]);return}if(e.altKey||e.shiftKey||e.isComposing)return;const map={KeyN:'new',KeyK:'library',Comma:'settings','\u0641':'new','\u062a':'chat','\u0635':'close','\u067e':'split','\\':'split',KeyT:'new',KeyJ:'chat',KeyW:'close',t:'new',j:'chat',Backslash:'split',w:'close'};
  const cmd=map[e.code]||map[e.key.toLowerCase()];if(!cmd)return;e.preventDefault();
  if(cmd==='close')closeTab(state.current);else $(cmd).click()
 },true); async function start(){

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yad title bar: text tabs, round 2</title>
+<style>
+:root{--bg:#101112;--bar:#121416;--text:#ebeff2;--dim:#9ca3aa;--faint:#6b7177;--accent:#8de8c5;--tint:#8de8c514;--edge:#ffffff14;--soft:#ffffff0a;--surface:#191b1d;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#08090a;color:var(--text);font:14px/1.6 Vazirmatn,'Segoe UI',Tahoma,sans-serif;display:flex;flex-direction:column;align-items:center;gap:16px;padding:24px 12px 40px}
+button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;transition:background .15s,color .15s,opacity .2s}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+
+/* mock controls (not part of the design) */
+.mock{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font:13px/1 'Segoe UI',sans-serif;direction:ltr}
+.mock button{padding:8px 12px;border-radius:9px;border:1px solid #ffffff1a;color:#c3c8cc}
+.mock button[aria-pressed=true]{background:#ffffff12;color:#fff;border-color:#ffffff30}
+.mock .sep{width:10px}
+.note{max-width:900px;color:#7d848a;font:12.5px/1.6 'Segoe UI',sans-serif;direction:ltr;text-align:center;margin:0}
+
+.win{width:min(1040px,100%);height:520px;background:var(--bg);border:1px solid #ffffff12;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 30px 80px #000a}
+.win.w600{width:600px}
+
+/* ---------- the bar ---------- */
+header{height:42px;flex:none;display:flex;align-items:center;direction:ltr;background:var(--bar);position:relative;z-index:2;transition:background .3s}
+.lead,.tail{display:flex;align-items:center;flex:none}
+.lead{padding:0 4px 0 8px;gap:2px}
+.mark{width:32px;height:30px;padding:0;border-radius:9px;color:var(--dim)}
+.mark svg{width:18px;height:18px}
+.mark i{width:6px;height:6px;border-radius:50%;background:var(--accent);opacity:.85}
+.mark:hover,.mark[aria-expanded=true]{background:var(--soft);color:var(--text)}
+.ico{width:32px;height:30px;border-radius:9px;color:var(--faint)}
+.ico:hover{background:var(--soft);color:var(--text)}
+.ico.on{color:var(--accent);background:var(--tint)}
+.ico svg{width:17px;height:17px}
+
+/* the strip: tabs are the content of the bar */
+.strip{flex:1;min-width:0;display:flex;align-items:center;direction:rtl;gap:2px;padding:0 6px;height:100%}
+.tabs{display:flex;align-items:center;gap:2px;min-width:0;flex:0 1 auto;overflow:visible}
+.tab{position:relative;flex:0 1 190px;min-width:104px;height:30px;border-radius:9px;color:var(--dim);font-size:13.5px;padding:0 12px 0 28px;justify-content:flex-start}
+.tab bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.tab:hover{background:var(--soft);color:#d4d8dc}
+.tab[aria-selected=true]{background:#1f2225;color:var(--text);box-shadow:inset 0 0 0 1px #ffffff0c}
+.tab[aria-selected=true]:after{content:'';position:absolute;bottom:-6px;right:12px;width:16px;height:2px;border-radius:2px 2px 0 0;background:var(--accent)}
+.tab .num{display:none;font:11px/1 'Segoe UI',sans-serif;color:var(--accent);min-width:10px}
+.win.ctrl .tab .num{display:inline}
+.x{position:absolute;left:5px;top:5px;width:20px;height:20px;border-radius:6px;color:var(--faint);opacity:0}
+.x svg{width:13px;height:13px}
+.tab[aria-selected=true] .x,.tab:hover .x,.x:focus-visible{opacity:1}
+.x:hover{background:#ffffff14;color:var(--text)}
+.more{height:30px;padding:0 9px;border-radius:9px;color:var(--dim);font-size:13px;flex:none}
+.more:hover,.more[aria-expanded=true]{background:var(--soft);color:var(--text)}
+.more[hidden]{display:none}
+.add{width:30px;height:30px;border-radius:9px;color:var(--faint);flex:none}
+.add:hover{background:var(--soft);color:var(--text)}
+.add svg{width:16px;height:16px}
+.drag{flex:1;min-width:16px;align-self:stretch}
+
+.wc{width:44px;height:42px;color:var(--faint);border-radius:0}
+.wc svg{width:15px;height:15px;stroke-width:1.4}
+.wc:hover{background:#ffffff0d;color:var(--text)}
+.wc.close:hover{background:#c4314b;color:#fff}
+
+/* quiet: while typing the bar fades, the active title stays faint */
+.lead,.tail,.add,.more,.tab:not([aria-selected=true]),.tab[aria-selected=true]:after,.tab .x{transition:opacity .35s}
+.win.quiet header{background:transparent}
+.win.quiet .lead,.win.quiet .tail,.win.quiet .add,.win.quiet .more,.win.quiet .tab:not([aria-selected=true]),.win.quiet .tab[aria-selected=true]:after,.win.quiet .tab .x{opacity:0;pointer-events:none}
+.win.quiet .tab[aria-selected=true]{background:transparent;box-shadow:none;color:var(--faint)}
+
+/* popovers */
+.pop,.menu{position:absolute;top:46px;opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .16s,transform .2s var(--ease);background:var(--surface);border:1px solid #ffffff1a;border-radius:12px;box-shadow:0 18px 60px #000b;direction:rtl;padding:5px;z-index:4}
+.pop.open,.menu.open{opacity:1;transform:none;pointer-events:auto}
+.menu{width:230px}
+.menu button,.pop .go{width:100%;justify-content:flex-start;padding:7px 10px;border-radius:8px;color:#c9ced2;gap:10px;min-width:0}
+.menu button:hover,.pop .go:hover,.pop .go.sel{background:var(--soft);color:var(--text)}
+.menu svg{width:16px;height:16px;color:var(--faint)}
+.menu hr{border:0;height:1px;background:var(--edge);margin:4px 6px}
+.menu bdi,.pop bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#overflow{max-height:330px;overflow:auto}
+#overflow .num{font:11px/1 'Segoe UI',sans-serif;color:var(--faint);margin-inline-start:auto}
+kbd{font:11.5px/1 'Segoe UI',sans-serif;color:var(--faint);margin-inline-start:auto;direction:ltr}
+.pop{left:50%;width:min(420px,calc(100% - 24px));transform:translate(-50%,-4px)}
+.pop.open{transform:translate(-50%,0)}
+.pop input{width:100%;background:transparent;border:0;border-bottom:1px solid var(--edge);color:var(--text);font:inherit;padding:9px 10px 11px;margin-bottom:4px}
+.pop input::placeholder{color:var(--faint)}
+.pop small{margin-inline-start:auto;color:var(--faint);font-size:12px;flex:none}
+
+/* page */
+main{flex:1;display:flex;direction:rtl;min-height:0}
+.paper{flex:1;padding:52px 12% 0;color:#d7dce0;font-size:17px;line-height:2;overflow:hidden}
+.paper h1{font-size:26px;font-weight:700;margin:0 0 14px;color:var(--text)}
+.paper p{margin:0 0 14px;color:#b9bfc4}
+aside{width:300px;flex:none;border-right:1px solid var(--edge);background:#141618;display:none;padding:18px;color:var(--dim);font-size:13px}
+.win.chat aside{display:block}
+.toast{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:#1d2023;border:1px solid var(--edge);border-radius:9px;padding:5px 12px;font:12px/1.4 'Segoe UI',sans-serif;color:var(--dim);direction:ltr;opacity:0;transition:opacity .2s}
+.toast.show{opacity:1}
+
+/* small windows */
+.win.w600 .mark span{display:none}
+.win.w600 .tab{min-width:92px;padding:0 10px 0 26px}
+.win.w600 .wc{width:38px}
+.win.w600 .paper{padding:36px 7% 0}
+.win.w600 aside{display:none}
+@media (max-width:640px){
+ .mark span{display:none}
+ .tab{min-width:92px;padding:0 10px 0 26px}
+ .wc{width:38px}
+ .paper{padding:36px 6% 0}
+}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="mock" role="toolbar" aria-label="Mockup states">
+ <button data-n="1">1 tab</button>
+ <button data-n="5" aria-pressed="true">5 tabs</button>
+ <button data-n="14">14 tabs</button>
+ <button id="mQuiet">While typing</button>
+ <button id="mW">600px window</button>
+ <span class="sep"></span>
+ <button data-key="next">Ctrl+Tab</button>
+ <button data-key="prev">Ctrl+Shift+Tab</button>
+ <button data-key="3">Ctrl+3</button>
+</div>
+
+<div class="win" id="win">
+ <header data-tauri-drag-region>
+  <div class="lead">
+   <button class="mark" id="markBtn" aria-haspopup="menu" aria-expanded="false" title="منو" aria-label="منو"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+   <button class="ico" id="chatBtn" title="دستیار  Ctrl+J" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M10 4Q9 12 2 13q7 1 8 9 1-8 8-9-7-1-8-9ZM19 2v6m-3-3h6"/></svg></button>
+  </div>
+
+  <div class="strip" id="strip">
+   <div class="tabs" id="tabs" role="tablist" aria-label="یادداشت‌های باز"></div>
+   <button class="more" id="moreBtn" aria-haspopup="menu" aria-expanded="false" hidden></button>
+   <button class="add" id="addBtn" title="یادداشت تازه  Ctrl+T"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+   <div class="drag" data-tauri-drag-region></div>
+  </div>
+
+  <div class="tail">
+   <button class="wc" title="کوچک کردن"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+   <button class="wc" title="بزرگ کردن"><svg viewBox="0 0 24 24"><path d="M6 6h12v12H6Z"/></svg></button>
+   <button class="wc close" title="بستن"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+ </header>
+
+ <div class="menu" id="menu" role="menu" style="left:8px">
+  <button role="menuitem" id="menuFind"><svg viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM15 4v16M18 8h.1M18 11h.1"/></svg>همه‌ی یادداشت‌ها<kbd>Ctrl+K</kbd></button>
+  <button role="menuitem"><svg viewBox="0 0 24 24"><path d="M4 4h16q1 0 1 1v14q0 1-1 1H4q-1 0-1-1V5q0-1 1-1ZM12 4v16"/></svg>کنار هم<kbd>Ctrl+\</kbd></button>
+  <hr>
+  <button role="menuitem"><svg viewBox="0 0 24 24"><path d="M10 2.5h4l.7 2.3 2 .9 2.1-1.1 2.3 3.7-1.8 1.8v3.8l1.8 1.8-2.3 3.7-2.1-1.1-2 .9-.7 2.3h-4l-.7-2.3-2-.9-2.1 1.1-2.3-3.7 1.8-1.8v-3.8L2.9 8.3l2.3-3.7 2.1 1.1 2-.9ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Z"/></svg>تنظیمات</button>
+ </div>
+
+ <div class="menu" id="overflow" role="menu"></div>
+
+ <div class="pop" id="pop" role="dialog" aria-label="یادداشت‌ها">
+  <input id="find" placeholder="بگرد یا اسم یادداشت تازه رو بنویس" aria-label="جستجو">
+  <div id="results"></div>
+ </div>
+
+ <main>
+  <aside>دستیار اینجا باز می‌شه</aside>
+  <section class="paper"><h1 id="h1"></h1><p>امروز صبح زودتر بیدار شدم و یه چای گذاشتم. هوا هنوز سرده ولی نور خوبی از پنجره میاد تو. می‌خوام این هفته رو با یه فهرست کوتاه شروع کنم، نه بیشتر از پنج کار.</p><p>اول از همه، جواب ایمیل‌هایی که از هفته‌ی پیش موندن. بعد یه سر به کتابخونه.</p></section>
+ </main>
+ <div class="toast" id="toast"></div>
+</div>
+
+<p class="note">Every open note is a text tab, one click to switch. Close shows on the active tab and on hover. When tabs reach their minimum width the extras go into a «+N» menu (the active tab always stays visible). Hold Ctrl to see tab numbers; Ctrl+1..9 jumps, Ctrl+Tab / Ctrl+Shift+Tab cycles (the browser may keep Ctrl+Tab for itself, so the buttons above simulate it). Ctrl+T new, Ctrl+W close, Ctrl+K search all notes, Ctrl+J assistant.</p>
+
+<script>
+const $=id=>document.getElementById(id);
+const POOL=['فهرست خرید','یادداشت‌های جلسه‌ی برنامه‌ریزی سه‌ماهه‌ی تیم طراحی و محصول برای پاییز','ایده‌های داستان','کتاب‌هایی که باید بخونم','نامه به مامان','دستور پخت کوکو','سفر شمال','کارهای این هفته','حرف‌های جلسه با سارا','شعرهای نیمه‌کاره','هزینه‌های خونه','فیلم‌هایی که دیدم','کلاس زبان','بی‌نام'];
+const RECENT=[['خاطرات دبستان','دیروز'],['برنامه‌ی ورزش','۳ روز پیش'],['هدیه‌ی تولد','هفته‌ی پیش']];
+const fa=n=>n.toLocaleString('fa');
+const X='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+const win=$('win');
+let open=POOL.slice(0,5),active=1,visible=[];
+
+function layout(){
+ // how many tabs fit at their minimum width
+ const strip=$('strip'),minW=parseFloat(getComputedStyle(document.querySelector('.tab')||document.body).minWidth)||104;
+ const room=strip.clientWidth-12-34-60-16; // padding, add button, «+N», drag space
+ let fit=Math.max(1,Math.floor((room+2)/(minW+2)));
+ if(open.length*(minW+2)<=room+60)fit=open.length;
+ visible=open.map((_,i)=>i).slice(0,fit);
+ if(!visible.includes(active)&&visible.length)visible[visible.length-1]=active;
+ return fit;
+}
+function render(){
+ const t=$('tabs');t.innerHTML='';
+ // first pass with a dummy so min-width is readable
+ if(!t.firstChild){const d=document.createElement('button');d.className='tab';t.append(d)}
+ layout();t.innerHTML='';
+ visible.forEach(i=>{
+  const b=document.createElement('button');b.className='tab';b.role='tab';b.ariaSelected=i===active;b.tabIndex=i===active?0:-1;b.dataset.i=i;b.title=open[i];
+  b.innerHTML=`${i<9?`<span class="num">${fa(i+1)}</span>`:''}<bdi>${open[i]}</bdi><span class="x" role="button" tabindex="-1" aria-label="ببند" title="ببند  Ctrl+W">${X}</span>`;
+  b.onclick=e=>{if(e.target.closest('.x')){closeTab(i)}else go(i)};
+  b.onauxclick=e=>{if(e.button===1)closeTab(i)};
+  t.append(b);
+ });
+ const hidden=open.map((_,i)=>i).filter(i=>!visible.includes(i));
+ const m=$('moreBtn');m.hidden=!hidden.length;m.innerHTML='<bdi dir=ltr>+'+fa(hidden.length)+'</bdi>';m.title=fa(hidden.length)+' یادداشت دیگه';
+ $('overflow').innerHTML='';
+ hidden.forEach(i=>{const b=document.createElement('button');b.role='menuitem';b.innerHTML=`<bdi>${open[i]}</bdi>${i<9?`<span class="num">Ctrl+${i+1}</span>`:''}`;b.onclick=()=>{go(i);closeAll()};$('overflow').append(b)});
+ $('h1').textContent=open[active]||'';
+}
+function go(i){if(i<0||i>=open.length)return;active=i;render();document.querySelector('.tab[aria-selected=true]')?.focus({preventScroll:true})}
+function closeTab(i){if(open.length===1){open=['بی‌نام'];active=0;render();return}open.splice(i,1);if(active>=i&&active>0)active--;render()}
+function add(name='بی‌نام'){open.push(name);active=open.length-1;render()}
+function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),900)}
+function closeAll(){['menu','overflow','pop'].forEach(id=>$(id).classList.remove('open'));$('markBtn').ariaExpanded=$('moreBtn').ariaExpanded='false'}
+function openPop(){closeAll();$('pop').classList.add('open');$('find').value='';fill('');setTimeout(()=>$('find').focus(),0)}
+function fill(q){
+ const r=$('results');r.innerHTML='';
+ const items=[...open.map((n,i)=>[n,i===active?'باز، همین':'باز',()=>go(i)]),...RECENT.map(([n,w])=>[n,w,()=>add(n)])].filter(([n])=>!q||n.includes(q));
+ items.forEach(([n,w,f],k)=>{const b=document.createElement('button');b.className='go'+(k===0?' sel':'');b.innerHTML=`<bdi>${n}</bdi><small>${w}</small>`;b.onclick=()=>{f();closeAll()};r.append(b)});
+ if(q&&!items.length){const b=document.createElement('button');b.className='go sel';b.innerHTML=`<bdi>بساز: ${q}</bdi><kbd>Enter</kbd>`;b.onclick=()=>{add(q);closeAll()};r.append(b)}
+}
+$('find').oninput=e=>fill(e.target.value.trim());
+$('find').onkeydown=e=>{if(e.key==='Enter'){$('results').querySelector('.go')?.click()}};
+$('addBtn').onclick=()=>add();
+$('markBtn').onclick=e=>{e.stopPropagation();const o=!$('menu').classList.contains('open');closeAll();$('menu').classList.toggle('open',o);$('markBtn').ariaExpanded=o};
+$('menuFind').onclick=e=>{e.stopPropagation();openPop()};
+$('moreBtn').onclick=e=>{e.stopPropagation();const o=!$('overflow').classList.contains('open');closeAll();
+ const w=win.getBoundingClientRect(),r=$('moreBtn').getBoundingClientRect();$('overflow').style.left=Math.max(8,r.right-w.left-230)+'px';
+ $('overflow').classList.toggle('open',o);$('moreBtn').ariaExpanded=o};
+const chat=()=>{const on=win.classList.toggle('chat');$('chatBtn').classList.toggle('on',on);$('chatBtn').ariaPressed=on};
+$('chatBtn').onclick=chat;
+document.addEventListener('click',e=>{if(!e.target.closest('.menu,.pop'))closeAll()});
+
+// arrow keys inside the tablist (RTL: left = next)
+$('tabs').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();go(Math.min(open.length-1,active+1))}if(e.key==='ArrowRight'){e.preventDefault();go(Math.max(0,active-1))}});
+
+function key(k){
+ if(k==='next')go((active+1)%open.length);
+ else if(k==='prev')go((active-1+open.length)%open.length);
+ else{const n=+k;go(n===9?open.length-1:n-1)}
+}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Control')win.classList.add('ctrl');
+ if(e.key==='Escape'){closeAll();win.classList.remove('quiet');return}
+ if(!e.ctrlKey)return;
+ const k=e.key.toLowerCase();
+ if(e.key==='Tab'){e.preventDefault();key(e.shiftKey?'prev':'next');toast(e.shiftKey?'Ctrl+Shift+Tab':'Ctrl+Tab')}
+ else if(/^[1-9]$/.test(e.key)){e.preventDefault();key(e.key);toast('Ctrl+'+e.key)}
+ else if(k==='t'){e.preventDefault();add()}
+ else if(k==='w'){e.preventDefault();closeTab(active)}
+ else if(k==='k'){e.preventDefault();openPop()}
+ else if(k==='j'){e.preventDefault();chat()}
+});
+document.addEventListener('keyup',e=>{if(e.key==='Control')win.classList.remove('ctrl')});
+window.addEventListener('blur',()=>win.classList.remove('ctrl'));
+
+// mock controls
+document.querySelectorAll('.mock [data-n]').forEach(b=>b.onclick=e=>{e.stopPropagation();
+ document.querySelectorAll('.mock [data-n]').forEach(x=>x.ariaPressed=x===b);
+ const n=+b.dataset.n;open=POOL.slice(0,n);active=n===1?0:1;closeAll();render()});
+document.querySelectorAll('.mock [data-key]').forEach(b=>b.onclick=e=>{e.stopPropagation();key(b.dataset.key);toast(b.textContent)});
+$('mQuiet').onclick=e=>{e.stopPropagation();const on=win.classList.toggle('quiet');e.currentTarget.ariaPressed=on};
+$('mW').onclick=e=>{e.stopPropagation();const on=win.classList.toggle('w600');e.currentTarget.ariaPressed=on;render()};
+window.addEventListener('resize',render);
+render();
+</script>
+</body>
+</html>

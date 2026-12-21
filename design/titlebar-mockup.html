@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>یاد · طرح نوار بالا</title>
+<style>
+:root{--text:#ebeff2;--dim:#9ca3aa;--faint:#6b7178;--accent:#8de8c5;--line:#ffffff14}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#0a0b0c;color:var(--text);font:14px/1.7 'Vazirmatn','Segoe UI',Tahoma,sans-serif;color-scheme:dark;display:grid;place-content:center;gap:18px;padding:24px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;border-radius:9px;display:inline-flex;align-items:center;justify-content:center}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pick{display:flex;gap:6px;padding:4px;border:1px solid var(--line);border-radius:12px;width:max-content}
+.pick button{padding:5px 14px;color:var(--dim);font-size:13px}
+.pick button[aria-pressed=true]{background:#293732;color:var(--accent)}
+.win{direction:ltr;width:min(900px,94vw);height:230px;background:#101112;border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative}
+.bar{height:46px;display:flex;align-items:center;gap:4px;padding:0 10px;color:var(--dim);border-bottom:1px solid var(--line);background:#121416}
+.bar .grow{flex:1}
+.ic{width:34px;height:34px}
+.ic:hover{background:#ffffff0d;color:var(--text)}
+.sep{width:1px;height:16px;background:#ffffff1c;margin:0 5px}
+.tab{display:flex;align-items:center;gap:6px;height:34px;padding:0 8px 0 4px;border:1px solid #ffffff0f;border-radius:10px;background:#25292b;color:var(--text)}
+.tab small{width:24px;height:24px;opacity:.7}
+.tab svg{color:var(--accent);width:16px;height:16px}
+.title,.tabs,.tab{direction:rtl}
+.title{color:var(--dim);max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.title b{color:var(--text);font-weight:500}
+.wc{display:flex;margin-inline-start:6px}
+.wc .ic{width:38px;color:var(--faint)}
+.hint{color:var(--faint);font-size:12.5px;max-width:900px}
+[hidden]{display:none!important}
+.hoverable .ic.opt{opacity:0;transition:opacity .15s}
+.hoverable:hover .ic.opt,.hoverable:focus-within .ic.opt{opacity:1}
+.tabs{display:flex;gap:2px;align-items:center}
+.tabs button.t{height:32px;padding:0 12px;color:var(--faint);border-radius:9px}
+.tabs button.t[aria-current=true]{color:var(--text);background:#ffffff0d}
+</style>
+</head>
+<body>
+<div class="pick" role="group"><button data-v="now" aria-pressed="true">الان</button><button data-v="one" aria-pressed="false">پیشنهاد، یک یادداشت</button><button data-v="many" aria-pressed="false">پیشنهاد، چند یادداشت</button></div>
+
+<!-- now -->
+<div class="win" data-v="now">
+  <div class="bar">
+    <button class="ic" aria-label="تنظیمات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M10 2.5h4l.7 2.3 2 .9 2.1-1.1 2.3 3.7-1.8 1.8v3.8l1.8 1.8-2.3 3.7-2.1-1.1-2 .9-.7 2.3h-4l-.7-2.3-2-.9-2.1 1.1-2.3-3.7 1.8-1.8v-3.8L2.9 8.3l2.3-3.7 2.1 1.1 2-.9Z"/></svg></button>
+    <i class="sep"></i>
+    <button class="ic" aria-label="دستیار"><svg viewBox="0 0 24 24"><path d="M10 4Q9 12 2 13q7 1 8 9 1-8 8-9-7-1-8-9ZM19 2v6m-3-3h6"/></svg></button>
+    <button class="ic" aria-label="تقسیم"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg></button>
+    <div class="grow"></div>
+    <button class="ic" aria-label="جدید"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+    <span class="tab"><small class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></small>یلداتون مبارک<svg viewBox="0 0 24 24"><path d="M6 3h12v10l-6 6H6Z"/></svg></span>
+    <i class="sep"></i>
+    <button class="ic" aria-label="یادداشت‌ها"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></button>
+    <i class="sep"></i>
+    <div class="wc"><button class="ic"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12"/></svg></button><button class="ic"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  </div>
+</div>
+
+<!-- one note -->
+<div class="win hoverable" data-v="one" hidden>
+  <div class="bar">
+    <button class="ic opt" aria-label="تنظیمات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M10 2.5h4l.7 2.3 2 .9 2.1-1.1 2.3 3.7-1.8 1.8v3.8l1.8 1.8-2.3 3.7-2.1-1.1-2 .9-.7 2.3h-4l-.7-2.3-2-.9-2.1 1.1-2.3-3.7 1.8-1.8v-3.8L2.9 8.3l2.3-3.7 2.1 1.1 2-.9Z"/></svg></button>
+    <button class="ic opt" aria-label="دستیار"><svg viewBox="0 0 24 24"><path d="M10 4Q9 12 2 13q7 1 8 9 1-8 8-9-7-1-8-9ZM19 2v6m-3-3h6"/></svg></button>
+    <button class="ic opt" aria-label="تقسیم"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg></button>
+    <div class="grow"></div>
+    <span class="title"><b>یلداتون مبارک</b></span>
+    <div class="grow"></div>
+    <button class="ic opt" aria-label="یادداشت‌ها"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></button>
+    <button class="ic opt" aria-label="یادداشت جدید"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+    <div class="wc"><button class="ic"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12"/></svg></button><button class="ic"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  </div>
+</div>
+
+<!-- many notes -->
+<div class="win hoverable" data-v="many" hidden>
+  <div class="bar">
+    <button class="ic opt" aria-label="تنظیمات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M10 2.5h4l.7 2.3 2 .9 2.1-1.1 2.3 3.7-1.8 1.8v3.8l1.8 1.8-2.3 3.7-2.1-1.1-2 .9-.7 2.3h-4l-.7-2.3-2-.9-2.1 1.1-2.3-3.7 1.8-1.8v-3.8L2.9 8.3l2.3-3.7 2.1 1.1 2-.9Z"/></svg></button>
+    <button class="ic opt" aria-label="دستیار"><svg viewBox="0 0 24 24"><path d="M10 4Q9 12 2 13q7 1 8 9 1-8 8-9-7-1-8-9ZM19 2v6m-3-3h6"/></svg></button>
+    <button class="ic opt" aria-label="تقسیم"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg></button>
+    <div class="grow"></div>
+    <div class="tabs"><button class="t" aria-current="true">یلداتون مبارک</button><button class="t">لیست خرید</button><button class="t">ایده‌ها</button></div>
+    <div class="grow"></div>
+    <button class="ic opt" aria-label="یادداشت‌ها"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></button>
+    <button class="ic opt" aria-label="یادداشت جدید"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+    <div class="wc"><button class="ic"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12"/></svg></button><button class="ic"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  </div>
+</div>
+
+<p class="hint" id="hint"></p>
+<script>
+const hints={
+ now:'الان: ۱۱ تا آیکون و جداکننده با هم دیده می‌شن و تب همیشه با آیکون و دکمهٔ بستن نشون داده می‌شه، حتی وقتی فقط یه یادداشت داری.',
+ one:'یک یادداشت: فقط اسم یادداشت وسط می‌مونه. آیکون‌های تنظیمات، دستیار، تقسیم، فهرست و جدید فقط وقتی موس روی نوار می‌ره پیدا می‌شن. آیکون تب و دکمهٔ بستن حذف شده.',
+ many:'چند یادداشت: تب‌ها فقط اسم دارن و تب فعال با یه پس‌زمینهٔ ساده مشخص می‌شه. دکمهٔ بستن فقط روی تب فعال با موس نشون داده می‌شه.'
+};
+const set=v=>{
+ document.querySelectorAll('.win').forEach(w=>w.hidden=w.dataset.v!==v);
+ document.querySelectorAll('.pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+ document.getElementById('hint').textContent=hints[v];
+};
+document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>set(b.dataset.v));
+set('now');
+</script>
+</body>
+</html>

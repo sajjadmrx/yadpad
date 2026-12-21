@@ -16,6 +16,7 @@ const paths={
  chat:'M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8 9h8M8 12.5h5',
  eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
  chevron:'m6 9 6 6 6-6',
+ menu:'M4 6h16M4 12h16M4 18h16',
  smile:'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18ZM8.5 14.5q3.5 3.5 7 0M9 9.5h.01M15 9.5h.01',
  send:'M12 20V4M5 11l7-7 7 7',insert:'M21 5v8H4m6-6-6 6 6 6'
 };
@@ -132,6 +133,66 @@ function providers(){
  $('modelCount').textContent=state.models.length?fa(state.models.length)+' مدل':'';
  filterModels()
 }
+const faNum=n=>n.toLocaleString('fa');
+let lastTabs=null;
+function closeMenus(){
+ for(const id of ['mainpop','overflow'])$(id).classList.remove('open');
+ $('mainmenu').setAttribute('aria-expanded','false');$('more').setAttribute('aria-expanded','false')
+}
+// Text tabs. Tabs shrink to a minimum width, the rest go into the +N menu; the current tab always stays visible.
+function drawTabs(titles,current,go,close){
+ lastTabs=[titles,current,go,close];
+ const bar=$('tabs'),min=innerWidth<=640?94:106;
+ const room=bar.parentNode.clientWidth-12-34-60-16;
+ let fit=Math.max(1,Math.floor(room/min));
+ if(titles.length*min<=room+60)fit=titles.length;
+ const shown=titles.map((_,i)=>i).slice(0,fit);
+ if(!shown.includes(current)&&shown.length)shown[shown.length-1]=current;
+ bar.replaceChildren();
+ for(const i of shown){
+  const b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');b.title=titles[i];
+  b.setAttribute('aria-selected',String(i===current));
+  if(i<9){const n=document.createElement('span');n.className='num';n.textContent=faNum(i+1);b.append(n)}
+  const t=document.createElement('bdi');t.textContent=titles[i];b.append(t);
+  const x=document.createElement('span');x.className='x';x.setAttribute('role','button');x.title='بستن تب  Ctrl+W';x.setAttribute('aria-label','بستن تب');
+  decorate(x,'x');b.append(x);
+  b.onclick=e=>{if(e.target.closest('.x'))close(i);else go(i)};
+  b.onauxclick=e=>{if(e.button===1)close(i)};
+  bar.append(b);
+  if(i===current)b.scrollIntoView?.({block:'nearest',inline:'nearest'})
+ }
+ const hidden=titles.map((_,i)=>i).filter(i=>!shown.includes(i));
+ const more=$('more');more.hidden=!hidden.length;more.replaceChildren();
+ const count=document.createElement('bdi');count.dir='ltr';count.textContent='+'+faNum(hidden.length);more.append(count);
+ more.title=faNum(hidden.length)+' یادداشت دیگه';
+ $('overflow').replaceChildren();
+ for(const i of hidden){
+  const b=document.createElement('button');b.setAttribute('role','menuitem');
+  const t=document.createElement('bdi');t.textContent=titles[i];b.append(t);
+  if(i<9){const k=document.createElement('kbd');k.textContent='Ctrl+'+(i+1);b.append(k)}
+  b.onclick=()=>{closeMenus();go(i)};$('overflow').append(b)
+ }
+}
+function menus(){
+ $('mainmenu').onclick=e=>{
+  e.stopPropagation();const open=!$('mainpop').classList.contains('open');
+  closeMenus();$('mainpop').classList.toggle('open',open);$('mainmenu').setAttribute('aria-expanded',String(open))
+ };
+ $('mainpop').onclick=()=>closeMenus();
+ $('more').onclick=e=>{
+  e.stopPropagation();const open=!$('overflow').classList.contains('open');closeMenus();
+  const r=$('more').getBoundingClientRect();$('overflow').style.left=Math.max(8,Math.min(innerWidth-238,r.right-230))+'px';
+  $('overflow').classList.toggle('open',open);$('more').setAttribute('aria-expanded',String(open))
+ };
+ document.addEventListener('click',e=>{if(!e.target.closest('.popmenu'))closeMenus()});
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&document.querySelector('.popmenu.open')){e.preventDefault();closeMenus()}
+  if(e.key==='Control')document.body.classList.add('ctrl')
+ },true);
+ document.addEventListener('keyup',e=>{if(e.key==='Control')document.body.classList.remove('ctrl')});
+ window.addEventListener('blur',()=>document.body.classList.remove('ctrl'));
+ window.addEventListener('resize',()=>{if(lastTabs)drawTabs(...lastTabs)})
+}
 function windowControls(){
  const w=window.__TAURI__?.window?.getCurrentWindow?.();if(!w)return;
  const sync=async()=>{const m=await w.isMaximized();decorate($('wmax'),m?'restore':'max',m?'بازگردانی':'بزرگ کردن')};
@@ -141,7 +202,7 @@ function windowControls(){
  w.onResized(sync);sync()
 }
 function initChrome(){
- windowControls();
+ windowControls();menus();
  for(const tab of document.querySelectorAll('[data-page]'))tab.onclick=()=>page(tab.dataset.page);
  $('closePrefs').onclick=()=>{$('prefs').close();resumeEditing()};
  decorate($('fb'),'chevron');
@@ -187,4 +248,4 @@ function initChrome(){
  }
  $('tabs').onwheel=e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX))$('tabs').scrollLeft-=e.deltaY}
 }
-window.maksUI={tabAppearance,directionIcon,initChrome,providers,preferences,decorate,filterModels};
+window.maksUI={drawTabs,tabAppearance,directionIcon,initChrome,providers,preferences,decorate,filterModels};
