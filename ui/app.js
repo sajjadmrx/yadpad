@@ -301,6 +301,7 @@ document.addEventListener('keydown',e=>{
  const [rev,body]=await invoke('restore');
  state=JSON.parse(body)??{notes:{first:{...blank(),id:'first'}},tabs:['first'],current:0,other:null,ratio:50,ai:false,font:'Vazirmatn',size:30,cdn:'',service:'OpenAI',models:[],model:'',base:''};
  window.maksUI?.initChrome();q=writer(rev,(rev,body)=>invoke('save',{rev,body}),(s,e)=>{if(e)showStorageError(s,e);else if(!s)$('status').hidden=true});
+ window.yadSoundsInit?.();
  $('status').onclick=()=>{resumeEditing();q.drain().catch(e=>alert(e))};
  for(const k of ['size','font','cdn','service','base'])$(k).value=state[k];
  models();

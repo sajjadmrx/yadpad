@@ -75,6 +75,27 @@ test('format overlapping selections, clear a subrange, rebase after typing and m
  split(note,0,4);
  assert.deepEqual(note.marks,[[[1,3,1],[3,4,9]],null,[[0,1,9],[1,3,1]]]);
 });
+test('sound cues track note edits without playing paste, undo or composition',()=>{
+ const {tapKind}=require('./ui/sounds.js');
+ for(const [inputType,data,expected] of [
+ ['insertText','ی','type'],['insertText',' ','space'],['insertLineBreak',null,'enter'],
+ ['deleteContentBackward',null,'erase'],['deleteContentForward',null,'erase'],
+ ['insertFromPaste','سلام',undefined],['historyUndo',null,undefined],['deleteByCut',null,undefined]
+ ])assert.equal(tapKind({inputType,data}),expected);
+ assert.equal(tapKind({inputType:'insertText',isComposing:true}),undefined);
+});
+test('all typing samples have finite levels and fade at both ends',()=>{
+ const {renderTap}=require('./ui/sounds.js');
+ const variants=new Set();
+ for(const kind of ['type','space','enter','erase'])for(let i=0;i<7;i++){
+   const data=renderTap(kind,1729+i*7919);
+   const peak=Math.max(...data.map(Math.abs));
+   assert.ok(peak>.3 && peak<.6);
+   assert.ok(data[0]===0 && data.at(-1)===0);
+   variants.add(data[110]);
+ }
+ assert.equal(variants.size,28);
+});
 test('idle pane allows native mouse selection and wheel scrolling',async()=>{
  const u=await session(source,{body:'null',rev:0});
  const pane=u.el('a'),event={button:0};
