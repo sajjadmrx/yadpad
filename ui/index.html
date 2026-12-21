@@ -3,11 +3,12 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>یاد</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chrome.css"></head>
 <body>
-<header>
+<header data-tauri-drag-region>
+<div id="win" dir="ltr"><button id="wmin" data-icon="min" title="کوچک کردن"></button><button id="wmax" data-icon="max" title="بزرگ کردن"></button><button id="wclose" data-icon="x" title="بستن"></button></div>
 <button id="library" data-icon="panel" title="یادداشت‌ها"></button>
 <i></i><div id="tabs" aria-label="تب‌ها"></div>
 <button id="new" data-icon="plus" title="تب جدید  Ctrl+T"></button>
-<div class="space"></div>
+<div class="space" data-tauri-drag-region></div>
 <button id="split" data-icon="split" title="تقسیم صفحه"></button>
 <button id="chat" data-icon="spark" title="دستیار  Ctrl+J"></button><i></i>
 <button id="settings" data-icon="gear" title="تنظیمات"></button>

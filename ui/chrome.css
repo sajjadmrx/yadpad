@@ -77,3 +77,7 @@ article.centered textarea,article.centered textarea[dir=auto]:placeholder-shown{
 #status.error:not([hidden]){display:flex;max-width:28%;white-space:normal}
 .quiet footer:has(#status.error:not([hidden])){opacity:1}
 #tools button#align svg{width:19px;height:19px}
+#win{display:flex;gap:2px;margin-left:6px;padding-left:8px;border-left:1px solid #ffffff1c}
+#win button{min-width:32px;width:32px;height:28px;padding:0;border-radius:8px}
+#win svg{width:15px;height:15px;stroke-width:1.5}
+#win #wclose:hover{background:#e5484d;color:#fff}

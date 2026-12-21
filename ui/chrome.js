@@ -11,6 +11,7 @@ const paths={
  note:'M6 3h12a2 2 0 0 1 2 2v10l-6 6H6a2 2 0 0 1-2-2V5q0-2 2-2ZM14 21v-4q0-2 2-2h4M8 8h8m-8 4h4',
  keyboard:'M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM6 9h.2m3.8 0h.2m3.8 0h.2m3.8 0h.2M6 12h.2m3.8 0h.2m3.8 0h.2m3.8 0h.2M8 15h8',
  sync:'M20 9a8 8 0 0 0-14-3L3 9m0-5v5h5m-4 6a8 8 0 0 0 14 3l3-3m0 5v-5h-5',
+ min:'M6 12h12',max:'M6 6h12v12H6Z',restore:'M9 9V6h9v9h-3M6 9h9v9H6Z',
  upload:'M12 16V3M7 8l5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4',
  send:'M12 20V4M5 11l7-7 7 7',insert:'M21 5v8H4m6-6-6 6 6 6'
 };
@@ -62,7 +63,16 @@ function providers(){
    el.classList.toggle('on',current);el.setAttribute('aria-pressed',current)
  }
 }
+function windowControls(){
+ const w=window.__TAURI__?.window?.getCurrentWindow?.();if(!w)return;
+ const sync=async()=>{const m=await w.isMaximized();decorate($('wmax'),m?'restore':'max',m?'بازگردانی':'بزرگ کردن')};
+ $('wmin').onclick=()=>w.minimize();
+ $('wmax').onclick=()=>w.toggleMaximize();
+ $('wclose').onclick=()=>w.close();
+ w.onResized(sync);sync()
+}
 function initChrome(){
+ windowControls();
  for(const tab of document.querySelectorAll('[data-page]'))tab.onclick=()=>page(tab.dataset.page);
  for(const k of ['size','leading','cdn'])$(k).oninput=preview;
  $('font').onchange=()=>{$('cdn').value='';preview()};

@@ -9,7 +9,7 @@
     "withGlobalTauri": true,
     "windows": [
       {
-        "browserAcceleratorKeys": false, "create": false, "title": "یاد",
+        "browserAcceleratorKeys": false, "decorations": false, "create": false, "title": "یاد",
         "width": 1190,
         "height": 790,
         "minWidth": 800,
