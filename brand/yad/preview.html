@@ -1,0 +1,15 @@
+<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>یاد</title>
+<style>body{background:#202326;color:#eee;font:16px Tahoma;max-width:820px;margin:4em auto;padding:0 16px}section{display:flex;align-items:center;gap:18px;margin:1em 0;padding:18px;border-radius:18px;flex-wrap:wrap}section:nth-child(odd){background:#e1e4e6;color:#17181a}b{width:110px}img{display:block}</style>
+<main></main><script>
+for(const [label,mode,theme] of [["ویندوز / مک","desktop","dark"],["ویندوز / مک","desktop","light"],["PWA","pwa","dark"],["PWA","pwa","light"],["iOS","ios","light"],["iOS","ios","dark"],["iOS Tinted","ios","tinted"],["تک‌رنگ","mark","mono"]]){
+ const row=document.createElement("section"),title=document.createElement("b");title.textContent=label;row.append(title);
+ for(const size of [152,80,48,32,24,16]){
+ const img=new Image(size,size);img.src="yad-"+mode+"-"+theme+".svg";img.alt=theme+" "+size;
+ if(mode==="ios")img.style.borderRadius="22%";
+ if(mode==="pwa")img.style.borderRadius="50%";
+ if(theme==="mono")img.style.filter="invert(1)";
+ row.append(img)
+ }
+ document.querySelector("main").append(row)
+}
+</script></html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>یاد</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chrome.css"></head>
+<body>
+<header>
+<button id="library" data-icon="panel" title="یادداشت‌ها"></button>
+<i></i><div id="tabs" aria-label="تب‌ها"></div>
+<button id="new" data-icon="plus" title="تب جدید  Ctrl+T"></button>
+<div class="space"></div>
+<button id="split" data-icon="split" title="تقسیم صفحه"></button>
+<button id="chat" data-icon="spark" title="دستیار  Ctrl+J"></button><i></i>
+<button id="settings" data-icon="gear" title="تنظیمات"></button>
+</header>
+<main><section id="a"></section><div id="grip"></div><section id="b"></section></main>
+<aside hidden><div class="row"><button id="config" data-icon="gear" title="تنظیمات دستیار"></button><select id="model" aria-label="مدل" dir="ltr"></select><div class="space"></div><button id="hide" data-icon="x" title="بستن"></button></div>
+<div id="answer"></div><button id="insert" hidden data-icon="insert">درج پاسخ در یادداشت</button>
+<label><input id="context" type="checkbox"> ارسال متن انتخاب‌شده</label><small id="excerpt"></small>
+<textarea id="question" rows="3" placeholder="پیام به مدل…" dir="auto"></textarea><button id="ask" data-icon="send">ارسال</button></aside>
+<footer><button id="status" aria-live="polite" hidden></button>
+<div id="tools" role="toolbar" aria-label="ابزار نوشتن">
+<button id="focus" data-icon="focus" title="حالت تمرکز"></button><i></i>
+<button id="dir" title="جهت متن"></button>
+<button id="align" data-icon="auto" title="وسط‌چین"></button>
+<button id="type" data-icon="type" title="فونت و اندازه"></button>
+<i></i><button id="add" data-icon="clip" title="افزودن تصویر یا رسانه"></button>
+</div></footer>
+<input id="upload" type="file" accept="image/*,audio/*,video/*" hidden>
+<dialog id="list"><form method="dialog"><strong>یادداشت‌ها</strong><div class="space"></div><button data-icon="x" title="بستن"></button></form>
+<div id="items"></div></dialog>
+<dialog id="prefs" aria-label="تنظیمات">
+<div class="layout">
+<nav><strong>تنظیمات</strong>
+<button data-page="writing" data-icon="type">ظاهر و نوشتن</button>
+<button data-page="intelligence" data-icon="spark">هوش مصنوعی</button>
+<button data-page="shortcuts" data-icon="keyboard">میانبرها</button>
+</nav>
+<div class="content">
+<form method="dialog"><h2 id="heading">ظاهر و نوشتن</h2><div class="space"></div><button data-icon="x" title="بستن"></button></form>
+<div id="writing">
+<div id="sample"><span id="sampleText">گاهی فقط باید شروع کرد.</span></div>
+<div class="field"><label for="font">فونت نوشته‌ها</label><select id="font" dir="ltr"><option>Vazirmatn</option><option>Segoe UI</option><option>Tahoma</option><option>Arial</option><option>Georgia</option></select></div>
+<div class="field"><label for="size">اندازهٔ متن</label><input type="range" id="size" min="16" max="48" dir="ltr"><output for="size" id="sizeOut"></output></div>
+<div class="field"><label for="leading">فاصلهٔ خطوط</label><input type="range" id="leading" min="1.3" max="2.5" step=".05" dir="ltr"><output for="leading" id="leadingOut"></output></div>
+<details id="remote"><summary>فونت سفارشی از CDN</summary>
+<input type="url" id="cdn" dir="ltr" aria-label="نشانی فایل فونت" placeholder="https://…/font.woff2"></details>
+<div class="row commit"><button id="apply">اعمال تغییرات</button><button id="reset">بازنشانی</button></div>
+</div>
+<div id="intelligence" hidden>
+<div id="providers" dir="ltr"></div>
+<select id="service" hidden><option>OpenAI</option><option>Anthropic</option><option>Ollama</option><option>Custom</option></select>
+<input dir="ltr" id="base" aria-label="نشانی سرویس" placeholder="https://…/v1">
+<label id="keyLabel" for="key">کلید API <small>فقط برای این نشست</small></label>
+<input type="password" dir="ltr" autocomplete="off" id="key" placeholder="API Key">
+<div class="row actions"><button id="fetch" data-icon="sync">دریافت مدل‌ها</button>
+<button id="import" data-icon="upload">ورود از JSON</button><input type="file" id="json" accept=".json" hidden></div>
+<div class="row"><input id="manual" dir="ltr" placeholder="Model ID" aria-label="شناسه مدل"><button id="plus" data-icon="plus" title="افزودن مدل"></button></div>
+<div id="models"></div></div>
+<div id="shortcuts" hidden></div>
+<small id="info" role="status"></small>
+</div></div></dialog>
+<script src="queue.js"></script><script src="chrome.js"></script><script src="app.js"></script></body></html>

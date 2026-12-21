@@ -1,0 +1,15 @@
+{
+  "name": "yad",
+  "private": true,
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "test": "node --test tests.cjs && cargo test --manifest-path src-tauri/Cargo.toml",
+    "postinstall": "tauri icon icon.svg",
+    "e2e": "node e2e.cjs"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0",
+    "selenium-webdriver": "4.29.0"
+  }
+}

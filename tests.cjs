@@ -1,0 +1,102 @@
+const test=require('node:test'),assert=require('node:assert/strict'),writer=require('./ui/queue');
+test("coalesce without reversing revisions",async()=>{
+ let writes=[],release;
+ const q=writer(0,async(r,s)=>{writes.push([r,s]);if(!r)await new Promise(done=>release=done);return r+1},()=>{});
+ q.push('الف');await Promise.resolve();q.push('ب');q.push('پ');release();await q.drain();
+ assert.deepEqual(writes,[[0,'الف'],[1,'پ']])
+});
+test("retry failed commit",async()=>{
+ let fail=true,done;
+ const q=writer(2,async(r,s)=>{if(fail)throw Error('disk');done=s;return r+1},()=>{});
+ q.push('متن');await assert.rejects(q.drain());fail=false;await q.drain();assert.equal(done,'متن')
+})
+test("new input on completion starts its own commit",async()=>{
+ const writes=[];
+ const q=writer(0,async(r,s)=>{writes.push(s);return r+1},s=>{
+ if(s===null&&writes.length===1)Promise.resolve().then(()=>q.push('second'))
+ });
+ q.push('first');for(let i=0;i<15;i++)await Promise.resolve();
+ assert.deepEqual(writes,['first','second'])
+});
+test('rapid edits keep latest mixed RTL text',async()=>{
+ let last,rev=10;
+ const q=writer(rev,async(r,s)=>{assert.equal(r,rev);await Promise.resolve();last=s;return ++rev},()=>{});
+ for(let i=0;i<1000;i++){q.push('سطر test '+i);if(i%7===0)await Promise.resolve()}
+ await q.drain();assert.equal(last,'سطر test 999')
+});
+test('close waits for last write',async()=>{
+ let unlock,closed=false;
+ const q=writer(0,()=>new Promise(ok=>unlock=ok),()=>{});
+ q.push('x');const done=q.drain().then(()=>closed=true);await Promise.resolve();
+ assert.equal(closed,false);unlock(1);await done;assert.equal(closed,true)
+});
+const source={'ui/queue.js':require('node:fs').readFileSync('ui/queue.js','utf8'),'ui/app.js':require('node:fs').readFileSync('ui/app.js','utf8')};
+async function session(f,store){
+let getComputedStyle=()=>({lineHeight:24}),id=store.rev,all={},close,closed=false,fail=false;
+class E{
+ constructor(){this.style={setProperty(){}};this.classList={toggle(){},remove(){},add(){},contains:()=>false};this.value='';this.selectionEnd=0;this.isConnected=true;this.children=[]}
+ append(x){x.parentNode=this;this.children.push(x)}replaceChildren(){this.children=[]}focus(){this.onfocus?.()}setSelectionRange(a,b){this.selectionEnd=b}closest(){return this}getBoundingClientRect(){return {top:0}}remove(){}add(){}showModal(){}
+}
+let el=k=>all[k]??=new E(),doc={getElementById:el,createElement:()=>new E(),body:new E(),querySelector:k=>k==="dialog[open]"?null:el,addEventListener(){},querySelectorAll:()=>[]};
+el('grip').parentNode=new E();
+let win={__TAURI__:{core:{invoke:async(name,args)=>{if(name==='restore')return[store.rev,store.body];if(name==='save'){if(fail)throw Error('disk');if(args.rev!==store.rev)throw Error('bad rev');store.body=args.body;return ++store.rev}}},window:{getCurrentWindow:()=>({onCloseRequested:async cb=>close=cb,destroy(){closed=true}})}}};
+let api=new Function('document','window','crypto','setTimeout','clearTimeout','alert','getComputedStyle',f['ui/queue.js']+'\n'+f['ui/app.js']+'\nreturn ()=>({state,q,active})')(doc,win,{randomUUID:()=>String(++id)},()=>{},()=>{},()=>{},getComputedStyle);
+for(let i=0;i<10;i++)await Promise.resolve();
+return {el,api,close:()=>close({preventDefault(){}}),closed:()=>closed,fail:b=>fail=b,write(s){const t=api().active;t.value=s;t.selectionEnd=s.length;t.oninput()}}
+}
+test('save failure blocks exit, retry restores panes and caret',async()=>{
+ const db={body:'null',rev:0};
+ const u=await session(source,db);
+ u.write('سلام first');u.el('new').onclick();u.write('second');u.el('split').onclick();
+ u.el('b').children[0].children[0].focus();u.write('سلام first!');
+ u.fail(true);await u.close();assert.equal(u.closed(),false);
+ u.fail(false);await u.close();assert.equal(u.closed(),true);
+ const v=await session(source,db);
+ assert.equal(v.el('a').children[0].children[0].value,'second');
+ assert.equal(v.el('b').children[0].children[0].value,'سلام first!');
+ assert.equal(v.api().active.selectionEnd,'سلام first!'.length);
+ await v.close()
+});
+test('closing a tab preserves its note',async()=>{
+ const db={body:'null',rev:0},u=await session(source,db);
+ u.write('unfiled');u.el('tabs').children[0].children[1].onclick();
+ await u.close();const s=JSON.parse(db.body);
+ assert.equal(s.notes.first.blocks[0],'unfiled');assert.equal(s.tabs.includes('first'),false)
+});
+test('format overlapping selections, clear a subrange, rebase after typing and media',()=>{
+ const {toggle,replace,split}=require('./ui/selection.js');
+ const runs=toggle(toggle([],1,7,1),3,5,8);
+ assert.deepEqual(runs,[[1,3,1],[3,5,9],[5,7,1]]);
+ assert.deepEqual(toggle(runs,3,5,8),[[1,7,1]]);
+ assert.deepEqual(toggle(runs,2,6,0),[[1,2,1],[6,7,1]]);
+ assert.deepEqual(replace(runs,0,0,2),[[3,5,1],[5,7,9],[7,9,1]]);
+ assert.deepEqual(replace(runs,2,6,0),[[1,3,1]]);
+ const note={marks:[runs]};
+ split(note,0,4);
+ assert.deepEqual(note.marks,[[[1,3,1],[3,4,9]],null,[[0,1,9],[1,3,1]]]);
+});
+test('idle pane allows native mouse selection and wheel scrolling',async()=>{
+ const u=await session(source,{body:'null',rev:0});
+ const pane=u.el('a'),event={button:0};
+ assert.notEqual(u.api().active.onpointerdown(event),false);
+ assert.notEqual(pane.onpointerdown(event),false);
+ assert.notEqual(pane.onwheel({deltaY:120}),false);
+});
+test('alignment is per-note, survives reopen, and preserves range',async()=>{
+ const db={body:'null',rev:0},u=await session(source,db);
+ u.write('سلام تست');const t=u.api().active;t.selectionStart=1;t.selectionEnd=4;
+ t.onpointerdown({button:0});t.onclick();u.el('align').onclick();
+ assert.equal(t.selectionStart,1);assert.equal(t.selectionEnd,4);
+ u.el('new').onclick();assert.equal(u.el('align').ariaPressed,'false');
+ await u.close();const v=await session(source,db);v.el('tabs').children[0].children[0].onclick();
+ assert.equal(v.el('align').ariaPressed,'true')
+});
+test('only unsuccessful saves show the warning',async()=>{
+ const db={body:'null',rev:0},u=await session(source,db);
+ assert.equal(u.el('status').hidden,true);
+ u.fail(true);u.write('text');await assert.rejects(u.api().q.drain());
+ assert.equal(u.el('status').hidden,false);
+ u.fail(false);await u.api().q.drain();assert.equal(u.el('status').hidden,true)
+});
+
+
