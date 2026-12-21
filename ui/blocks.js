@@ -134,7 +134,7 @@ function menu() {
   host ??= document.getElementById('blockpop');
   return host;
 }
-function openMenu(anchor, current, apply) {
+function openMenu(anchor, current, apply, byKeyboard = false) {
   const pop = menu();
   choose = apply;
   pop.replaceChildren();
@@ -161,6 +161,24 @@ function openMenu(anchor, current, apply) {
   pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
   pop.style.top = (r.top > h + 16 ? r.top - h - 8 : Math.min(innerHeight - h - 8, r.bottom + 8)) + 'px';
   pop.classList.add('open');
+  if (byKeyboard) {
+    returnTo = document.activeElement;
+    (pop.querySelector('button.on') || pop.querySelector('button')).focus();
+  }
 }
+// Arrow keys move through the menu, Enter picks, Escape gives the caret back to the note.
+let returnTo = null;
+document.addEventListener('keydown', e => {
+  const pop = host;
+  if (!pop?.classList.contains('open') || !pop.contains(document.activeElement)) return;
+  const items = [...pop.querySelectorAll('button')], at = items.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown') items[(at + 1) % items.length].focus();
+  else if (e.key === 'ArrowUp') items[(at - 1 + items.length) % items.length].focus();
+  else if (e.key === 'Home') items[0].focus();
+  else if (e.key === 'End') items.at(-1).focus();
+  else if (e.key === 'Escape') returnTo?.focus?.();
+  else return;
+  e.preventDefault();
+});
 window.yadBlocks = Object.assign(api, { openMenu });
 })();

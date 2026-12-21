@@ -333,7 +333,17 @@ function applyBlock(kind){
  }
  n.updated=Date.now();active=null;draw()
 }
-window.yadBlocksOpen=anchor=>{const n=note();if(n&&active)window.yadBlocks?.openMenu(anchor,window.yadBlocks.kindOf(n,n.cursor[0]),applyBlock)};
+window.yadBlocksOpen=(anchor,byKeyboard)=>{const n=note();if(n&&active)window.yadBlocks?.openMenu(anchor,window.yadBlocks.kindOf(n,n.cursor[0]),applyBlock,byKeyboard)};
+// Styles from the keyboard: Ctrl+Alt+0/1/2 text, heading, subheading; Ctrl+Shift+7/8/9/Q numbered, bullets, checklist, quote;
+// Ctrl+Alt+T table; Ctrl+/ opens the whole menu. Formatting marks (Ctrl+B and friends) live in selection.js.
+const BLOCK_KEYS={alt:{Digit0:'',Digit1:'h1',Digit2:'h2',KeyT:'table'},shift:{Digit7:'number',Digit8:'bullet',Digit9:'todo',KeyQ:'quote'}};
+document.addEventListener('keydown',e=>{
+ if(!(e.ctrlKey||e.metaKey)||e.isComposing||!active?.isConnected)return;
+ if((e.code==='Slash'||e.key==='/')&&!e.altKey&&!e.shiftKey){e.preventDefault();window.yadBlocksOpen(active,true);return}
+ const kind=e.altKey&&!e.shiftKey?BLOCK_KEYS.alt[e.code]:e.shiftKey&&!e.altKey?BLOCK_KEYS.shift[e.code]:undefined;
+ if(kind===undefined)return;
+ e.preventDefault();applyBlock(kind)
+},true);
 $('blocks').onclick=e=>{e.stopPropagation();window.yadBlocksOpen($('blocks'))};
 // The language also decides the layout direction (set on <html> by yadSetLanguage).
 function setLanguage(pref){state.lang=pref;yadSetLanguage(pref);window.maksUI?.relocalize();draw();save()}

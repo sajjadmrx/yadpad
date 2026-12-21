@@ -243,15 +243,17 @@ document.addEventListener('selectionchange',()=>{dismissed=false;schedule()});
 document.addEventListener('scroll',schedule,true);
 window.addEventListener('resize',schedule);
 window.addEventListener('blur',()=>{dragging=false;hide()});
+// code -> [mark bit, needs Shift]. Bit 0 clears formatting.
+const HOTKEYS={KeyB:[1,false],KeyU:[2,false],KeyX:[4,true],KeyH:[8,true],KeyE:[16,true],Space:[0,false]};
 document.addEventListener('keydown',e=>{
   if (!current || bar.hidden) return;
   if (e.key==='Escape') {
     current.focus({preventScroll:true});
     dismissed=true;
     hide();
-  } else if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && ['KeyB','KeyU'].includes(e.code)) {
+  } else if ((e.ctrlKey || e.metaKey) && !e.altKey && HOTKEYS[e.code]?.[1]===e.shiftKey) {
     e.preventDefault();
-    apply(e.code==='KeyB'?1:2);
+    apply(HOTKEYS[e.code][0]);
   }
 });
 window.maksSelection={attach,edit,hide,split,merge,cut,replace};

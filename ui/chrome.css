@@ -249,3 +249,8 @@ body.quiet header:not(:hover) .tab[aria-selected=true]:after{opacity:0}
 #langs button{margin:0;padding:8px 14px;color:var(--dim);font-size:13.5px;background:var(--sunk);border:1px solid var(--line);border-radius:11px}
 #langs button.on{background:#293732;color:var(--accent);border-color:#8de8c544}
 #prefs small.hint{color:var(--faint);font-size:12.5px;line-height:1.8}
+
+#prefs #shortcuts{gap:6px 18px}
+#shortcuts .k{padding:5px 12px;border-radius:10px;font-size:13.5px}
+#shortcuts .k kbd{min-width:24px;padding:1px 6px;font-size:11.5px;border-radius:6px;border-bottom-width:2px}
+#shortcuts .caps{gap:4px}

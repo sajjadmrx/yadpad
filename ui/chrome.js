@@ -212,11 +212,18 @@ function ticks(){
 }
 function shortcutList(){
  $('shortcuts').replaceChildren();
- for(const [key,label] of [['T','sc.new'],['W','sc.close'],['\\','sc.split'],['J','sc.chat']]){
+ const mac=navigator.platform.includes('Mac'),mod=mac?'⌘':'Ctrl',alt=mac?'⌥':'Alt',shift=mac?'⇧':'Shift';
+ const rows=[
+  ['note.new',[mod,'N']],['sc.close',[mod,'W']],['menu.library',[mod,'K']],['sc.split',[mod,'\\']],['sc.chat',[mod,'J']],
+  ['blk.menu',[mod,'/']],
+  ['sel.bold',[mod,'B']],['sel.underline',[mod,'U']],['sel.strike',[mod,shift,'X']],['sel.highlight',[mod,shift,'H']],['sel.accent',[mod,shift,'E']],['sel.clear',[mod,'Space']],
+  ['blk.text',[mod,alt,'0']],['blk.h1',[mod,alt,'1']],['blk.h2',[mod,alt,'2']],['blk.bullet',[mod,shift,'8']],['blk.number',[mod,shift,'7']],['blk.todo',[mod,shift,'9']],['blk.quote',[mod,shift,'Q']],['blk.table',[mod,alt,'T']]
+ ];
+ for(const [label,keys] of rows){
    const row=document.createElement('div');row.className='k';
    const name=document.createElement('span');name.textContent=tr(label);
    const caps=document.createElement('span');caps.className='caps';
-   for(const text of [navigator.platform.includes('Mac')?'⌘':'Ctrl',key]){const k=document.createElement('kbd');k.textContent=text;caps.append(k)}
+   for(const text of keys){const k=document.createElement('kbd');k.textContent=text;caps.append(k)}
    row.append(name,caps);$('shortcuts').append(row)
  }
 }
