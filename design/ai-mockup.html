@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>یاد · دستیار هوشمند</title>
+<style>
+:root{--bg:#101112;--bar:#121416;--surface:#191b1d;--sunk:#141618;--text:#ebeff2;--dim:#9ca3aa;--faint:#6b7177;--accent:#8de8c5;--tint:#8de8c514;--edge:#ffffff14;--soft:#ffffff0a;--gold:#f4cf7a;--red:#ff9a9a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#08090a;color:var(--text);font:15px/1.8 Vazirmatn,'Segoe UI',Tahoma,sans-serif;color-scheme:dark;display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px 12px 30px}
+button,input,textarea{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cursor:pointer;border-radius:9px}
+input,textarea{cursor:text}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.pick{display:flex;gap:4px;padding:4px;border:1px solid var(--edge);border-radius:12px}
+.pick button{padding:5px 14px;color:var(--dim);font-size:13px}
+.pick button[aria-pressed=true]{background:#293732;color:var(--accent)}
+.win{position:relative;width:min(980px,100%);height:580px;background:var(--bg);border:1px solid var(--edge);border-radius:12px;overflow:hidden;box-shadow:0 30px 80px #000a}
+.top{position:absolute;inset:0 0 auto;height:40px;border-bottom:1px solid var(--edge);background:var(--bar);display:flex;align-items:center;padding:0 12px;gap:10px;color:var(--faint);direction:ltr;font-size:13px}
+.top .tab{padding:3px 12px;border-radius:8px;background:#1f2225;color:var(--text)}
+.top .sp{flex:1}
+.page{position:absolute;inset:40px 0 0;display:none}
+.page.on{display:block}
+.cap{max-width:920px;margin:0;color:#7d848a;font:13px/1.7 Vazirmatn,'Segoe UI',sans-serif;text-align:center}
+kbd{font:11.5px/1 'Segoe UI',sans-serif;color:var(--faint);direction:ltr}
+
+/* the note behind the panel */
+.note{position:absolute;inset:0 0 0 360px;padding:46px 9% 0;font-size:22px;line-height:1.95}
+.note h1{font-size:34px;line-height:1.4;margin:0 0 6px}
+.note p{margin:0 0 4px}
+.dim{opacity:.38}
+::selection{background:#43776c}
+.sel{background:#43776c;border-radius:3px}
+
+/* ---------- panel ---------- */
+.panel{position:absolute;inset:0 auto 0 0;width:360px;background:var(--sunk);border-right:1px solid var(--edge);display:flex;flex-direction:column}
+.ph{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--edge)}
+.model{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:10px;color:var(--dim);font-size:13px;direction:ltr}
+.model:hover{background:var(--soft);color:var(--text)}
+.model .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px #8de8c51f}
+.model b{font-weight:600;color:var(--text)}
+.ph .sp{flex:1}
+.ib{width:30px;height:30px;display:grid;place-items:center;color:var(--faint)}
+.ib:hover{background:var(--soft);color:var(--text)}
+.thread{flex:1;overflow:hidden;padding:16px 14px 6px;display:flex;flex-direction:column;gap:16px;font-size:14.5px;line-height:1.9}
+.me{align-self:flex-end;max-width:86%;padding:7px 13px;background:#ffffff0d;border-radius:14px 14px 4px 14px}
+.ai{max-width:100%;position:relative}
+.ai p{margin:0 0 6px}
+.ai ul{margin:2px 0 8px;padding-inline-start:22px}
+.ai b{font-weight:600}
+.ai .acts{display:flex;gap:2px;margin-top:6px;opacity:.0;transition:opacity .15s}
+.ai:hover .acts,.ai.keep .acts{opacity:1}
+.acts button{display:flex;align-items:center;gap:6px;padding:4px 9px;color:var(--faint);font-size:12.5px}
+.acts button:hover{background:var(--soft);color:var(--text)}
+.acts button.main{color:var(--accent);background:var(--tint)}
+.caret{display:inline-block;width:7px;height:1.1em;margin-inline-start:3px;vertical-align:-.2em;background:var(--accent);border-radius:2px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.caret{animation:none}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}
+.chips button{padding:4px 12px;border:1px solid var(--edge);border-radius:999px;color:var(--dim);font-size:13px}
+.chips button:hover{border-color:#8de8c555;color:var(--accent)}
+.comp{margin:0 12px 12px;border:1px solid #ffffff1c;border-radius:16px;background:#1a1c1e;transition:border-color .15s}
+.comp:focus-within{border-color:#8de8c566}
+.ctx{display:flex;align-items:center;gap:6px;padding:8px 10px 0}
+.ctx .seg{display:flex;gap:2px;padding:2px;background:var(--sunk);border-radius:9px;font-size:12.5px}
+.ctx .seg button{padding:1px 10px;color:var(--faint);border-radius:7px}
+.ctx .seg button[aria-pressed=true]{background:#293732;color:var(--accent)}
+.ctx small{color:var(--faint);font-size:12px;margin-inline-start:auto}
+.comp textarea{display:block;width:100%;resize:none;padding:8px 12px;min-height:46px;color:var(--text);line-height:1.8;font-size:14.5px}
+.comp textarea::placeholder{color:var(--faint)}
+.cb{display:flex;align-items:center;gap:8px;padding:0 8px 8px 8px}
+.cb .hint{color:var(--faint);font-size:12px}
+.cb .sp{flex:1}
+.send{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:#08231b}
+.send svg{stroke-width:2.2}
+.send.stop{background:#ffffff1a;color:var(--text)}
+.send.stop svg{fill:currentColor;stroke:none;width:12px;height:12px}
+.err{padding:8px 12px;border-radius:12px;background:#ff9a9a14;color:var(--red);font-size:13.5px;display:flex;gap:10px;align-items:center}
+.err button{margin-inline-start:auto;padding:2px 10px;border:1px solid #ff9a9a55;color:var(--red);font-size:12.5px}
+
+/* ---------- selection ---------- */
+.tools{position:absolute;left:46%;top:150px;display:flex;align-items:center;gap:3px;padding:5px;background:#202326;border:1px solid #ffffff20;border-radius:15px;box-shadow:0 8px 24px #0006;direction:ltr}
+.tools button{width:34px;height:32px;display:grid;place-items:center;border-radius:9px;color:#e1e5e8;font-weight:600}
+.tools button:hover{background:#ffffff12}
+.tools .aibtn{width:auto;padding:0 12px 0 9px;display:flex;gap:6px;align-items:center;color:var(--accent);background:var(--tint);font-weight:500;font-size:13.5px}
+.tools i{width:1px;height:16px;background:#ffffff1c;margin:0 3px}
+.menu{position:absolute;left:calc(46% - 20px);top:196px;width:300px;background:var(--surface);border:1px solid #ffffff1a;border-radius:14px;box-shadow:0 18px 60px #000b;padding:6px}
+.menu .ask{display:flex;align-items:center;gap:8px;padding:2px 10px;border-bottom:1px solid var(--edge);margin-bottom:4px;color:var(--faint)}
+.menu .ask input{flex:1;padding:9px 0;color:var(--text);font-size:14px}
+.menu .ask input::placeholder{color:var(--faint)}
+.mi{display:flex;align-items:center;gap:10px;width:100%;padding:7px 10px;border-radius:8px;color:#c9ced2;font-size:14px;text-align:start}
+.mi:hover,.mi.on{background:var(--soft);color:var(--text)}
+.mi svg{color:var(--faint)}
+.mi kbd{margin-inline-start:auto}
+.menu hr{border:0;height:1px;background:var(--edge);margin:4px 6px}
+.card{margin:6px 0 10px;border:1px solid #8de8c544;border-radius:14px;background:#8de8c50a;overflow:hidden}
+.card .body{padding:10px 14px;font-size:20px;line-height:1.9}
+.card .bar{display:flex;align-items:center;gap:6px;padding:6px 8px;border-top:1px solid #8de8c522;background:#0e1514}
+.card .bar small{color:var(--faint);font-size:12.5px;padding:0 6px}
+.card .bar .sp{flex:1}
+.card .bar button{padding:4px 12px;font-size:13px;color:var(--dim)}
+.card .bar button:hover{background:var(--soft);color:var(--text)}
+.card .bar button.main{background:var(--accent);color:#08231b;font-weight:600}
+
+/* ---------- settings ---------- */
+.dlg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(820px,calc(100% - 28px));height:500px;background:#17181a;border:1px solid #ffffff1a;border-radius:20px;box-shadow:0 30px 90px #000c;display:flex;overflow:hidden}
+.dlg nav{width:180px;background:var(--sunk);border-inline-end:1px solid var(--edge);padding:22px 12px;display:flex;flex-direction:column;gap:4px}
+.dlg nav button{display:flex;align-items:center;gap:10px;padding:8px 12px;color:var(--dim);font-size:14px;text-align:start}
+.dlg nav button[aria-selected=true]{background:#293732;color:var(--accent)}
+.dlg .main{flex:1;padding:22px 28px;display:flex;flex-direction:column;min-width:0}
+.dlg h2{margin:0;font-size:20px;line-height:1.4}
+.dlg .lead{margin:0 0 14px;color:var(--faint);font-size:13px}
+.f{display:grid;gap:6px;margin-bottom:14px}
+.f>label,.f>.lab{font-size:13.5px;color:var(--text);display:flex;align-items:baseline;gap:8px}
+.f>label small,.f>.lab small{color:var(--faint);font-size:12px}
+.provs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;direction:ltr}
+.prov{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--sunk);color:var(--dim);font-size:13.5px;text-align:left}
+.prov small{color:var(--faint);font-size:11.5px;display:flex;align-items:center;gap:5px}
+.prov small i{width:6px;height:6px;border-radius:50%;background:#4a5056}
+.prov.on{border-color:#8de8c566;background:#293732;color:var(--accent)}
+.prov.on small i,.prov small i.ok{background:var(--accent)}
+.field{display:flex;align-items:center;gap:6px;padding:0 6px 0 12px;border:1px solid #ffffff1a;border-radius:11px;background:#121416;direction:ltr}
+.field input{flex:1;min-width:0;padding:9px 0;color:var(--text);font-size:14px}
+.field input::placeholder{color:var(--faint)}
+.field .ib{width:28px;height:28px}
+.field .tag{display:flex;align-items:center;gap:6px;color:var(--accent);font-size:12px;white-space:nowrap;padding:0 6px}
+.note-line{display:flex;align-items:center;gap:6px;color:var(--faint);font-size:12.5px}
+.note-line svg{width:14px;height:14px}
+.row2{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.sel2{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border:1px solid #ffffff1a;border-radius:11px;background:#121416;direction:ltr;font-size:14px;width:100%}
+.sel2 small{color:var(--faint);font-size:12px}
+.ghost{display:flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid var(--edge);border-radius:11px;color:var(--dim);font-size:13.5px}
+.ghost:hover{background:var(--soft);color:var(--text)}
+.dlg textarea{width:100%;resize:none;height:74px;padding:9px 12px;border:1px solid #ffffff1a;border-radius:11px;background:#121416;color:var(--text);font-size:14px;line-height:1.8}
+.dlg textarea::placeholder{color:var(--faint)}
+.status{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:10px;font-size:13px;color:var(--accent)}
+.status .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.x{margin-inline-start:auto}
+</style>
+</head>
+<body>
+<div class="pick" role="tablist" aria-label="نما">
+ <button aria-pressed="true" data-v="chat">گفتگو</button>
+ <button aria-pressed="false" data-v="sel">روی متن</button>
+ <button aria-pressed="false" data-v="set">تنظیمات</button>
+</div>
+
+<div class="win">
+ <div class="top"><span>☰</span><span>✦</span><span class="tab">برنامهٔ سفر شمال</span><span>سفر شمال</span><span>+</span><span class="sp"></span><span>— ▢ ✕</span></div>
+
+ <!-- CHAT -->
+ <section class="page on" id="v-chat">
+  <div class="panel">
+   <div class="ph">
+    <button class="model" aria-label="تغییر مدل"><span class="dot"></span><b>gpt-4.1</b><span>OpenAI</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+    <span class="sp"></span>
+    <button class="ib" aria-label="گفتگوی تازه" title="گفتگوی تازه"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="ib" aria-label="بستن"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+   </div>
+   <div class="thread" id="thread">
+    <div class="me">برای شب دوم توی فومن یه برنامه بچین</div>
+    <div class="ai keep">
+     <p>این‌جوری پیشنهاد می‌کنم:</p>
+     <ul><li><b>عصر:</b> قدم زدن توی بازار فومن و خرید کلوچه</li><li><b>شام:</b> میرزاقاسمی با سیر و تخم‌مرغ</li><li><b>شب:</b> زود بخواب که صبح بری ماسوله</li></ul>
+     <div class="acts">
+      <button class="main"><svg viewBox="0 0 24 24"><path d="M21 5v8H4m6-6-6 6 6 6"/></svg>درج توی یادداشت</button>
+      <button><svg viewBox="0 0 24 24"><path d="M9 9h10v10H9zM5 15V5h10"/></svg>کپی</button>
+      <button><svg viewBox="0 0 24 24"><path d="M20 9a8 8 0 0 0-14-3L3 9m0-5v5h5m-4 6a8 8 0 0 0 14 3l3-3m0 5v-5h-5"/></svg>دوباره</button>
+     </div>
+    </div>
+    <div class="me">کوتاه‌ترش کن، فقط سه خط</div>
+    <div class="ai">
+     <p>عصر بازار و کلوچه، شام میرزاقاسمی، شب زود بخواب برای ماسوله<span class="caret"></span></p>
+    </div>
+   </div>
+   <div class="comp">
+    <div class="ctx">
+     <div class="seg" role="group" aria-label="زمینه"><button aria-pressed="true">انتخاب</button><button aria-pressed="false">کل یادداشت</button><button aria-pressed="false">هیچ</button></div>
+     <small>۱۲ کلمه</small>
+    </div>
+    <textarea rows="1" placeholder="هر چی می‌خوای بپرس"></textarea>
+    <div class="cb"><span class="hint"><kbd>Enter</kbd> ارسال · <kbd>Shift+Enter</kbd> خط تازه</span><span class="sp"></span>
+     <button class="send stop" aria-label="توقف"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button></div>
+   </div>
+  </div>
+  <div class="note"><h1>برنامهٔ سفر شمال</h1><p>سه روز، یه ماشین و کلی چای کنار جاده</p><p class="dim">قبل از رفتن: باک بنزین، شارژر و پاوربانک، بلیت‌های رزرو</p><p class="dim">شب دوم توی فومن می‌مونیم و صبح می‌ریم ماسوله</p></div>
+ </section>
+
+ <!-- SELECTION -->
+ <section class="page" id="v-sel">
+  <div class="note" style="inset:0;padding:56px 18% 0">
+   <h1>برنامهٔ سفر شمال</h1>
+   <p class="dim">سه روز، یه ماشین و کلی چای کنار جاده</p>
+   <p><span class="sel">شب دوم توی فومن می‌مونیم و صبح زود با کلی خستگی راه می‌افتیم سمت ماسوله که ببینیم چی شده</span></p>
+   <div class="card" style="margin-top:84px">
+    <div class="body">شب دوم رو فومن می‌مونیم و صبح زود می‌ریم ماسوله<span class="caret"></span></div>
+    <div class="bar"><small>بازنویسی</small><span class="sp"></span><button>رها کن</button><button>دوباره</button><button>اضافه کن زیرش</button><button class="main">جایگزین کن</button></div>
+   </div>
+   <p class="dim">ناهار رو توی راه می‌خوریم</p>
+  </div>
+  <div class="tools"><button style="width:38px;font-size:13px">Aa</button><i></i><button><b>B</b></button><button><u>U</u></button><button><s>S</s></button><i></i>
+   <button class="aibtn"><svg viewBox="0 0 24 24"><path d="M10 4Q9 12 2 13q7 1 8 9 1-8 8-9-7-1-8-9ZM19 2v6m-3-3h6"/></svg>هوش مصنوعی</button></div>
+  <div class="menu" style="display:none"></div>
+ </section>
+
+ <!-- SETTINGS -->
+ <section class="page" id="v-set">
+  <div class="note" style="inset:0;padding:46px 18% 0;opacity:.25"><h1>برنامهٔ سفر شمال</h1></div>
+  <div class="dlg">
+   <nav><button><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18ZM3 12h18M12 3q4.5 4.5 0 18M12 3q-4.5 4.5 0 18"/></svg>عمومی</button>
+    <button><svg viewBox="0 0 24 24"><path d="M2 19 7 5l5 14M4 14h6"/></svg>نوشتن</button>
+    <button aria-selected="true"><svg viewBox="0 0 24 24"><path d="M10 4Q9 12 2 13q7 1 8 9 1-8 8-9-7-1-8-9Z"/></svg>هوش مصنوعی</button>
+    <button><svg viewBox="0 0 24 24"><path d="M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2Z"/></svg>میانبرها</button></nav>
+   <div class="main">
+    <div style="display:flex"><div><h2>هوش مصنوعی</h2><p class="lead">یه سرویس وصل کن و مدلت رو انتخاب کن</p></div><button class="ib x" aria-label="بستن"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="f"><span class="lab">سرویس</span>
+     <div class="provs"><button class="prov on">OpenAI<small><i class="ok"></i>وصل شده</small></button><button class="prov">Anthropic<small><i></i>وصل نیست</small></button><button class="prov">Ollama<small><i></i>روی همین سیستم</small></button><button class="prov">سفارشی<small><i></i>OpenAI-compatible</small></button></div></div>
+    <div class="f"><label>کلید API <small>توی قفل امن ویندوز ذخیره می‌شه</small></label>
+     <div class="field"><input type="password" value="sk-••••••••••••••••••••" aria-label="کلید"><span class="tag"><svg viewBox="0 0 24 24"><path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3"/></svg>ذخیره شد</span><button class="ib" aria-label="نمایش"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg></button></div></div>
+    <div class="f"><label>مدل <small>با گذاشتن کلید خودکار می‌گیرم</small></label>
+     <div class="row2"><button class="sel2"><span>gpt-4.1</span><small>۴۲ مدل</small></button><button class="ghost"><svg viewBox="0 0 24 24"><path d="M20 9a8 8 0 0 0-14-3L3 9m0-5v5h5m-4 6a8 8 0 0 0 14 3l3-3m0 5v-5h-5"/></svg>تازه‌سازی</button></div></div>
+    <div class="f"><label>دستور پایه <small>تو هر گفتگو به مدل داده می‌شه</small></label>
+     <textarea placeholder="مثلا: کوتاه و خودمونی جواب بده. به همون زبانی که می‌نویسم جواب بده">کوتاه و خودمونی جواب بده. به همون زبانی که می‌نویسم جواب بده</textarea></div>
+    <div class="status"><span class="dot"></span>اتصال برقرار شد</div>
+   </div>
+  </div>
+ </section>
+</div>
+
+<p class="cap" id="cap"></p>
+
+<script>
+const caps={
+ chat:'گفتگو: مدل حرفای قبلی رو یادشه (الان هر پیام جداست). جواب کم‌کم می‌آد و با دکمهٔ توقف قطعش می‌کنی. هر جواب سه کار داره: درج توی یادداشت، کپی و دوباره. بالا مدل فعلی رو می‌بینی و با یه کلیک عوضش می‌کنی. زیر پیام‌ساز انتخاب می‌کنی مدل چی رو ببینه: متن انتخاب‌شده، کل یادداشت یا هیچی. گفتگوها با خود یادداشت ذخیره می‌شن.',
+ sel:'روی متن: با انتخاب یه تیکه، دکمهٔ «هوش مصنوعی» کنار B و U می‌آد. منو: بازنویسی، کوتاه‌تر، بلندتر، غلط‌گیری، ترجمه، ادامه بده یا هر چی خودت بنویسی. جواب همون‌جا زیر متن میاد و تا نگی «جایگزین کن» دست به یادداشت نمی‌زنه. جایگزینی با Ctrl+Z برمی‌گرده.',
+ set:'تنظیمات: سرویس‌ها کارتی با وضعیت اتصال. کلید توی قفل امن ویندوز می‌مونه، نه فقط تا بستن برنامه. مدل‌ها بعد از گذاشتن کلید خودکار می‌آن، دیگه «ورود از JSON» و فهرست دستی لازم نیست. یه «دستور پایه» برای لحن جواب‌ها. نشانی سرویس فقط برای «سفارشی» پیدا می‌شه.'
+};
+const items=[['بازنویسی','M4 16l10-12a2 2 0 0 1 3 0l4 4a2 2 0 0 1 0 3l-9 10H8z'],['کوتاه‌تر','M5 8h14M5 12h8M5 16h10'],['بلندتر','M5 6h14M5 10h14M5 14h14M5 18h9'],['غلط‌گیری','M5 13l4 4L19 7'],['ترجمه به انگلیسی','M3 5h10M8 3v2m-3 8q4-2 5-8M6 11q3 3 6 3M14 21l4-10 4 10m-6.5-3h5'],['ادامه بده','M5 12h14m-5-5 5 5-5 5']];
+const menu=document.querySelector('#v-sel .menu');
+menu.innerHTML='<div class="ask"><svg viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></svg><input placeholder="یا هر چی می‌خوای بنویس" aria-label="دستور"></div>'+items.map((x,i)=>`<button class="mi${i===0?' on':''}"><svg viewBox="0 0 24 24"><path d="${x[1]}"/></svg>${x[0]}${i<3?'<kbd>'+(i+1)+'</kbd>':''}</button>`).join('');
+function show(v){
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='v-'+v));
+ document.querySelectorAll('.pick button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));
+ $cap.textContent=caps[v];
+}
+const $cap=document.getElementById('cap');
+document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+document.querySelector('.aibtn').onclick=()=>{menu.style.display=menu.style.display==='none'?'block':'none'};
+show('chat');
+</script>
+</body>
+</html>

@@ -254,3 +254,66 @@ test('library search finds text inside tables',()=>{
  const n={id:'t',updated:1,blocks:['Budget',{table:[['rent','800'],['tea','12']]}]};
  assert.deepEqual(L.search([n],'rent').map(x=>x.id),['t']);
 });
+
+test('ai: replies become note blocks with bold marks and list kinds',()=>{
+ const A=require('./ui/ai.js');
+ const r=A.toBlocks('# Plan\nGo **early** today\n- tea\n- road\n1. wake up\n2. leave\n> note');
+ assert.deepEqual(r.blocks,['Plan','Go early today','tea','road','wake up','leave','note']);
+ assert.deepEqual(r.kinds,['h1',null,'bullet','bullet','number','number','quote']);
+ assert.deepEqual(r.marks[1],[[3,8,1]]);
+ assert.equal(r.marks[0],null);
+ assert.equal(A.plain('Hi **there**\n- a\n- b\n1. x\n2. y'),'Hi there\n- a\n- b\n1. x\n2. y');
+ assert.deepEqual(A.parse('```\nlet a=1\n```').map(b=>b.type),['code']);
+});
+test('ai: inserting a reply keeps blocks, kinds and marks in step',()=>{
+ const A=require('./ui/ai.js');
+ const n={blocks:['one','','two'],cursor:[1,0]};
+ assert.equal(A.insertAfter(n,1,'- a\n- b'),1,'an empty paragraph is replaced');
+ assert.deepEqual(n.blocks,['one','a','b','two']);
+ assert.deepEqual(n.kinds,[null,'bullet','bullet',null]);
+ assert.equal(n.marks.length,4);
+ assert.deepEqual(n.cursor,[2,1]);
+ const m={blocks:['x'],cursor:[0,1]};
+ assert.equal(A.insertAfter(m,0,'y'),1);
+ assert.deepEqual(m.blocks,['x','y']);
+ assert.equal(A.insertAfter(m,0,'   '),-1);
+});
+test('ai: system prompt carries only the chosen context',()=>{
+ const A=require('./ui/ai.js');
+ assert.ok(A.systemFor({rules:[{text:'Be brief',on:true}],mode:'selection',selection:'abc'}).includes('<selection>\nabc'));
+ assert.ok(!A.systemFor({mode:'none',selection:'abc',note:'whole'}).includes('abc'));
+ assert.ok(A.systemFor({mode:'note',note:'whole'}).includes('<note>\nwhole'));
+ assert.ok(A.systemFor({rules:[{text:'Be brief'},{text:'Off one',on:false}],memory:[{text:'Writes casual Persian'}],mode:'none'}).includes('- Be brief'));
+ const e=A.editRequest('Shorten','text here',{rules:[{text:'casual'}]});
+ assert.ok(e.system.includes('casual')&&e.turns[0].content.includes('<text>\ntext here'));
+ assert.equal(A.noteText({blocks:['a',{id:3},{table:[['x','y']]},'b']}),'a\n\nx | y\nb'.replace('a\n\n','a\n\n'));
+ assert.equal(A.words('  one two\nthree '),3);
+});
+
+test('ai: rules and memory reach the prompt only when switched on',()=>{
+ const A=require('./ui/ai.js');
+ const p=A.systemFor({rules:[{text:'No emoji'},{text:'Hidden',on:false}],memory:[{text:'Writes casual Persian',on:true},{text:'  '}],mode:'none'});
+ assert.ok(p.includes('- No emoji')&&p.includes('- Writes casual Persian'));
+ assert.ok(!p.includes('Hidden'));
+ assert.ok(p.includes('[[remember:'));
+ assert.ok(!A.editRequest('x','y',{}).system.includes('Rules from'));
+});
+test('ai: remember lines are taken out of replies, even half-streamed ones',()=>{
+ const A=require('./ui/ai.js');
+ const r=A.takeRemember('Done.\n[[remember: Prefers short answers]]');
+ assert.equal(r.text,'Done.');assert.deepEqual(r.items,['Prefers short answers']);
+ assert.equal(A.takeRemember('Done.\n[[remember: Prefers sh').text,'Done.');
+ assert.equal(A.takeRemember('A [[link]] b').text,'A [[link]] b');
+});
+test('ai: memory items are deduplicated and samples skip deleted or tiny notes',()=>{
+ const A=require('./ui/ai.js');
+ const list=[];
+ assert.ok(A.addItem(list,' Likes tea ',{kind:'fact'}));
+ assert.equal(A.addItem(list,'likes TEA'),null);
+ assert.equal(A.addItem(list,'   '),null);
+ assert.equal(list[0].text,'Likes tea');
+ const long='x'.repeat(100);
+ const s=A.sampleNotes({a:{blocks:[long],updated:2},b:{blocks:['short'],updated:3},c:{blocks:[long],updated:4,deletedAt:1}});
+ assert.equal(s.length,1);
+ assert.ok(A.styleRequest(s).turns[0].content.includes('<sample 1>'));
+});

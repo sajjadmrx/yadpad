@@ -44,8 +44,6 @@ function yadSetLanguage(pref) {
     root.dir = yadDir();
     document.title = tr('app.name');
     yadTranslate();
-    const url = JSON.stringify(tr('models.empty'));
-    root.style.setProperty('--models-empty', url);
   }
   return yadLang;
 }

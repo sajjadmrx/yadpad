@@ -4,7 +4,14 @@ mod db;
 use base64::{engine::general_purpose::STANDARD, Engine};
 use db::Connection;
 use serde_json::{json, Value};
-use std::sync::Mutex;
+use serde::Deserialize;
+use std::{
+    collections::HashMap,
+    io::{BufRead, BufReader, Read, Write},
+    process::{Child, Command, Stdio},
+    sync::{Arc, Mutex},
+};
+use tauri::ipc::Channel;
 type Db = Mutex<Connection>;
 type ResultS<T> = Result<T, String>;
 fn err(e: impl std::fmt::Display) -> String {
@@ -87,120 +94,256 @@ fn media(db: State<Db>, id: i64) -> ResultS<(String, String)> {
     Ok((row[0].clone(), row[1].clone()))
 }
 
-#[tauri::command]
-async fn provider(
-    service: String,
-    base: String,
-    key: String,
-    model: String,
-    prompt: String,
-) -> ResultS<Value> {
-    let claude = service == "Anthropic";
-    let root = match service.as_str() {
+const KEYRING: &str = "app.maks.notes";
+type Chats = Arc<Mutex<HashMap<u64, Arc<Mutex<Child>>>>>;
+
+#[derive(Deserialize)]
+struct Turn {
+    role: String,
+    content: String,
+}
+
+fn entry(service: &str) -> ResultS<keyring::Entry> {
+    keyring::Entry::new(KEYRING, &format!("api-key:{service}")).map_err(err)
+}
+
+fn stored_key(service: &str) -> String {
+    entry(service)
+        .and_then(|e| e.get_password().map_err(err))
+        .unwrap_or_default()
+}
+
+fn root(service: &str, base: &str) -> ResultS<String> {
+    let root = match service {
         "OpenAI" => "https://api.openai.com/v1",
         "Anthropic" => "https://api.anthropic.com/v1",
         "Ollama" => "http://127.0.0.1:11434/v1",
         "Custom" => base.trim_end_matches('/'),
         _ => return Err("Provider".into()),
     };
-    let root = root.to_owned();
-    let url = tauri::Url::parse(&root).map_err(err)?;
+    let url = tauri::Url::parse(root).map_err(err)?;
     if url.scheme() != "https"
         && !(url.scheme() == "http" && matches!(url.host_str(), Some("localhost" | "127.0.0.1")))
     {
         return Err("HTTPS required".into());
     }
+    Ok(root.to_owned())
+}
+
+fn clean_key(key: &str) -> ResultS<()> {
     if key.chars().any(|c| c.is_control() || c == '"' || c == '\\') {
         return Err("Invalid key".into());
     }
-    let list = prompt.is_empty();
-    let path = if list {
-        "models"
-    } else if claude {
-        "messages"
-    } else {
-        "chat/completions"
-    };
-    let mut body = json!({"model":model,"messages":[{"role":"user","content":prompt}]});
-    if claude {
-        body["max_tokens"] = json!(2048)
+    Ok(())
+}
+
+#[tauri::command]
+fn key_set(service: String, key: String) -> ResultS<()> {
+    clean_key(&key)?;
+    root(&service, "https://x")?;
+    entry(&service)?.set_password(key.trim()).map_err(err)
+}
+
+#[tauri::command]
+fn key_has(service: String) -> bool {
+    !stored_key(&service).is_empty()
+}
+
+#[tauri::command]
+fn key_clear(service: String) -> ResultS<()> {
+    match entry(&service)?.delete_credential() {
+        Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
+        Err(e) => Err(err(e)),
     }
-    let v: Value = tauri::async_runtime::spawn_blocking(move || -> ResultS<Value> {
-        use std::{
-            io::Write,
-            process::{Command, Stdio},
-        };
-        #[cfg(windows)]
-        let mut cmd = Command::new(
-            std::path::PathBuf::from(std::env::var_os("SystemRoot").ok_or("Windows")?)
-                .join("System32/curl.exe"),
-        );
-        #[cfg(not(windows))]
-        let mut cmd = Command::new("curl");
-        #[cfg(windows)]
-        {
-            use std::os::windows::process::CommandExt;
-            cmd.creation_flags(0x08000000);
-        }
-        let mut config = String::new();
-        if claude {
-            config.push_str(&format!(
-                "header = \"x-api-key: {key}\"\nheader = \"anthropic-version: 2023-06-01\"\n"
-            ))
-        } else if !key.is_empty() && service != "Ollama" {
-            config.push_str(&format!("header = \"Authorization: Bearer {key}\"\n"))
-        }
-        if !list {
-            config.push_str(&format!(
-                "header = \"Content-Type: application/json\"\ndata = {}\n",
-                json!(body.to_string())
-            ))
-        }
-        let mut child = cmd
-            .args([
-                "-q",
-                "-g",
-                "-fsS",
-                "--max-time",
-                "90",
-                "--config",
-                "-",
-                "--url",
-                &format!("{root}/{path}"),
-            ])
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
-            .spawn()
+}
+
+/// Starts curl with the secrets on stdin, so they never show up in the process list.
+fn curl(service: &str, url: &str, body: Option<String>, stream: bool) -> ResultS<Child> {
+    let key = stored_key(service);
+    clean_key(&key)?;
+    #[cfg(windows)]
+    let mut cmd = Command::new(
+        std::path::PathBuf::from(std::env::var_os("SystemRoot").ok_or("Windows")?)
+            .join("System32/curl.exe"),
+    );
+    #[cfg(not(windows))]
+    let mut cmd = Command::new("curl");
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x08000000);
+    }
+    let mut config = String::new();
+    if service == "Anthropic" {
+        config.push_str(&format!(
+            "header = \"x-api-key: {key}\"\nheader = \"anthropic-version: 2023-06-01\"\n"
+        ))
+    } else if !key.is_empty() && service != "Ollama" {
+        config.push_str(&format!("header = \"Authorization: Bearer {key}\"\n"))
+    }
+    if let Some(body) = body {
+        config.push_str(&format!(
+            "header = \"Content-Type: application/json\"\ndata = {}\n",
+            json!(body)
+        ))
+    }
+    let mut args = vec!["-q", "-g", "-sS", "--max-time", "300", "--config", "-"];
+    if stream {
+        args.push("-N");
+    }
+    let mut child = cmd
+        .args(args)
+        .args(["--url", url])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(err)?;
+    child
+        .stdin
+        .take()
+        .ok_or("stdin")?
+        .write_all(config.as_bytes())
+        .map_err(err)?;
+    Ok(child)
+}
+
+fn failure(text: &str) -> String {
+    let message = serde_json::from_str::<Value>(text).ok().and_then(|v| {
+        v["error"]["message"]
+            .as_str()
+            .or(v["error"].as_str())
+            .or(v["message"].as_str())
+            .map(str::to_owned)
+    });
+    message.unwrap_or_else(|| text.trim().chars().take(300).collect())
+}
+
+#[tauri::command]
+async fn models(service: String, base: String) -> ResultS<Vec<String>> {
+    let url = format!("{}/models", root(&service, &base)?);
+    tauri::async_runtime::spawn_blocking(move || {
+        let out = curl(&service, &url, None, false)?
+            .wait_with_output()
             .map_err(err)?;
-        child
-            .stdin
-            .take()
-            .ok_or("stdin")?
-            .write_all(config.as_bytes())
-            .map_err(err)?;
-        let out = child.wait_with_output().map_err(err)?;
         if !out.status.success() {
-            return Err(String::from_utf8_lossy(&out.stderr).into_owned());
+            return Err(failure(&String::from_utf8_lossy(&out.stderr)));
         }
-        serde_json::from_slice(&out.stdout).map_err(err)
+        let v: Value = serde_json::from_slice(&out.stdout)
+            .map_err(|_| failure(&String::from_utf8_lossy(&out.stdout)))?;
+        let list = v["data"]
+            .as_array()
+            .ok_or_else(|| failure(&String::from_utf8_lossy(&out.stdout)))?;
+        let mut ids: Vec<String> = list
+            .iter()
+            .filter_map(|x| x["id"].as_str().map(str::to_owned))
+            .collect();
+        ids.sort();
+        Ok(ids)
     })
     .await
-    .map_err(err)??;
-    if list {
-        return Ok(json!(v["data"]
-            .as_array()
-            .ok_or("Invalid models")?
-            .iter()
-            .filter_map(|x| x["id"].as_str())
-            .collect::<Vec<_>>()));
+    .map_err(err)?
+}
+
+#[tauri::command]
+async fn chat(
+    chats: State<'_, Chats>,
+    id: u64,
+    service: String,
+    base: String,
+    model: String,
+    system: String,
+    turns: Vec<Turn>,
+    on_event: Channel<String>,
+) -> ResultS<()> {
+    let claude = service == "Anthropic";
+    let url = format!(
+        "{}/{}",
+        root(&service, &base)?,
+        if claude { "messages" } else { "chat/completions" }
+    );
+    let mut messages: Vec<Value> = Vec::new();
+    if !claude && !system.trim().is_empty() {
+        messages.push(json!({"role":"system","content":system}));
     }
-    let answer = if claude {
-        &v["content"][0]["text"]
-    } else {
-        &v["choices"][0]["message"]["content"]
-    };
-    Ok(json!(answer.as_str().ok_or("No text")?))
+    for t in &turns {
+        messages.push(json!({"role":t.role,"content":t.content}));
+    }
+    let mut body = json!({"model":model,"messages":messages,"stream":true});
+    if claude {
+        body["max_tokens"] = json!(4096);
+        if !system.trim().is_empty() {
+            body["system"] = json!(system);
+        }
+    }
+    let map = chats.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || -> ResultS<()> {
+        let mut child = curl(&service, &url, Some(body.to_string()), true)?;
+        let stdout = child.stdout.take().ok_or("stdout")?;
+        let child = Arc::new(Mutex::new(child));
+        map.lock().map_err(err)?.insert(id, child.clone());
+        let (mut sent, mut other) = (false, String::new());
+        for line in BufReader::new(stdout).lines() {
+            let Ok(line) = line else { break };
+            if let Some(data) = line.strip_prefix("data:") {
+                let data = data.trim();
+                if data == "[DONE]" {
+                    break;
+                }
+                let Ok(v) = serde_json::from_str::<Value>(data) else {
+                    continue;
+                };
+                if claude && v["type"] == "error" {
+                    other = v["error"]["message"].as_str().unwrap_or("Error").to_owned();
+                    continue;
+                }
+                let text = if claude {
+                    v["delta"]["text"].as_str()
+                } else {
+                    v["choices"][0]["delta"]["content"].as_str()
+                };
+                if let Some(text) = text.filter(|t| !t.is_empty()) {
+                    sent = true;
+                    if on_event.send(text.to_owned()).is_err() {
+                        break;
+                    }
+                }
+            } else if !line.trim().is_empty() && !line.starts_with("event:") && !line.starts_with(':') {
+                other.push_str(&line);
+            }
+        }
+        let stopped = map.lock().map_err(err)?.remove(&id).is_none();
+        let mut c = child.lock().map_err(err)?;
+        if !stopped && sent {
+            let _ = c.kill();
+        }
+        let status = c.wait().map_err(err)?;
+        if stopped || sent {
+            return Ok(());
+        }
+        if !other.is_empty() {
+            return Err(failure(&other));
+        }
+        let mut text = String::new();
+        if let Some(mut e) = c.stderr.take() {
+            let _ = e.read_to_string(&mut text);
+        }
+        if !status.success() {
+            return Err(failure(&text));
+        }
+        Err("No text".into())
+    })
+    .await
+    .map_err(err)?
+}
+
+#[tauri::command]
+fn chat_stop(chats: State<Chats>, id: u64) {
+    if let Some(child) = chats.lock().ok().and_then(|mut m| m.remove(&id)) {
+        if let Ok(mut c) = child.lock() {
+            let _ = c.kill();
+        }
+    }
 }
 fn main() {
     tauri::Builder::default()
@@ -224,6 +367,7 @@ fn main() {
             let c = Connection::open(p.join("maks.sqlite3"))?;
             init(&c)?;
             app.manage(Mutex::new(c));
+            app.manage(Chats::default());
             let config = &app.config().app.windows[0];
             tauri::WebviewWindowBuilder::from_config(app, config)?
                 .data_directory(p.join("webview"))
@@ -231,7 +375,7 @@ fn main() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            restore, save, attach, media, provider
+            restore, save, attach, media, key_set, key_has, key_clear, models, chat, chat_stop
         ])
         .run(tauri::generate_context!())
         .expect("Yad startup");

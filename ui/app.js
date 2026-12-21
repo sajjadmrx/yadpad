@@ -10,7 +10,6 @@ function button(parent,label,fn,on=false){
 }
 function save(){q.push(JSON.stringify(state))}
 function current(n,t,i){
- if(active!==t){selected='';$('context').checked=false;$('excerpt').textContent='';}
  active=t;claim(n);
  n.cursor=[i,t.selectionEnd];tabs();tools();save()
 }
@@ -256,7 +255,7 @@ function render(p,n){
 }
 function draw(){
  window.maksSelection?.hide();
- selected='';$('context').checked=false;$('excerpt').textContent='';
+ window.yadAI?.noteChanged();
  for(const u of urls)URL.revokeObjectURL(u);urls=[];
  const other=state.other;
  if(other===null)state.reversed=false;
@@ -377,18 +376,8 @@ function upload(file){
  })();
  uploads.add(task);task.catch(e=>alert(tr('attach.error',{e:String(e)}))).finally(()=>uploads.delete(task))
 }
-let selected='',reply='',history=[],busy=false;
-document.addEventListener('selectionchange',()=>{
- if(active&&document.activeElement===active){
-   active.closest('section').classList.toggle('selecting',active.selectionStart!==active.selectionEnd)
- }
- if(document.activeElement===active&&active&&active.selectionStart!==active.selectionEnd){
- selected=active.value.slice(active.selectionStart,active.selectionEnd);
- $('excerpt').textContent=selected;$('context').checked=false
- }
-});
 $('chat').onclick=$('hide').onclick=()=>{state.ai=!state.ai;state.other=null;draw()};
-$('settings').onclick=$('type').onclick=$('config').onclick=e=>window.maksUI.preferences(e.currentTarget.id==='config'?'intelligence':'writing');
+$('settings').onclick=$('type').onclick=()=>window.maksUI.preferences('writing');
 function fontStack(name){
  const family=String(name||'').replace(/["\\\x00-\x1f]/g,'').trim();
  return 'YadEmoji, '+(family?'"'+family+'", ':'')+'Segoe UI, Tahoma, sans-serif'
@@ -400,48 +389,6 @@ async function font(url){
  await f.load();for(const old of document.fonts)if(old.family==='MaksCustom')document.fonts.delete(old);
  document.fonts.add(f)
 }
-function models(){
- $('model').replaceChildren();$('models').replaceChildren();
- for(const id of state.models){
- $('model').add(new Option(id,id));
- button($('models'),id,()=>{state.model=id;models();save()},id===state.model)
- }
- $('model').value=state.model;$('base').hidden=state.service!=='Custom';$('key').hidden=state.service==='Ollama';window.maksUI?.providers()
-}
-function resetProvider(){
- token++;state.service=$('service').value;state.base=$('base').value.trim();$('key').value='';state.models=[];state.model='';history=[];reply='';$('insert').hidden=true;$('answer').textContent='';$('info').textContent='';models();save()
-}
-$('service').onchange=$('base').onchange=resetProvider;
-$('model').onchange=()=>{state.model=$('model').value;models();save()};
-function merge(ids){
- const valid=ids.filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim());
- if(!valid.length)throw Error(tr('ai.noModels'));
- state.models=[...new Set([...state.models,...valid])];state.model||=state.models[0];models();save()
-}
-function provider(prompt){return invoke('provider',{service:state.service,model:state.model,key:$('key').value,base:state.base,prompt})}
-$('fetch').onclick=async()=>{
- const id=token;$('info').textContent=tr('ai.fetching');
- try{const ids=await provider('');if(id!==token)return;merge(ids);$('info').textContent=tr('ai.connected')}
- catch(e){$('info').textContent=String(e)}
-};
-$('plus').onclick=()=>{if($('manual').value.trim()){merge([$ ('manual').value]);$('manual').value=''}};
-$('import').onclick=()=>$('json').click();
-$('json').onchange=async e=>{
- try{const x=JSON.parse(await e.target.files[0].text());merge((Array.isArray(x)?x:x.models||[x]).map(o=>typeof o==='string'?o:o.id||o.model))}
- catch(e){$('info').textContent=tr('ai.badJson')}e.target.value=''
-};
-$('ask').onclick=async()=>{
- const msg=$('question').value.trim();if(!msg||busy)return;
- if(!state.model)return window.maksUI.preferences('intelligence');
- const prompt=msg+($('context').checked?'\n\n'+selected:'');
- const id=token;busy=true;$('insert').hidden=true;$('answer').textContent='…';
- try{
- const result=await provider(prompt);if(id!==token)return;
- reply=result;history.push(msg,reply);$('answer').textContent=history.join('\n\n');$('answer').scrollTop=$('answer').scrollHeight;
- $('context').checked=false;$('question').value='';$('insert').hidden=false
- }catch(e){$('answer').textContent=String(e)}finally{busy=false}
-};
-$('insert').onclick=()=>{const n=note();if(typeof n.blocks.at(-1)!=='string'){n.blocks.push('');n.marks?.push(null);n.kinds?.push(null)}const i=n.blocks.length-1;n.blocks[i]+='\n'+reply;n.cursor=[i,n.blocks[i].length];n.updated=Date.now();draw()};
 document.addEventListener('keydown',e=>{
  if(!(e.ctrlKey||e.metaKey)||document.querySelector('dialog[open]'))return;
  if(!state)return;
@@ -466,8 +413,8 @@ document.addEventListener('keydown',e=>{
  window.yadLibrary?.init({state:()=>state,openNote,remove:deleteNote,restore:restoreNote,purge:purgeNote,create:createNote,save});
  window.yadEmoji?.init({state:()=>state,save,invoke,active:()=>active});
  $('status').onclick=()=>{resumeEditing();q.drain().catch(e=>alert(e))};
- for(const k of ['size','cdn','service','base'])$(k).value=state[k];
- models();
+ $('size').value=state.size;$('cdn').value=state.cdn;
+ window.yadAI?.init({state:()=>state,note,save,draw,invoke,settings:()=>window.maksUI.preferences('intelligence')});
  await win.onCloseRequested(async e=>{
  e.preventDefault();if(closing)return;closing=true;document.body.inert=true;
  try{await Promise.all([...uploads]);await q.drain();await win.destroy()}

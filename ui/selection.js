@@ -256,5 +256,12 @@ document.addEventListener('keydown',e=>{
     apply(HOTKEYS[e.code][0]);
   }
 });
-window.maksSelection={attach,edit,hide,split,merge,cut,replace};
+// What the AI actions work on: the block, offsets and text of the current selection.
+function context(){
+  const t=current;
+  if(!t?.isConnected||bar.hidden||t.selectionStart===t.selectionEnd||!entries.has(t)) return null;
+  const {n,i}=entries.get(t),a=t.selectionStart,b=t.selectionEnd;
+  return {t,n,i,a,b,text:t.value.slice(a,b)};
+}
+window.maksSelection={attach,edit,hide,split,merge,cut,replace,context,rect:selectionRect};
 })();

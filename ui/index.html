@@ -20,11 +20,18 @@
 </div>
 <div class="popmenu" id="overflow" role="menu"></div>
 <div class="popmenu blockmenu" id="blockpop" role="menu"></div>
+<div class="popmenu modelmenu" id="modelpop" role="dialog" data-i18n-label="ai.model"><input id="mq" dir="ltr" autocomplete="off" data-i18n-placeholder="ai.models.filter" data-i18n-label="ai.models.filter"><div id="mlist" role="listbox" data-i18n-label="ai.model"></div><hr><button id="mmanage" type="button" data-i18n="ai.models.manage"></button></div>
+<div class="popmenu aimenu" id="aipop" role="menu" data-i18n-label="act.menu"><div class="ask"><input id="aiq" autocomplete="off" dir="auto" data-i18n-placeholder="act.custom" data-i18n-label="act.custom"></div><div id="aiitems"></div></div>
 <main><section id="a"></section><div id="grip"></div><section id="b"></section></main>
-<aside hidden><div class="row"><button id="config" data-icon="gear" data-i18n-title="ai.settings"></button><select id="model" data-i18n-label="ai.model" dir="ltr"></select><div class="space"></div><button id="hide" data-icon="x" data-i18n-title="close"></button></div>
-<div id="answer"></div><button id="insert" hidden data-icon="insert"><span data-i18n="ai.insert"></span></button>
-<label><input id="context" type="checkbox"> <span data-i18n="ai.context"></span></label><small id="excerpt"></small>
-<textarea id="question" rows="3" data-i18n-placeholder="ai.ask" dir="auto"></textarea><button id="ask" data-icon="send"><span data-i18n="ai.send"></span></button></aside>
+<aside hidden data-i18n-label="ai.panel">
+<div class="ph"><button id="modelBtn" class="model" type="button" aria-haspopup="listbox" aria-expanded="false" data-i18n-tip="ai.model"><span class="dot"></span><b id="modelName"></b><span id="svcName"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><span class="space"></span><button id="newchat" data-icon="plus" data-i18n-title="ai.new"></button><button id="hide" data-icon="x" data-i18n-title="close"></button></div>
+<div id="thread" role="log" aria-live="polite" tabindex="-1"></div>
+<div class="comp">
+<div class="ctx"><div class="seg" id="ctxseg" role="group" data-i18n-label="ai.ctx.label"><button type="button" data-ctx="selection" data-i18n="ai.ctx.selection"></button><button type="button" data-ctx="note" data-i18n="ai.ctx.note"></button><button type="button" data-ctx="none" data-i18n="ai.ctx.none"></button></div><small id="ctxinfo"></small></div>
+<textarea id="question" rows="1" data-i18n-placeholder="ai.ask" dir="auto"></textarea>
+<div class="cb"><span class="hint" data-i18n="ai.hint"></span><span class="space"></span><button id="ask" class="send" type="button"></button></div>
+</div>
+</aside>
 <footer><button id="status" aria-live="polite" hidden></button>
 <div id="tools" role="toolbar" data-i18n-label="tools">
 <button id="focus" data-icon="focus" data-i18n-title="tools.focus"></button><i></i>
@@ -47,6 +54,7 @@
 <button role="tab" data-page="general" data-icon="globe"><span data-i18n="page.general"></span></button>
 <button role="tab" data-page="writing" data-icon="type"><span data-i18n="page.writing"></span></button>
 <button role="tab" data-page="intelligence" data-icon="chat"><span data-i18n="page.ai"></span></button>
+<button role="tab" data-page="memory" data-icon="note"><span data-i18n="page.memory"></span></button>
 <button role="tab" data-page="shortcuts" data-icon="keyboard"><span data-i18n="page.shortcuts"></span></button>
 </nav>
 <div class="main">
@@ -73,20 +81,21 @@
 <section class="page" id="intelligence" hidden>
 <div class="col">
 <div class="line stack"><label id="serviceLabel" data-i18n="service"></label><div id="providers" dir="ltr" role="group" aria-labelledby="serviceLabel"></div></div>
-<select id="service" hidden><option>OpenAI</option><option>Anthropic</option><option>Ollama</option><option>Custom</option></select>
 <div class="line stack" id="baseRow"><label for="base" data-i18n="base"></label><input dir="ltr" id="base" placeholder="https://…/v1"></div>
-<div class="line stack" id="keyRow"><label for="key"><span data-i18n="key"></span> <small data-i18n="key.note"></small></label><div class="keybox"><input type="password" dir="ltr" autocomplete="off" id="key" placeholder="API Key"><button type="button" id="eye" data-icon="eye" data-i18n-title="key.show"></button></div></div>
-<div class="line stack"><div class="btns"><button id="fetch" data-icon="sync"><span data-i18n="fetch"></span></button><button id="import" data-icon="upload"><span data-i18n="import"></span></button><input type="file" id="json" accept=".json" hidden></div></div>
+<div class="line stack" id="keyRow"><label for="key"><span data-i18n="key"></span> <small data-i18n="key.note"></small></label><div class="keybox"><input type="password" dir="ltr" autocomplete="off" id="key" placeholder="API Key"><span id="keytag" hidden data-i18n="key.saved"></span><button type="button" id="keyclear" hidden data-i18n="key.remove"></button><button type="button" id="eye" data-icon="eye" data-i18n-title="key.show"></button></div></div>
+<div class="line stack"><label for="modelPick"><span data-i18n="ai.model"></span> <small id="modelHint"></small></label><div class="pickrow"><input id="modelPick" list="modelList" dir="ltr" autocomplete="off"><datalist id="modelList"></datalist><button id="fetch" type="button" data-icon="sync"><span data-i18n="ai.refresh"></span></button></div></div>
 </div>
-<div class="models"><div class="head"><strong data-i18n="models"></strong><span id="modelCount"></span></div>
-<input id="modelFilter" type="search" dir="ltr" data-i18n-placeholder="models.search" data-i18n-label="models.search" autocomplete="off">
-<div id="models" role="group" data-i18n-label="ai.model"></div>
-<div class="add"><input id="manual" dir="ltr" placeholder="Model ID" data-i18n-label="model.id"><button id="plus" data-i18n="add"></button></div></div>
+</section>
+<section class="page" id="memory" hidden>
+<div class="col">
+<div class="line stack"><label for="ruleNew"><span data-i18n="rules"></span> <small data-i18n="rules.note"></small></label><div id="rules" class="items"></div><div class="addrow"><input id="ruleNew" dir="auto" maxlength="300" autocomplete="off" data-i18n-placeholder="rules.ph"><button id="ruleAdd" type="button" data-i18n="item.add"></button></div></div>
+<div class="line stack"><label for="memNew"><span data-i18n="memory"></span> <small data-i18n="memory.note"></small></label><div id="mems" class="items"></div><div class="addrow"><input id="memNew" dir="auto" maxlength="300" autocomplete="off" data-i18n-placeholder="memory.ph"><button id="memAdd" type="button" data-i18n="item.add"></button></div><div class="btns learnrow"><button id="learn" type="button" data-i18n="learn"></button><small id="learnInfo" role="status"></small></div></div>
+</div>
 </section>
 <section class="page" id="shortcuts" hidden></section>
 <small id="info" role="status"></small>
 </div></div></dialog>
-<link rel="stylesheet" href="selection.css">
+<link rel="stylesheet" href="selection.css"><link rel="stylesheet" href="ai.css">
 <div id="emojipop" hidden role="dialog" data-i18n-label="emoji">
 <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14ZM20 20l-4-4"/></svg><input id="emojiq" type="search" dir="ltr" data-i18n-placeholder="emoji.search" autocomplete="off" data-i18n-label="emoji.searchLabel"></label>
 <div id="emojigrid"></div>
@@ -97,4 +106,4 @@
 <div id="emojisug" role="listbox" data-i18n-label="emoji.suggest" hidden></div>
 <script src="i18n.js"></script><script src="lang/en.js"></script><script src="lang/fa.js"></script><script src="lang/ar.js"></script><script src="lang/tr.js"></script><script src="lang/es.js"></script>
 <script src="sounds.js"></script>
-<script src="queue.js"></script><script src="chrome.js"></script><script src="selection.js"></script><script src="blocks.js"></script><script src="emoji.js"></script><script src="library.js"></script><script src="app.js"></script></body></html>
+<script src="queue.js"></script><script src="chrome.js"></script><script src="selection.js"></script><script src="blocks.js"></script><script src="emoji.js"></script><script src="ai.js"></script><script src="library.js"></script><script src="app.js"></script></body></html>

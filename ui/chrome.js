@@ -44,6 +44,7 @@ const pages={
  general:['page.general','page.general.lead'],
  writing:['page.writing','page.writing.lead'],
  intelligence:['page.ai','page.ai.lead'],
+ memory:['page.memory','page.memory.lead'],
  shortcuts:['page.shortcuts','page.shortcuts.lead']
 };
 let shownPage='writing';
@@ -119,27 +120,14 @@ function chooseFont(name){
 }
 function preferences(id){
  $('cdn').value=state.cdn||'';
- $('key').type='password';
  page(id);paint();$('prefs').showModal()
 }
-function filterModels(){
- const q=$('modelFilter').value.trim().toLowerCase();
- for(const b of $('models').children)b.hidden=!b.textContent.toLowerCase().includes(q)
-}
-function providers(){
- $('baseRow').hidden=state.service!=='Custom';
- $('keyRow').hidden=state.service==='Ollama';
- for(const el of $('providers').children){
-   const current=el.textContent===state.service;
-   el.classList.toggle('on',current);el.setAttribute('aria-pressed',current)
- }
- $('modelCount').textContent=state.models.length?fa(state.models.length):'';
- filterModels()
-}
+function providers(){window.yadAI?.paintSettings()}
 const faNum=n=>yadNumber(n);
 let lastTabs=null;
 function closeMenus(){
- for(const id of ['mainpop','overflow','blockpop'])$(id).classList.remove('open');
+ for(const id of ['mainpop','overflow','blockpop','modelpop','aipop'])$(id).classList.remove('open');
+ $('modelBtn').setAttribute('aria-expanded','false');
  $('mainmenu').setAttribute('aria-expanded','false');$('more').setAttribute('aria-expanded','false')
 }
 // Text tabs. Tabs shrink to a minimum width, the rest go into the +N menu; the current tab always stays visible.
@@ -215,7 +203,7 @@ function shortcutList(){
  const mac=navigator.platform.includes('Mac'),mod=mac?'⌘':'Ctrl',alt=mac?'⌥':'Alt',shift=mac?'⇧':'Shift';
  const rows=[
   ['note.new',[mod,'N']],['sc.close',[mod,'W']],['menu.library',[mod,'K']],['sc.split',[mod,'\\']],['sc.chat',[mod,'J']],
-  ['blk.menu',[mod,'/']],
+  ['blk.menu',[mod,'/']],['sc.ai',[mod,shift,'A']],
   ['sel.bold',[mod,'B']],['sel.underline',[mod,'U']],['sel.strike',[mod,shift,'X']],['sel.highlight',[mod,shift,'H']],['sel.accent',[mod,shift,'E']],['sel.clear',[mod,'Space']],
   ['blk.text',[mod,alt,'0']],['blk.h1',[mod,alt,'1']],['blk.h2',[mod,alt,'2']],['blk.bullet',[mod,shift,'8']],['blk.number',[mod,shift,'7']],['blk.todo',[mod,shift,'9']],['blk.quote',[mod,shift,'Q']],['blk.table',[mod,alt,'T']]
  ];
@@ -242,7 +230,7 @@ function languages(){
 function relocalize(){
  page(shownPage);paint();providers();ticks();shortcutList();languages();wmaxIcon();
  if(!$('pop').hidden)drawFonts();
- window.yadLibrary?.relocalize();window.yadEmoji?.relocalize()
+ window.yadLibrary?.relocalize();window.yadEmoji?.relocalize();window.yadAI?.relocalize()
 }
 function initChrome(){
  windowControls();menus();
@@ -277,12 +265,7 @@ function initChrome(){
      $('info').textContent=tr('font.loadFail');$('cdn').value=state.cdn||''
    }
  };
- $('eye').onclick=()=>{$('key').type=$('key').type==='password'?'text':'password'};
- $('modelFilter').oninput=filterModels;
- for(const item of $('service').options){
-   button($('providers'),item.value,()=>{if(state.service!==item.value){$('service').value=item.value;resetProvider()}})
- }
  shortcutList();languages();
  $('tabs').onwheel=e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX))$('tabs').scrollLeft-=e.deltaY}
 }
-window.maksUI={closeMenus,relocalize,drawTabs,tabAppearance,directionIcon,initChrome,providers,preferences,decorate,filterModels};
+window.maksUI={closeMenus,relocalize,drawTabs,tabAppearance,directionIcon,initChrome,providers,preferences,decorate};

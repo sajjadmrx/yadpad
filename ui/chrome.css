@@ -49,7 +49,7 @@ article.centered textarea,article.centered textarea[dir=auto]:placeholder-shown{
 #prefs .top button:hover{background:#ffffff0f;color:#ebeff2}
 #prefs .page{display:grid;flex:1;min-height:0;padding:18px 26px 26px;gap:28px}
 #writing{grid-template-columns:minmax(0,1fr) 260px}
-#intelligence{grid-template-columns:minmax(0,1fr) 300px}
+#intelligence{grid-template-columns:minmax(0,1fr)}
 #shortcuts{grid-template-columns:1fr 1fr;gap:10px 22px;align-content:start}
 #prefs .col{min-height:0;overflow-y:auto;scrollbar-width:none}
 #prefs .line{display:grid;grid-template-columns:96px minmax(0,1fr) 88px;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
@@ -113,7 +113,6 @@ article.centered textarea,article.centered textarea[dir=auto]:placeholder-shown{
 #prefs .models .head{display:flex;align-items:baseline;gap:8px}
 #prefs .models .head span{color:var(--faint);font-size:12.5px}
 #models{flex:1;min-height:0;overflow:auto;padding:4px;background:var(--sunk);border:1px solid var(--line);border-radius:13px;scrollbar-width:thin;direction:ltr}
-#models:empty:before{content:var(--models-empty,'');display:block;padding:18px 14px;direction:inherit;text-align:start;color:var(--faint);font-size:13px;line-height:1.9}
 #models button{display:flex;justify-content:flex-start;width:100%;margin:0;padding:8px 10px;gap:10px;font:13px ui-monospace,Consolas,monospace;text-align:left;white-space:normal;overflow-wrap:anywhere;background:none}
 #models button:hover{background:#ffffff0a}
 #models button:before{content:'';flex:none;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--faint)}
