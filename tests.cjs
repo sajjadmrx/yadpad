@@ -122,6 +122,25 @@ test('custom emoji helpers name, suggest and flatten to text',()=>{
  assert.deepEqual(E.find(list,'sm').map(e=>e.name),['smile','smirk','big_smile']);
  assert.equal(E.plain('hi \uE100 and \uE109',list),'hi :smile: and ');
 });
+test('library search folds Persian letters, orders pinned first, and keeps deleted notes out',()=>{
+ const L=require('./ui/library.js');
+ const mk=(id,text,x={})=>({id,blocks:[text],updated:1,...x});
+ const notes=[mk('a','فهرست خرید\nشیر و نان',{updated:5}),mk('b','سفر شمال\nچای كنار جاده',{updated:9}),mk('c','نامه\nخرید كتاب',{updated:7,pinned:true}),mk('d','خرید قدیمی',{deletedAt:1})];
+ assert.deepEqual(L.search(notes,'').map(n=>n.id),['c','b','a']);
+ assert.deepEqual(L.search(notes,'کتاب').map(n=>n.id),['c']);
+ assert.deepEqual(L.search(notes,'خرید').map(n=>n.id),['c','a']);
+ assert.deepEqual(L.search(notes,'چای کنار').map(n=>n.id),['b']);
+ assert.deepEqual(L.search(notes,'۱'),[]);
+ assert.equal(L.heading({blocks:['\n\n  سلام  \nدنیا']}),'سلام');
+ assert.equal(L.heading({blocks:['']}),'بدون عنوان');
+ assert.deepEqual(L.pieces('چای كنار جاده','کنار'),[['چای ',false],['كنار',true],[' جاده',false]]);
+ assert.ok(L.excerpt({blocks:['عنوان\n'+'الف '.repeat(60)+'کلمه‌ی پیدا']},'پیدا').includes('پیدا'));
+ assert.deepEqual(L.deleted(notes).map(n=>n.id),['d']);
+ const day=864e5,now=new Date(2026,11,21,15).getTime();
+ assert.deepEqual(L.expired([{id:'x',deletedAt:now-31*day},{id:'y',deletedAt:now-day},{id:'z'}],now),['x']);
+ assert.deepEqual([0,1,3,14,70,800].map(d=>L.rel(now-d*day,now)),['امروز','دیروز','۳ روز پیش','۲ هفته پیش','۲ ماه پیش','۲ سال پیش']);
+ assert.equal(L.rel(undefined,now),'');
+});
 test('idle pane allows native mouse selection and wheel scrolling',async()=>{
  const u=await session(source,{body:'null',rev:0});
  const pane=u.el('a'),event={button:0};

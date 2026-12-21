@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>یاد · کتابخانه، چک‌لیست، جدول و سبک متن</title>
+<style>
+:root{--bg:#101112;--bar:#121416;--surface:#191b1d;--text:#ebeff2;--dim:#9ca3aa;--faint:#6b7177;--accent:#8de8c5;--tint:#8de8c514;--edge:#ffffff14;--soft:#ffffff0a;--gold:#f4cf7a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#08090a;color:var(--text);font:15px/1.8 Vazirmatn,'Segoe UI',Tahoma,sans-serif;color-scheme:dark;display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px 12px 30px}
+button,input{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cursor:pointer;border-radius:9px}
+input{cursor:text}
+button:focus-visible,input:focus-visible,[contenteditable]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.pick{display:flex;gap:4px;padding:4px;border:1px solid var(--edge);border-radius:12px}
+.pick button{padding:5px 14px;color:var(--dim);font-size:13px}
+.pick button[aria-pressed=true]{background:#293732;color:var(--accent)}
+.win{position:relative;width:min(960px,100%);height:560px;background:var(--bg);border:1px solid var(--edge);border-radius:12px;overflow:hidden;box-shadow:0 30px 80px #000a}
+.page{position:absolute;inset:0;padding:48px 14% 0;display:none}
+.page.on{display:block}
+.cap{max-width:900px;margin:0;color:#7d848a;font:13px/1.7 Vazirmatn,'Segoe UI',sans-serif;text-align:center}
+
+/* shared editor text */
+.t{font-size:26px;line-height:1.85;margin:0}
+.dim{opacity:.4}
+
+/* ---------- library ---------- */
+.scrim{position:absolute;inset:0;background:#0a0b0cb3}
+.pal{position:absolute;top:56px;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:var(--surface);border:1px solid #ffffff1a;border-radius:16px;box-shadow:0 24px 80px #000c;overflow:hidden}
+.pal .q{display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--edge);color:var(--faint)}
+.pal .q input{flex:1;padding:14px 0;color:var(--text);background:none}
+.pal .q input::placeholder{color:var(--faint)}
+.list{max-height:340px;overflow:auto;padding:6px;scrollbar-width:thin}
+.list h4{margin:8px 10px 4px;font-size:12px;font-weight:600;color:var(--faint)}
+.row{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:10px;text-align:start;position:relative}
+.row.sel,.row:hover{background:var(--soft)}
+.row .main{flex:1;min-width:0}
+.row b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row small{display:block;color:var(--faint);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+mark{background:#e5ba4d40;color:inherit;border-radius:3px;padding:0 1px}
+.row time{color:var(--faint);font-size:12px;flex:none}
+.row .acts{display:none;gap:2px;flex:none}
+.row:hover .acts,.row.sel .acts{display:flex}
+.row:hover time,.row.sel time{display:none}
+.acts button{width:28px;height:28px;display:grid;place-items:center;color:var(--faint)}
+.acts button:hover{background:#ffffff14;color:var(--text)}
+.acts button.on{color:var(--gold)}
+.pin{color:var(--gold);width:14px;height:14px}
+.foot{display:flex;align-items:center;gap:12px;padding:9px 14px;border-top:1px solid var(--edge);color:var(--faint);font-size:12.5px;background:#17181a}
+.foot .sp{flex:1}
+.foot button{color:var(--dim);padding:3px 8px}
+.foot button:hover{background:var(--soft);color:var(--text)}
+kbd{font:11.5px/1 'Segoe UI',sans-serif;color:var(--faint);direction:ltr}
+.empty{padding:30px;text-align:center;color:var(--faint)}
+
+/* ---------- checklist ---------- */
+.checks{margin:6px 0 10px;display:grid;gap:2px}
+.ck{display:flex;align-items:flex-start;gap:12px;font-size:26px;line-height:1.85;position:relative}
+.ck .box{flex:none;width:24px;height:24px;margin-top:.62em;border-radius:50%;border:2px solid #ffffff40;display:grid;place-items:center;transition:background .15s,border-color .15s}
+.ck .box svg{width:14px;height:14px;stroke:#092a21;stroke-width:3;opacity:0;transition:opacity .12s}
+.ck:hover .box{border-color:var(--accent)}
+.ck[data-done=true] .box{background:var(--accent);border-color:var(--accent)}
+.ck[data-done=true] .box svg{opacity:1}
+.ck .txt{flex:1;outline:none;min-width:0}
+.ck[data-done=true] .txt{color:#ebeff273;text-decoration:line-through;text-decoration-color:#ffffff40}
+.ck .del{opacity:0;color:var(--faint);width:26px;height:26px;margin-top:.7em;display:grid;place-items:center}
+.ck:hover .del{opacity:1}
+.sum{display:flex;align-items:center;gap:10px;color:var(--faint);font-size:13px;margin:2px 0 14px}
+.bar2{flex:1;height:3px;background:#ffffff14;border-radius:3px;overflow:hidden;max-width:160px}
+.bar2 i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.sum button{padding:2px 8px;color:var(--dim)}
+.sum button:hover{background:var(--soft)}
+.hint{color:var(--faint);font-size:13px}
+.hint kbd{background:#ffffff0d;border-radius:5px;padding:2px 6px}
+
+/* ---------- table ---------- */
+.tbl{position:relative;margin:10px 0;width:100%}
+table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;font-size:20px;line-height:1.7;border:1px solid #ffffff1f;border-radius:12px;overflow:hidden}
+td,th{padding:9px 14px;border-inline-start:1px solid var(--edge);border-top:1px solid var(--edge);text-align:start;vertical-align:top;outline:none}
+tr:first-child>*{border-top:0}
+td:first-child,th:first-child{border-inline-start:0}
+th{background:#ffffff0a;font-weight:600;color:var(--text)}
+td:focus,th:focus{background:var(--tint);box-shadow:inset 0 0 0 2px var(--accent)}
+.tbl .add{position:absolute;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#25292b;border:1px solid #ffffff22;color:var(--dim);opacity:0;transition:opacity .15s}
+.tbl:hover .add,.tbl:focus-within .add{opacity:1}
+.tbl .add:hover{color:var(--accent);border-color:var(--accent)}
+.tbl .add.r{bottom:-14px;left:50%;margin-left:-13px}
+.tbl .add.c{left:-14px;top:50%;margin-top:-13px}
+.cellbar{position:absolute;top:-38px;inset-inline-start:0;display:flex;gap:2px;background:#202326;border:1px solid #ffffff20;border-radius:12px;padding:4px;box-shadow:0 8px 24px #0006;opacity:0;pointer-events:none;transition:opacity .15s}
+.tbl:focus-within .cellbar{opacity:1;pointer-events:auto}
+.cellbar button{display:flex;align-items:center;gap:6px;padding:4px 9px;font-size:12.5px;color:#c9ced2}
+.cellbar button:hover{background:#ffffff12;color:var(--text)}
+.cellbar .rm:hover{color:#ffac9e}
+
+/* ---------- text styles ---------- */
+.h1{font-size:38px;font-weight:700;line-height:1.5;margin:0 0 4px}
+.h2{font-size:29px;font-weight:600;line-height:1.6;margin:0}
+.p{font-size:22px;line-height:1.9;margin:0 0 6px;color:#d4d8dc}
+ul,ol{margin:2px 0 8px;padding-inline-start:30px;font-size:22px;line-height:1.9;color:#d4d8dc}
+li::marker{color:var(--accent)}
+blockquote{margin:8px 0;padding:2px 18px 2px 0;border-inline-start:3px solid var(--accent);color:var(--dim);font-size:22px;line-height:1.9}
+.menu{position:absolute;top:44px;left:12%;width:250px;background:var(--surface);border:1px solid #ffffff1a;border-radius:14px;padding:5px;box-shadow:0 20px 60px #000b}
+.menu button{display:flex;align-items:center;gap:12px;width:100%;padding:6px 10px;text-align:start}
+.menu button:hover,.menu button.on{background:var(--soft)}
+.menu button.on{color:var(--accent)}
+.menu .g{display:grid;place-items:center;width:30px;color:var(--dim);font-weight:700}
+.menu kbd{margin-inline-start:auto}
+.menu hr{border:0;height:1px;background:var(--edge);margin:4px 6px}
+.bartip{position:absolute;top:10px;left:12%;display:flex;gap:2px;background:#202326;border:1px solid #ffffff20;border-radius:14px;padding:4px;direction:ltr;box-shadow:0 8px 24px #0006}
+.bartip button{width:34px;height:30px;display:grid;place-items:center;color:#c9ced2}
+.bartip button.hot{color:var(--accent);background:#8de8c51f}
+@media (max-width:700px){.page{padding:36px 6% 0}.t,.ck{font-size:22px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="pick" role="tablist" aria-label="بخش‌ها">
+ <button role="tab" data-v="lib" aria-pressed="true">کتابخانه</button>
+ <button role="tab" data-v="chk" aria-pressed="false">چک‌لیست</button>
+ <button role="tab" data-v="tbl" aria-pressed="false">جدول</button>
+ <button role="tab" data-v="sty" aria-pressed="false">سبک متن</button>
+</div>
+
+<div class="win">
+
+ <!-- LIBRARY -->
+ <section class="page on" id="v-lib" aria-label="کتابخانه">
+  <p class="t dim">سلام، این یک متن ادیتوره</p>
+  <p class="t dim">با سبک</p>
+  <div class="scrim"></div>
+  <div class="pal" role="dialog" aria-label="یادداشت‌ها">
+   <label class="q"><svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14ZM20 20l-4-4"/></svg><input id="q" placeholder="بگرد، یا اسم یادداشت تازه رو بنویس" autocomplete="off"></label>
+   <div class="list" id="list"></div>
+   <div class="foot"><span><kbd>↑↓</kbd> انتخاب</span><span><kbd>Enter</kbd> باز کردن</span><span class="sp"></span><button id="trashBtn">حذف‌شده‌ها ۲</button></div>
+  </div>
+ </section>
+
+ <!-- CHECKLIST -->
+ <section class="page" id="v-chk" aria-label="چک‌لیست">
+  <p class="t">کارهای این هفته</p>
+  <div class="checks" id="checks"></div>
+  <div class="sum"><span id="sumTxt"></span><span class="bar2"><i id="sumBar"></i></span><button id="hideDone" aria-pressed="false">جمع کردن انجام‌شده‌ها</button></div>
+  <p class="hint">برای ساختن چک‌لیست <kbd>[]</kbd> و فاصله بنویس. Enter آیتم بعدی رو می‌سازه و Enter روی آیتم خالی از چک‌لیست خارج می‌شه</p>
+ </section>
+
+ <!-- TABLE -->
+ <section class="page" id="v-tbl" aria-label="جدول">
+  <p class="t">بودجه ماه</p>
+  <div class="tbl" id="tbl">
+   <div class="cellbar" role="toolbar" aria-label="ویرایش جدول">
+    <button data-a="row"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h16M12 11v2"/></svg>ردیف</button>
+    <button data-a="col"><svg viewBox="0 0 24 24"><path d="M8 4v16M16 4v16M11 12h2"/></svg>ستون</button>
+    <button class="rm" data-a="delrow"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>حذف ردیف</button>
+    <button class="rm" data-a="delcol"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>حذف ستون</button>
+   </div>
+   <table><tbody id="tb"></tbody></table>
+   <button class="add r" aria-label="ردیف تازه" data-a="row"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+   <button class="add c" aria-label="ستون تازه" data-a="col"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+  <p class="hint">با <kbd>/جدول</kbd> یا دکمهٔ افزودن بساز. Tab بین خانه‌ها می‌ره و Tab توی آخرین خانه ردیف تازه می‌سازه</p>
+ </section>
+
+ <!-- TEXT STYLES -->
+ <section class="page" id="v-sty" aria-label="سبک متن">
+  <div class="bartip" aria-hidden="true"><button class="hot"><b>Aa</b></button><button><b>B</b></button><button><u>U</u></button><button><s>S</s></button></div>
+  <div class="menu" role="menu">
+   <button role="menuitem"><span class="g">Aa</span>متن ساده</button>
+   <button role="menuitem" class="on"><span class="g">H1</span>عنوان<kbd>#</kbd></button>
+   <button role="menuitem"><span class="g">H2</span>زیرعنوان<kbd>##</kbd></button>
+   <hr>
+   <button role="menuitem"><span class="g">•</span>فهرست نقطه‌ای<kbd>-</kbd></button>
+   <button role="menuitem"><span class="g">۱.</span>فهرست شماره‌دار<kbd>1.</kbd></button>
+   <button role="menuitem"><span class="g">☐</span>چک‌لیست<kbd>[]</kbd></button>
+   <button role="menuitem"><span class="g">”</span>نقل‌قول<kbd>&gt;</kbd></button>
+  </div>
+  <div style="margin-top:96px">
+   <h1 class="h1">برنامهٔ سفر شمال</h1>
+   <p class="p">سه روز، یه ماشین و کلی چای کنار جاده</p>
+   <h2 class="h2">قبل از رفتن</h2>
+   <ul><li>باک بنزین و باد لاستیک</li><li>شارژر و پاوربانک</li><li>بلیت‌های رزرو</li></ul>
+   <h2 class="h2">مسیر</h2>
+   <ol><li>تهران تا چالوس</li><li>ناهار توی رامسر</li><li>شب توی فومن</li></ol>
+   <blockquote>هر جا حال کردیم همون‌جا می‌مونیم</blockquote>
+  </div>
+ </section>
+</div>
+
+<p class="cap" id="cap"></p>
+
+<script>
+const $=id=>document.getElementById(id);
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const caps={
+ lib:'کتابخانه: Ctrl+K می‌شه جستجو. توی متن همهٔ یادداشت‌ها می‌گرده (ی و ي، ک و ك یکی حساب می‌شن). سنجاق‌شده‌ها بالاان، بقیه به ترتیب آخرین ویرایش. موس رو یه ردیف ببر تا سنجاق و حذف پیدا بشه. حذف‌شده‌ها ۳۰ روز می‌مونن.',
+ chk:'چک‌لیست: هر آیتم یه خط معمولیه با یه دایره کنارش. تیک‌خورده‌ها کم‌رنگ می‌شن و می‌شه جمعشون کرد. نوار کوچیک پیشرفت بالای فهرست.',
+ tbl:'جدول: ردیف اول سرستونه. دکمهٔ + کنار جدول ردیف و ستون می‌سازه و نوار بالای جدول وقتی توی یه خانه‌ای حذف و افزودن می‌ده. کل جدول RTL و ستون‌ها هم‌عرضن.',
+ sty:'سبک متن: عنوان، زیرعنوان، فهرست، شماره‌دار و نقل‌قول. با میانبر تایپی (# و - و 1. و >) یا از منوی Aa توی نوار انتخاب متن.'
+};
+function show(v){
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='v-'+v));
+ document.querySelectorAll('.pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+ $('cap').textContent=caps[v];
+}
+document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+
+/* library */
+const notes=[
+ {t:'فهرست خرید هفته',s:'شیر، نون، پنیر، گوجه، یه بسته چای',d:'امروز',pin:true},
+ {t:'ایده‌های داستان',s:'مردی که هر شب همون خواب رو می‌دید و بعد',d:'دیروز',pin:true},
+ {t:'سفر شمال',s:'سه روز، یه ماشین و کلی چای کنار جاده',d:'۳ روز پیش'},
+ {t:'جلسه با سارا',s:'قرار شد پنجشنبه خروجی نهایی رو بفرستیم',d:'هفتهٔ پیش'},
+ {t:'کتاب‌هایی که باید بخونم',s:'سووشون، بوف کور و یه کتاب دربارهٔ چای',d:'هفتهٔ پیش'},
+ {t:'نامه به مامان',s:'سلام مامان، دلم برات تنگ شده',d:'۲ ماه پیش'}
+];
+let sel=0,trash=false;
+const norm=s=>s.replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/\u200c/g,' ').toLowerCase();
+function hi(text,q){
+ if(!q)return text;
+ const i=norm(text).indexOf(q);
+ if(i<0)return text;
+ return text.slice(0,i)+'<mark>'+text.slice(i,i+q.length)+'</mark>'+text.slice(i+q.length);
+}
+function drawList(){
+ const q=norm($('q').value.trim()),box=$('list');box.replaceChildren();
+ if(trash){
+  box.innerHTML='<h4>حذف‌شده‌ها · ۳۰ روز می‌مونن</h4>'+[['یادداشت بدون عنوان','دیروز'],['لیست قدیمی','۵ روز پیش']].map(([t,d])=>`<div class="row"><div class="main"><b>${t}</b><small>حذف شده ${d}</small></div><button class="go" style="color:var(--accent);padding:4px 10px">برگردون</button></div>`).join('');
+  $('trashBtn').textContent='برگشت به یادداشت‌ها';return;
+ }
+ $('trashBtn').textContent='حذف‌شده‌ها ۲';
+ const hits=notes.filter(n=>!q||norm(n.t+' '+n.s).includes(q));
+ if(!hits.length){box.innerHTML='<div class="empty">چیزی پیدا نشد. Enter بزن تا «'+$('q').value+'» رو بسازی</div>';return}
+ const sec=(title,rows,start)=>{
+  if(!rows.length)return start;
+  const h=document.createElement('h4');h.textContent=title;box.append(h);
+  rows.forEach((n,k)=>{
+   const r=document.createElement('div');r.className='row'+(start+k===sel?' sel':'');
+   r.innerHTML=`${n.pin?'<svg class="pin" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 4 4H6l4-4ZM12 13v8"/></svg>':''}<div class="main"><b>${hi(n.t,q)}</b><small>${hi(n.s,q)}</small></div><time>${n.d}</time><span class="acts"><button class="${n.pin?'on':''}" title="سنجاق" data-p="${notes.indexOf(n)}"><svg viewBox="0 0 24 24"><path d="M9 3h6l-1 6 4 4H6l4-4ZM12 13v8"/></svg></button><button title="حذف"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></span>`;
+   r.onmouseenter=()=>{sel=start+k;[...box.querySelectorAll('.row')].forEach((x,j)=>x.classList.toggle('sel',j===sel))};
+   const pb=r.querySelector('[data-p]');pb.onclick=e=>{e.stopPropagation();n.pin=!n.pin;drawList()};
+   box.append(r);
+  });
+  return start+rows.length;
+ };
+ let at=sec('سنجاق‌شده',hits.filter(n=>n.pin),0);
+ sec(q?'نتیجه‌ها':'همه',hits.filter(n=>!n.pin),at);
+}
+$('q').oninput=()=>{sel=0;drawList()};
+$('q').onkeydown=e=>{
+ const n=$('list').querySelectorAll('.row').length;
+ if(e.key==='ArrowDown'){e.preventDefault();sel=(sel+1)%n;drawList()}
+ if(e.key==='ArrowUp'){e.preventDefault();sel=(sel-1+n)%n;drawList()}
+};
+$('trashBtn').onclick=()=>{trash=!trash;drawList()};
+drawList();
+
+/* checklist */
+let items=[['جواب ایمیل‌های جلسه',true],['خرید کادوی تولد',false],['وقت دندون‌پزشک',false],['فرستادن فایل‌ها برای سارا',true],['مرور یادداشت‌های سفر',false]];
+let hide=false;
+function drawChecks(){
+ const box=$('checks');box.replaceChildren();
+ items.forEach(([t,d],i)=>{
+  if(hide&&d)return;
+  const r=document.createElement('div');r.className='ck';r.dataset.done=d;
+  r.innerHTML=`<button class="box" role="checkbox" aria-checked="${d}" aria-label="انجام شد"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></button><span class="txt" contenteditable="true" dir="auto"></span><button class="del" aria-label="حذف آیتم"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
+  r.querySelector('.txt').textContent=t;
+  r.querySelector('.box').onclick=()=>{items[i][1]=!d;drawChecks()};
+  r.querySelector('.del').onclick=()=>{items.splice(i,1);drawChecks()};
+  box.append(r);
+ });
+ const done=items.filter(x=>x[1]).length;
+ $('sumTxt').textContent=fa(done)+' از '+fa(items.length)+' انجام شده';
+ $('sumBar').style.width=(items.length?done/items.length*100:0)+'%';
+ $('hideDone').textContent=hide?'نشون دادن انجام‌شده‌ها':'جمع کردن انجام‌شده‌ها';
+}
+$('hideDone').onclick=()=>{hide=!hide;drawChecks()};
+drawChecks();
+
+/* table */
+let grid=[['خرج','مبلغ','وضعیت'],['اجاره','۸٬۰۰۰٬۰۰۰','پرداخت شد'],['اینترنت','۶۰۰٬۰۰۰','مانده'],['خرید خانه','۴٬۲۰۰٬۰۰۰','مانده']];
+function drawTable(){
+ const tb=$('tb');tb.replaceChildren();
+ grid.forEach((row,r)=>{
+  const tr=document.createElement('tr');
+  row.forEach((c,k)=>{
+   const td=document.createElement(r===0?'th':'td');td.contentEditable='true';td.dir='auto';td.textContent=c;
+   td.onfocus=()=>{td.dataset.r=r;td.dataset.c=k;focus={r,c:k}};
+   td.oninput=()=>{grid[r][k]=td.textContent};
+   td.onkeydown=e=>{
+    if(e.key==='Tab'&&!e.shiftKey&&r===grid.length-1&&k===row.length-1){e.preventDefault();grid.push(row.map(()=>''));drawTable();tb.rows[grid.length-1].cells[0].focus()}
+   };
+   tr.append(td);
+  });
+  tb.append(tr);
+ });
+}
+let focus={r:1,c:0};
+document.querySelectorAll('#tbl [data-a]').forEach(b=>b.onmousedown=e=>e.preventDefault());
+document.querySelectorAll('#tbl [data-a]').forEach(b=>b.onclick=()=>{
+ const a=b.dataset.a;
+ if(a==='row')grid.splice(focus.r+1,0,grid[0].map(()=>''));
+ if(a==='col')grid.forEach(r=>r.splice(focus.c+1,0,''));
+ if(a==='delrow'&&grid.length>1)grid.splice(focus.r,1);
+ if(a==='delcol'&&grid[0].length>1)grid.forEach(r=>r.splice(focus.c,1));
+ focus={r:Math.min(focus.r,grid.length-1),c:Math.min(focus.c,grid[0].length-1)};
+ drawTable();
+});
+drawTable();
+show('lib');
+</script>
+</body>
+</html>

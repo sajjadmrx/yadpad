@@ -34,8 +34,11 @@
 <i></i><button id="add" data-icon="clip" title="افزودن تصویر یا رسانه"></button>
 </div></footer>
 <input id="upload" type="file" accept="image/*,audio/*,video/*" hidden>
-<dialog id="list"><form method="dialog"><strong>یادداشت‌ها</strong><div class="space"></div><button data-icon="x" title="بستن"></button></form>
-<div id="items"></div></dialog>
+<dialog id="list" aria-label="یادداشت‌ها">
+<label class="lq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14ZM20 20l-4-4"/></svg><input id="lq" placeholder="بگرد، یا اسم یادداشت تازه رو بنویس" autocomplete="off" aria-label="جست‌وجوی یادداشت‌ها"></label>
+<div id="lres"></div>
+<div class="lfoot"><span><kbd>↑↓</kbd> انتخاب</span><span><kbd>Enter</kbd> باز کردن</span><div class="space"></div><button id="ltrash" type="button" hidden></button></div>
+</dialog>
 <dialog id="prefs" aria-label="تنظیمات">
 <div class="sheet">
 <nav role="tablist" aria-label="بخش‌های تنظیمات">
@@ -85,4 +88,4 @@
 </div>
 <div id="emojisug" role="listbox" aria-label="پیشنهاد ایموجی" hidden></div>
 <script src="sounds.js"></script>
-<script src="queue.js"></script><script src="chrome.js"></script><script src="selection.js"></script><script src="emoji.js"></script><script src="app.js"></script></body></html>
+<script src="queue.js"></script><script src="chrome.js"></script><script src="selection.js"></script><script src="emoji.js"></script><script src="library.js"></script><script src="app.js"></script></body></html>

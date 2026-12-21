@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id),invoke=window.__TAURI__.core.invoke;
 const win=window.__TAURI__.window.getCurrentWindow();
 let state,q,active,timer,closing=false,uploads=new Set(),urls=[],token=0;
 const note=()=>state.notes[state.tabs[state.current]];
-const blank=()=>({blocks:[''],focus:true,dir:'auto',cursor:[0,0]});
+const blank=()=>({blocks:[''],focus:true,dir:'auto',cursor:[0,0],created:Date.now(),updated:Date.now()});
 const title=n=>n.blocks.filter(x=>typeof x==='string').join(' ').replace(/[\uE000-\uE3FF]/g,'').trim().split('\n')[0].slice(0,25)||'بدون عنوان';
 function button(parent,label,fn,on=false){
  const b=document.createElement('button');b.textContent=label;b.onclick=fn;b.classList.toggle('on',on);parent.append(b);return b
@@ -127,7 +127,7 @@ function render(p,n){
  };
  window.maksSelection?.attach(t,n,i,save);
  window.yadEmoji?.attach(t);
- t.oninput=()=>{window.maksSelection?.edit(t);n.blocks[i]=t.value;fit(t);current(n,t,i);if(window.requestAnimationFrame)window.requestAnimationFrame(()=>center(t,true));else center(t,true);
+ t.oninput=()=>{window.maksSelection?.edit(t);n.blocks[i]=t.value;n.updated=Date.now();fit(t);current(n,t,i);if(window.requestAnimationFrame)window.requestAnimationFrame(()=>center(t,true));else center(t,true);
  document.body.classList.add('quiet');clearTimeout(timer);timer=setTimeout(wake,2000)};
  t.onclick=()=>{n.cursor=[i,t.selectionEnd];save()};
  t.onkeydown=e=>{
@@ -214,8 +214,19 @@ $('split').onclick=()=>{
  }
  draw()
 }
-$('library').onclick=()=>{
- $('items').replaceChildren();Object.values(state.notes).reverse().forEach(n=>button($('items'),title(n),()=>{$('list').close();openNote(n.id)}));$('list').showModal()
+$('library').onclick=()=>window.yadLibrary?.open();
+// Deleting only marks a note; the library keeps it for 30 days.
+function deleteNote(id){
+ const n=state.notes[id];if(!n)return;
+ n.deletedAt=Date.now();n.pinned=false;
+ const i=state.tabs.indexOf(id);
+ if(i>=0)closeTab(i);else save()
+}
+function restoreNote(id){const n=state.notes[id];if(!n)return;delete n.deletedAt;n.updated=Date.now();openNote(id)}
+function purgeNote(id){delete state.notes[id];save()}
+function createNote(text){
+ const id=crypto.randomUUID();
+ state.notes[id]={...blank(),id,blocks:[text],cursor:[0,text.length]};openNote(id)
 }
 $('focus').onclick=()=>{note().focus=!note().focus;draw()};
 $('dir').onclick=()=>{note().dir={auto:'rtl',rtl:'ltr',ltr:'auto'}[note().dir];draw()};
@@ -230,7 +241,7 @@ function upload(file){
  const id=await invoke('attach',{kind:file.type,data});
  const i=typeof n.blocks[index]==='string'?index:n.blocks.length-1;
  window.maksSelection?.split(n,i,pos);
- const s=n.blocks[i];n.blocks.splice(i,1,s.slice(0,pos),{id},s.slice(pos));n.cursor=[i+2,0];draw()
+ const s=n.blocks[i];n.blocks.splice(i,1,s.slice(0,pos),{id},s.slice(pos));n.cursor=[i+2,0];n.updated=Date.now();draw()
  })();
  uploads.add(task);task.catch(e=>alert('خطای پیوست '+e)).finally(()=>uploads.delete(task))
 }
@@ -298,7 +309,7 @@ $('ask').onclick=async()=>{
  $('context').checked=false;$('question').value='';$('insert').hidden=false
  }catch(e){$('answer').textContent=String(e)}finally{busy=false}
 };
-$('insert').onclick=()=>{const n=note(),i=n.blocks.length-1;n.blocks[i]+='\n'+reply;n.cursor=[i,n.blocks[i].length];draw()};
+$('insert').onclick=()=>{const n=note(),i=n.blocks.length-1;n.blocks[i]+='\n'+reply;n.cursor=[i,n.blocks[i].length];n.updated=Date.now();draw()};
 document.addEventListener('keydown',e=>{
  if(!(e.ctrlKey||e.metaKey)||document.querySelector('dialog[open]'))return;
  if(!state)return;
@@ -310,8 +321,16 @@ document.addEventListener('keydown',e=>{
 },true); async function start(){
  const [rev,body]=await invoke('restore');
  state=JSON.parse(body)??{notes:{first:{...blank(),id:'first'}},tabs:['first'],current:0,other:null,ratio:50,ai:false,font:'Vazirmatn',size:30,cdn:'',service:'OpenAI',models:[],model:'',base:''};
+ const now=Date.now();
+ for(const n of Object.values(state.notes)){n.created??=now;n.updated??=n.created}
+ for(const id of window.yadLibrary?.expired(Object.values(state.notes),now)||[])delete state.notes[id];
+ state.tabs=state.tabs.filter(id=>state.notes[id]&&!state.notes[id].deletedAt);
+ if(!state.tabs.length){const id=crypto.randomUUID();state.notes[id]={...blank(),id};state.tabs=[id]}
+ state.current=Math.max(0,Math.min(state.current||0,state.tabs.length-1));
+ if(state.other!==null&&state.other!==undefined&&(state.other>=state.tabs.length||state.other===state.current))state.other=null;
  window.maksUI?.initChrome();q=writer(rev,(rev,body)=>invoke('save',{rev,body}),(s,e)=>{if(e)showStorageError(s,e);else if(!s)$('status').hidden=true});
  window.yadSoundsInit?.();
+ window.yadLibrary?.init({state:()=>state,openNote,remove:deleteNote,restore:restoreNote,purge:purgeNote,create:createNote,save});
  window.yadEmoji?.init({state:()=>state,save,invoke,active:()=>active});
  $('status').onclick=()=>{resumeEditing();q.drain().catch(e=>alert(e))};
  for(const k of ['size','cdn','service','base'])$(k).value=state[k];

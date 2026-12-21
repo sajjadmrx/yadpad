@@ -18,7 +18,7 @@ dialog::backdrop{backdrop-filter:blur(7px);background:#05060899}
 dialog button,dialog select,dialog input{margin:0;font-size:14px}
 dialog input:not([type=checkbox]),dialog select,aside select,aside textarea{background:#121416;border-color:#ffffff1a;padding:9px 12px}
 #ask{background:var(--accent);color:#092a21;padding:10px 23px;font-weight:600}
-#list{padding-top:0}#items button{margin:3px 0;padding:12px 14px;overflow:hidden;text-overflow:ellipsis}
+
 aside{border-right:0;border-left:1px solid var(--edge);background:#141618;padding:16px}
 #answer:empty:before{content:'با انتخاب مدل شروع کن';color:var(--dim);display:block;text-align:center;margin-top:28%;font-size:14px}
 #answer{font-size:15px;padding:8px}
@@ -212,3 +212,34 @@ body.quiet header:not(:hover) .tab[aria-selected=true]:after{opacity:0}
 .popmenu hr{border:0;height:1px;background:var(--edge);margin:4px 6px}
 #overflow{max-height:330px;overflow:auto}
 @media (max-width:640px){.tab{min-width:92px;padding:0 10px 0 26px}#win button{width:38px;min-width:38px}}
+
+#list{padding:0;width:min(560px,calc(100vw - 24px));margin:56px auto auto;overflow:hidden;max-height:none;border-radius:16px}
+#list .lq{display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--edge);color:#6b7177}
+#list .lq svg{width:18px;height:18px}
+#list .lq input{flex:1;min-width:0;padding:14px 0;margin:0;color:#ebeff2;background:none;border-radius:0}
+#list .lq input[hidden]{display:none}
+#list .lq input:focus-visible{outline:none}
+#list .lq:focus-within{border-bottom-color:#8de8c566;color:var(--accent)}
+#lres{max-height:min(340px,55vh);overflow:auto;padding:6px;scrollbar-width:thin}
+#lres h4{margin:8px 10px 4px;font-size:12px;font-weight:600;color:#6b7177}
+.lrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer;position:relative}
+.lrow.sel,.lrow:hover{background:var(--soft)}
+.lrow .main{flex:1;min-width:0}
+.lrow b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow small{display:block;color:#6b7177;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow mark{background:#e5ba4d40;color:inherit;border-radius:3px;padding:0 1px}
+.lrow time{color:#6b7177;font-size:12px;flex:none}
+.lrow .pin{width:14px;height:14px;color:#f4cf7a;flex:none}
+.lrow .acts{display:none;gap:2px;flex:none}
+.lrow.sel .acts,.lrow:hover .acts{display:flex}
+.lrow.sel time,.lrow:hover time{display:none}
+.lrow button{width:28px;min-width:28px;height:28px;padding:0;margin:0;color:#6b7177;background:none}
+.lrow button:hover{background:#ffffff14;color:#ebeff2}
+.lrow button.on{color:#f4cf7a}
+.lrow button svg{width:16px;height:16px}
+.lrow button.text{width:auto;padding:4px 10px;color:var(--accent);font-size:13px}
+#lres .empty{margin:0;padding:30px;text-align:center;color:#6b7177}
+.lfoot{display:flex;align-items:center;gap:12px;padding:8px 14px;border-top:1px solid var(--edge);color:#6b7177;font-size:12.5px;background:#17181a}
+.lfoot kbd{font:11.5px/1 'Segoe UI',sans-serif;direction:ltr}
+.lfoot button{margin:0;padding:3px 8px;color:var(--dim);background:none;font-size:12.5px}
+.lfoot button[hidden]{display:none}
