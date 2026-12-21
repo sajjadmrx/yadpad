@@ -106,6 +106,22 @@ test('joining text blocks keeps formatting on both sides',()=>{
  assert.equal(merge(plain,0),3);
  assert.deepEqual(plain.blocks,['one']);
 });
+test('custom emoji helpers name, suggest and flatten to text',()=>{
+ const E=require('./ui/emoji.js');
+ assert.equal(E.slug('Party Parrot.GIF'),'party_parrot');
+ assert.equal(E.slug('!!!.png'),'emoji');
+ const list=[{id:1,name:'smile',cp:0xE100},{id:2,name:'smirk',cp:0xE101},{id:3,name:'big_smile',cp:0xE102}];
+ assert.equal(E.unique(list,'smile'),'smile_2');
+ assert.equal(E.nextCode(list),0xE103);
+ assert.equal(E.nextCode([]),0xE100);
+ assert.equal(new Set(E.BUILTIN.map(e=>e.cp)).size,E.BUILTIN.length);
+ assert.ok(E.BUILTIN.every(e=>e.cp>=0xE000&&e.cp<0xE100&&/^emoji\/\w+\.svg$/.test(e.src)));
+ assert.deepEqual(E.query('سلام :sm',8),{start:5,name:'sm'});
+ assert.equal(E.query('10:30',5),null);
+ assert.equal(E.query('a :',3),null);
+ assert.deepEqual(E.find(list,'sm').map(e=>e.name),['smile','smirk','big_smile']);
+ assert.equal(E.plain('hi \uE100 and \uE109',list),'hi :smile: and ');
+});
 test('idle pane allows native mouse selection and wheel scrolling',async()=>{
  const u=await session(source,{body:'null',rev:0});
  const pane=u.el('a'),event={button:0};

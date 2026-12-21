@@ -16,6 +16,7 @@ const paths={
  chat:'M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8 9h8M8 12.5h5',
  eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
  chevron:'m6 9 6 6 6-6',
+ smile:'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18ZM8.5 14.5q3.5 3.5 7 0M9 9.5h.01M15 9.5h.01',
  send:'M12 20V4M5 11l7-7 7 7',insert:'M21 5v8H4m6-6-6 6 6 6'
 };
 function decorate(el,id,label){

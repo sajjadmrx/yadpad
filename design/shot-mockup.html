@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>یاد · طرح ساخت تصویر</title>
+<style>
+:root{
+  --ink:#101112;--panel:#17181a;--sunk:#121416;--line:#ffffff14;--line-strong:#ffffff26;
+  --text:#ebeff2;--dim:#9ca3aa;--faint:#6b7178;--accent:#8de8c5;--accent-soft:#8de8c51a;--accent-ink:#092a21;
+  --font:'Vazirmatn','Segoe UI',Tahoma,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--ink);color:var(--text);font:14px/1.7 var(--font);color-scheme:dark}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;border-radius:10px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.scrim{position:fixed;inset:0;background:#05060899}
+
+.sheet{position:relative;width:min(1000px,96vw);height:min(600px,94vh);display:grid;grid-template-columns:330px minmax(0,1fr);background:var(--panel);border:1px solid var(--line-strong);border-radius:22px;box-shadow:0 30px 120px #000a;overflow:hidden}
+
+/* controls (right in RTL) */
+.side{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line);background:#141618}
+.top{display:flex;align-items:center;gap:10px;padding:18px 22px 6px}
+.top h2{margin:0;font-size:18px;font-weight:600;flex:1}
+.x{width:34px;height:34px;display:grid;place-items:center;color:var(--dim)}
+.x:hover{background:#ffffff0f;color:var(--text)}
+.x svg{width:18px;height:18px}
+.opts{flex:1;min-height:0;padding:4px 22px 0;display:flex;flex-direction:column;gap:15px}
+.g>label,.g>strong{display:block;font-weight:600;font-size:13.5px;margin-bottom:8px}
+.seg{display:flex;padding:4px;gap:2px;background:var(--sunk);border:1px solid var(--line);border-radius:13px}
+.seg button{flex:1;padding:6px 4px;color:var(--dim);font-size:13px}
+.seg button[aria-pressed=true]{background:#293732;color:var(--accent)}
+.seg button:disabled{opacity:.4;cursor:default}
+
+.styles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.styles button{position:relative;padding:0;aspect-ratio:16/10;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;display:grid;place-items:center;font-size:12px;transition:border-color .15s}
+.styles button:hover{border-color:var(--line-strong)}
+.styles button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.styles span{font-weight:700;font-size:15px;line-height:1;margin-bottom:14px}
+.styles small{position:absolute;inset:auto 0 5px;text-align:center;font-size:11.5px;opacity:.85}
+.sw-night{background:#101112;color:#ebeff2}.sw-night span{color:#8de8c5}
+.sw-day{background:#f4f5f6;color:#1b1e21}.sw-day span{color:#0f8f6b}
+.sw-aurora{background:linear-gradient(135deg,#2b2a7a,#0f8f84);color:#fff}
+.sw-marker{background:#ffe45e;color:#17181a}
+.sw-ruled{background:#f7f6f1 repeating-linear-gradient(transparent 0 11px,#b9c7d6 11px 12px);color:#243447}
+.sw-glass{background:radial-gradient(circle at 20% 20%,#ff7ab8,transparent 55%),radial-gradient(circle at 85% 80%,#5aa9ff,transparent 55%),#241f3d;color:#fff}
+
+.sizes{display:flex;flex-wrap:wrap;gap:6px}
+.sizes button{display:flex;align-items:center;gap:7px;padding:6px 11px;background:var(--sunk);border:1px solid var(--line);font-size:12.5px;color:var(--dim);transition:border-color .15s,color .15s}
+.sizes button:hover{border-color:var(--line-strong)}
+.sizes button[aria-pressed=true]{border-color:#8de8c566;background:var(--accent-soft);color:var(--accent)}
+.sizes i{display:block;width:12px;border:1.5px solid currentColor;border-radius:2.5px;opacity:.85}
+.hint{margin:8px 0 0;color:var(--faint);font-size:12.5px}
+
+.row{display:flex;align-items:center;gap:12px}
+.row>label{flex:1;font-weight:600;font-size:13.5px}
+.sw{appearance:none;width:42px;height:24px;border-radius:14px;background:#ffffff1f;position:relative;cursor:pointer;transition:background .2s;flex:none;margin:0}
+.sw:after{content:'';position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:50%;background:#cfd4d8;transition:inset-inline-start .2s,background .2s}
+.sw:checked{background:var(--accent)}
+.sw:checked:after{inset-inline-start:21px;background:var(--accent-ink)}
+.range{direction:ltr;width:130px}
+input[type=range]{display:block;width:100%;height:26px;margin:0;appearance:none;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--accent) var(--p,50%),#ffffff1f var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:var(--accent);border:3px solid #141618;box-shadow:0 0 0 1px var(--accent)}
+
+.actions{display:flex;gap:8px;padding:16px 22px 20px;border-top:1px solid var(--line);margin-top:14px}
+.actions button{padding:10px 16px;font-weight:600}
+#copy{background:#ffffff0d;border:1px solid var(--line);color:var(--text)}
+#copy:hover{background:#ffffff16;color:var(--accent)}
+#save{flex:1;background:var(--accent);color:var(--accent-ink)}
+#save:hover{background:#acf2db}
+
+/* stage (left) */
+.stage{position:relative;display:grid;place-items:center;padding:24px 26px 44px;min-width:0;min-height:0;background:
+  radial-gradient(circle at 50% 40%,#1d2023,#131517)}
+.fit{display:grid;place-items:center;width:100%;height:100%}
+.frame{position:relative;overflow:hidden;container-type:size;border-radius:6px;box-shadow:0 20px 60px #000a,0 0 0 1px #ffffff14;transition:width .25s,height .25s}
+.card{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:11cqmin;background:var(--bg);color:var(--fg);text-align:var(--align,center);overflow:hidden}
+.card p{margin:0 0 .45em;font-weight:var(--w,500);font-size:calc(var(--k,1)*6.2cqmin);line-height:1.8}
+.card p.dim{opacity:.45}
+.card .acc{color:var(--ac)}
+.card .mark{position:absolute;inset:auto 0 5.5cqmin;display:flex;justify-content:center;align-items:center;gap:1.6cqmin;font-size:2.6cqmin;opacity:.6;font-weight:600}
+.card .mark b{width:2cqmin;height:2cqmin;border-radius:50%;background:var(--ac)}
+.card .mark[hidden]{display:none}
+[data-style=night]{--bg:#101112;--fg:#ebeff2;--ac:#8de8c5}
+[data-style=day]{--bg:#f4f5f6;--fg:#1b1e21;--ac:#0f8f6b}
+[data-style=aurora]{--bg:linear-gradient(135deg,#2b2a7a,#0f8f84);--fg:#fff;--ac:#b8ffe6}
+[data-style=marker]{--bg:#ffe45e;--fg:#17181a;--ac:#17181a;--w:800}
+[data-style=marker] .acc{background:#17181a;color:#ffe45e;padding:0 .3em;border-radius:.2em}
+[data-style=ruled]{--bg:#f7f6f1;--fg:#243447;--ac:#c2410c}
+[data-style=ruled] .card{background:#f7f6f1 repeating-linear-gradient(transparent 0 calc(var(--k,1)*11.16cqmin - 1px),#c2d0de calc(var(--k,1)*11.16cqmin - 1px) calc(var(--k,1)*11.16cqmin));background-position:0 calc(50% + 5cqmin)}
+[data-style=glass]{--fg:#fff;--ac:#ffd6ec}
+[data-style=glass] .card{background:radial-gradient(circle at 18% 18%,#ff7ab8,transparent 55%),radial-gradient(circle at 88% 82%,#5aa9ff,transparent 55%),#241f3d;padding:9cqmin}
+[data-style=glass] .glass{background:#ffffff26;backdrop-filter:blur(12px);border:1px solid #ffffff40;border-radius:3cqmin;padding:6cqmin 5cqmin;box-shadow:0 2cqmin 6cqmin #0004}
+.glass{display:contents}
+[data-style=glass] .glass{display:block}
+
+.badge{position:absolute;inset:auto 0 12px;justify-content:center;display:flex;gap:8px;align-items:center;color:var(--faint);font-size:12.5px}
+.badge b{color:var(--dim);font-weight:600}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="scrim"></div>
+<div class="sheet" role="dialog" aria-label="ساخت تصویر">
+  <div class="side">
+    <div class="top"><h2>ساخت تصویر</h2><button class="x" aria-label="بستن"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="opts">
+      <div class="g">
+        <strong>متن</strong>
+        <div class="seg" id="src"><button aria-pressed="true" data-v="sel">انتخاب‌شده</button><button aria-pressed="false" data-v="all">کل یادداشت</button></div>
+      </div>
+      <div class="g">
+        <strong>سبک</strong>
+        <div class="styles" id="styles">
+          <button aria-pressed="true" data-s="night" class="sw-night"><span>آ</span><small>شب</small></button>
+          <button aria-pressed="false" data-s="day" class="sw-day"><span>آ</span><small>روز</small></button>
+          <button aria-pressed="false" data-s="aurora" class="sw-aurora"><span>آ</span><small>شفق</small></button>
+          <button aria-pressed="false" data-s="marker" class="sw-marker"><span>آ</span><small>ماژیک</small></button>
+          <button aria-pressed="false" data-s="ruled" class="sw-ruled"><span>آ</span><small>دفتر</small></button>
+          <button aria-pressed="false" data-s="glass" class="sw-glass"><span>آ</span><small>شیشه</small></button>
+        </div>
+      </div>
+      <div class="g">
+        <strong>اندازه</strong>
+        <div class="sizes" id="sizes"></div>
+        <p class="hint" id="shint"></p>
+      </div>
+      <div class="g">
+        <div class="row"><label for="mk">نام برنامه پایین تصویر</label><input class="sw" id="mk" type="checkbox" role="switch" checked></div>
+      </div>
+    </div>
+    <div class="actions"><button id="copy">کپی</button><button id="save">ذخیره ۱ تصویر</button></div>
+  </div>
+
+  <div class="stage">
+    <div class="fit" id="fit">
+      <div class="frame" id="frame" data-style="night">
+        <div class="card" id="card">
+          <div class="glass">
+            <p class="dim">سلام، این یک متن ادیتوره</p>
+            <p>با سبک</p>
+            <p class="acc">اسپاتیفای</p>
+          </div>
+          <div class="mark" id="markrow"><b></b>یاد</div>
+        </div>
+      </div>
+    </div>
+    <div class="badge" id="badge"></div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const sizes=[
+  {id:'igp',label:'اینستاگرام · پست',w:1080,h:1350},
+  {id:'igs',label:'اینستاگرام · استوری',w:1080,h:1920},
+  {id:'sq',label:'مربع',w:1080,h:1080},
+  {id:'x',label:'ایکس',w:1600,h:900},
+  {id:'in',label:'لینکدین',w:1200,h:627}
+];
+const hints={igp:'برای پست و کاروسل',igs:'برای استوری و ریلز',sq:'برای تلگرام، ایتا، بله و هر جای دیگه',x:'برای پست در ایکس',in:'برای پست در لینکدین'};
+let picked=new Set(['igp']),focus='igp',style='night';
+
+function drawSizes(){
+  $('sizes').replaceChildren();
+  for(const s of sizes){
+    const b=document.createElement('button');
+    b.setAttribute('aria-pressed',picked.has(s.id));
+    const i=document.createElement('i');const r=s.w/s.h;i.style.height=(r>=1?12/r:12*1)+'px';i.style.width=(r>=1?12:12*r)+'px';
+    b.append(i,s.label);
+    b.onclick=()=>{
+      if(picked.has(s.id)&&picked.size>1){picked.delete(s.id);focus=[...picked].at(-1)}
+      else{picked.add(s.id);focus=s.id}
+      update()
+    };
+    $('sizes').append(b);
+  }
+}
+function fit(){
+  const s=sizes.find(x=>x.id===focus),box=$('fit').getBoundingClientRect(),r=s.w/s.h;
+  let w=box.width,h=w/r;if(h>box.height){h=box.height;w=h*r}
+  $('frame').style.width=w+'px';$('frame').style.height=h+'px';
+}
+function update(){
+  drawSizes();
+  const s=sizes.find(x=>x.id===focus);
+  $('shint').textContent=hints[focus];
+  $('badge').innerHTML=`<b>${s.label}</b>${fa(s.w)}×${fa(s.h)}`;
+  $('save').textContent='ذخیره '+fa(picked.size)+' تصویر';
+  $('frame').dataset.style=style;
+  $('markrow').hidden=!$('mk').checked;
+  fit();
+}
+document.querySelectorAll('#styles button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#styles button').forEach(x=>x.setAttribute('aria-pressed',x===b));style=b.dataset.s;update()
+});
+document.querySelectorAll('#src button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#src button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  document.querySelectorAll('.card p.dim').forEach(p=>p.hidden=false);
+  const all=b.dataset.v==='all';
+  document.querySelectorAll('.card p').forEach((p,i)=>p.hidden=!all&&i<1);
+});
+$('mk').onchange=update;
+addEventListener('resize',fit);
+document.querySelectorAll('.card p').forEach((p,i)=>p.hidden=i<1);
+update();
+</script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>یاد · طرح ایموجی سفارشی</title>
+<style>
+:root{--ink:#101112;--panel:#1b1d20;--sunk:#121416;--line:#ffffff14;--line-strong:#ffffff26;--text:#ebeff2;--dim:#9ca3aa;--faint:#6b7178;--accent:#8de8c5;--accent-soft:#8de8c51a;--accent-ink:#092a21;--font:'Vazirmatn','Segoe UI',Tahoma,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#0a0b0c;color:var(--text);font:14px/1.7 var(--font);color-scheme:dark;display:grid;place-items:center;padding:18px}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;border-radius:10px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+
+.demo{display:flex;gap:6px;margin-bottom:12px;padding:4px;background:#14161800;border:1px solid var(--line);border-radius:12px;width:max-content}
+.demo button{padding:5px 14px;color:var(--dim);font-size:13px}
+.demo button[aria-pressed=true]{background:#293732;color:var(--accent)}
+
+.app{position:relative;width:min(900px,96vw);height:min(560px,80vh);background:var(--ink);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.top{position:absolute;inset:0 0 auto;height:46px;border-bottom:1px solid var(--line);background:#121416}
+.page{position:absolute;inset:46px 0 0;display:grid;place-items:center;text-align:center;padding-bottom:70px}
+.note p{margin:0;font-size:30px;line-height:1.85;font-weight:500}
+.note p.d1{opacity:.28}.note p.d2{opacity:.6}
+.acc{color:var(--accent)}
+.e{display:inline-block;width:1em;height:1em;vertical-align:-.16em;background:center/contain no-repeat}
+.caret{display:inline-block;width:2px;height:1.05em;vertical-align:-.18em;background:var(--accent);animation:b 1.1s steps(1) infinite}
+@keyframes b{50%{opacity:0}}
+
+.foot{position:absolute;inset:auto 0 16px;display:flex;justify-content:center}
+.tools{display:flex;align-items:center;gap:3px;padding:5px 7px;background:#1b1d20eb;border:1px solid #ffffff18;border-radius:30px;color:#adb2b7;direction:rtl}
+.tools button{width:39px;height:36px;display:grid;place-items:center;border-radius:20px}
+.tools button:hover{background:#ffffff0c;color:var(--accent)}
+.tools button.on{background:var(--accent-soft);color:var(--accent)}
+.tools i{width:1px;height:15px;background:#ffffff1c;margin:0 4px}
+
+/* picker */
+.pop{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);width:372px;background:var(--panel);border:1px solid var(--line-strong);border-radius:18px;box-shadow:0 24px 70px #000b;overflow:hidden}
+.pop[hidden]{display:none}
+.search{display:flex;align-items:center;gap:8px;margin:12px 12px 4px;padding:0 12px;background:var(--sunk);border:1px solid var(--line);border-radius:12px;color:var(--faint)}
+.search:focus-within{border-color:var(--accent)}
+.search input{flex:1;background:none;border:0;outline:0;padding:9px 0;color:var(--text)}
+.search svg{width:17px;height:17px}
+.scroll{height:236px;overflow:auto;padding:6px 12px 8px;scrollbar-width:thin}
+.scroll h3{margin:10px 2px 6px;font-size:12.5px;font-weight:600;color:var(--faint)}
+.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px}
+.cell{position:relative;aspect-ratio:1;display:grid;place-items:center;border-radius:10px}
+.cell:hover,.cell:focus-visible{background:#ffffff14}
+.cell .e{width:28px;height:28px;vertical-align:0}
+.cell .del{position:absolute;inset:2px auto auto 2px;width:17px;height:17px;display:none;place-items:center;background:#000a;border-radius:50%;color:#fff;font-size:11px;line-height:1}
+.cell:hover .del{display:grid}
+.empty{padding:34px 10px;text-align:center;color:var(--faint);font-size:13px}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line);background:#17181a}
+.bar .name{flex:1;min-width:0;color:var(--dim);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:right}
+.bar .name b{color:var(--accent);font-weight:600}
+.add{display:flex;align-items:center;gap:7px;padding:7px 12px;background:#ffffff0d;border:1px solid var(--line);font-size:13px}
+.add:hover{color:var(--accent);background:#ffffff14}
+.add svg{width:16px;height:16px}
+.hint{padding:0 14px 10px;color:var(--faint);font-size:12px}
+
+/* colon suggestions */
+.sug{position:absolute;left:50%;top:calc(50% + 62px);transform:translateX(-50%);width:300px;background:var(--panel);border:1px solid var(--line-strong);border-radius:14px;box-shadow:0 18px 50px #000b;padding:5px}
+.sug[hidden]{display:none}
+.sug button{display:flex;align-items:center;gap:10px;width:100%;padding:6px 10px;border-radius:9px;text-align:start}
+.sug button[aria-selected=true]{background:var(--accent-soft)}
+.sug .e{width:24px;height:24px;vertical-align:0}
+.sug code{font:13px ui-monospace,Consolas,monospace;direction:ltr;color:var(--dim)}
+.sug button[aria-selected=true] code{color:var(--accent)}
+.typing{color:var(--dim);direction:ltr;unicode-bidi:isolate}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div>
+  <div class="demo" role="group" aria-label="حالت نمایش"><button aria-pressed="true" data-m="pick">انتخاب‌گر</button><button aria-pressed="false" data-m="type">تایپ با دونقطه</button></div>
+  <div class="app">
+    <div class="top"></div>
+    <div class="page"><div class="note" id="note">
+      <p class="d1">امروز بالاخره دیپلوی شد <span class="e" data-k="rocket"></span></p>
+      <p class="d2">با دوستام قهوه خوردیم <span class="e" data-k="coffee"></span> و کلی خندیدیم <span class="e" data-k="laugh"></span></p>
+      <p id="live">ممنون که بودی <span class="e" data-k="heart"></span><span class="typing" id="typing"></span><span class="caret"></span></p>
+    </div></div>
+
+    <div class="sug" id="sug" hidden>
+      <button aria-selected="true" data-k="smile"><span class="e" data-k="smile"></span><code>:smile:</code></button>
+      <button aria-selected="false" data-k="smirk"><span class="e" data-k="smirk"></span><code>:smirk:</code></button>
+      <button aria-selected="false" data-k="spark"><span class="e" data-k="spark"></span><code>:spark:</code></button>
+    </div>
+
+    <div class="pop" id="pop">
+      <label class="search"><svg class="i" viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14ZM20 20l-4-4"/></svg><input id="q" type="search" dir="ltr" placeholder="جست‌وجو" autocomplete="off" aria-label="جست‌وجوی ایموجی"></label>
+      <div class="scroll" id="scroll"></div>
+      <div class="bar"><span class="name" id="nm"><b>:heart:</b></span><button class="add"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>افزودن تصویر</button></div>
+      <div class="hint">می‌تونی چند تا تصویر رو با هم انتخاب کنی یا بکشی همین‌جا. PNG، WebP و GIF تا ۲۵۶ کیلوبایت. خودکار کوچیک می‌شن</div>
+    </div>
+
+    <div class="foot"><div class="tools" role="toolbar">
+      <button aria-label="حالت تمرکز"><svg class="i" viewBox="0 0 24 24"><path d="M3 9V5q0-2 2-2h4M15 3h4q2 0 2 2v4M21 15v4q0 2-2 2h-4M9 21H5q-2 0-2-2v-4M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg></button><i></i>
+      <button aria-label="وسط‌چین"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M8 12h8M4 18h16"/></svg></button>
+      <button aria-label="فونت و اندازه"><svg class="i" viewBox="0 0 24 24"><path d="M2 19 7 5l5 14M4 14h6M15 11q6-3 6 2v6m0-5q-7-1-7 3 1 4 7 0"/></svg></button>
+      <button class="on" id="eb" aria-label="ایموجی" aria-expanded="true"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18ZM8.5 14.5q3.5 3.5 7 0M9 9.5h.01M15 9.5h.01"/></svg></button><i></i>
+      <button aria-label="افزودن تصویر یا رسانه"><svg class="i" viewBox="0 0 24 24"><path d="M20 11 11 20a6 6 0 0 1-8-9l9-9a4 4 0 0 1 6 6l-9 9a2 2 0 0 1-3-3l8-8"/></svg></button>
+    </div></div>
+  </div>
+</div>
+
+<script>
+const svg=s=>'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'+s+'</svg>')+'")';
+const face=(c,mouth,extra='')=>`<circle cx="32" cy="32" r="28" fill="${c}"/><circle cx="22" cy="26" r="4" fill="#2b2118"/><circle cx="42" cy="26" r="4" fill="#2b2118"/>${mouth}${extra}`;
+const lib={
+ smile:svg(face('#ffd34d','<path d="M18 38q14 16 28 0" stroke="#2b2118" stroke-width="4" fill="none" stroke-linecap="round"/>')),
+ laugh:svg(face('#ffd34d','<path d="M16 36h32q-2 18-16 18T16 36Z" fill="#2b2118"/><path d="M22 46q10 6 20 0" fill="#ff7a8a"/>')),
+ smirk:svg(face('#ffd34d','<path d="M20 42q12 6 26-6" stroke="#2b2118" stroke-width="4" fill="none" stroke-linecap="round"/>')),
+ cool:svg('<circle cx="32" cy="32" r="28" fill="#ffd34d"/><path d="M10 24h44v6q0 8-8 8h-6q-6 0-8-6h-4q-2 6-8 6h-6q-8 0-8-8Z" fill="#1b1f24"/><path d="M20 46q12 8 24 0" stroke="#2b2118" stroke-width="4" fill="none" stroke-linecap="round"/>'),
+ sad:svg(face('#7cc4ff','<path d="M20 46q12-12 24 0" stroke="#10243a" stroke-width="4" fill="none" stroke-linecap="round"/>','<path d="M46 34q4 8 0 12q-4-4 0-12Z" fill="#cfeaff"/>')),
+ angry:svg(face('#ff7a59','<path d="M20 46q12-10 24 0" stroke="#3a0f06" stroke-width="4" fill="none" stroke-linecap="round"/>','<path d="M14 18l14 6M50 18l-14 6" stroke="#3a0f06" stroke-width="4" stroke-linecap="round"/>')),
+ heart:svg('<path d="M32 56C8 38 6 18 20 12c8-3 12 3 12 6 0-3 4-9 12-6 14 6 12 26-12 44z" fill="#ff5a7a"/>'),
+ star:svg('<path d="m32 5 7.6 17.6 19 1.7-14.4 12.5 4.4 18.6L32 45.6 15.4 55.4l4.4-18.6L5.4 24.3l19-1.7Z" fill="#ffc933"/>'),
+ spark:svg('<path d="M28 6Q26 28 6 32q20 4 22 26 2-22 22-26-20-4-22-26Z" fill="#b8a2ff"/><path d="M50 6q-1 7-7 8 6 1 7 8 1-7 7-8-6-1-7-8Z" fill="#ffd34d"/>'),
+ fire:svg('<path d="M32 4c4 10 18 16 18 34a18 18 0 0 1-36 0c0-8 4-12 8-16 0 6 3 8 6 8-2-12 0-20 4-26Z" fill="#ff7a2a"/><path d="M32 60a10 10 0 0 1-10-10c0-6 6-10 10-16 4 6 10 10 10 16a10 10 0 0 1-10 10Z" fill="#ffd34d"/>'),
+ rocket:svg('<path d="M32 4c10 8 14 20 12 34H20C18 24 22 12 32 4Z" fill="#e6ebf2"/><circle cx="32" cy="24" r="5" fill="#3b82f6"/><path d="M20 38 10 48l2 6 10-6ZM44 38l10 10-2 6-10-6Z" fill="#ff5a7a"/><path d="M26 42h12l-6 16Z" fill="#ffb02a"/>'),
+ coffee:svg('<path d="M10 22h34v16a14 14 0 0 1-14 14h-6A14 14 0 0 1 10 38Z" fill="#f2f4f7"/><path d="M44 26h4a7 7 0 0 1 0 14h-5" stroke="#f2f4f7" stroke-width="5" fill="none"/><path d="M20 6q-4 5 0 9M30 6q-4 5 0 9" stroke="#9ca3aa" stroke-width="3" fill="none" stroke-linecap="round"/>'),
+ check:svg('<circle cx="32" cy="32" r="28" fill="#34c98a"/><path d="m18 33 10 10 18-20" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+ bolt:svg('<path d="M36 3 12 36h16l-4 25 28-36H36Z" fill="#ffd34d"/>'),
+ moon:svg('<path d="M44 8a26 26 0 1 0 12 40A22 22 0 0 1 44 8Z" fill="#f2d27a"/>'),
+ thumb:svg('<path d="M8 28h12v28H8ZM24 28l10-20q6 0 6 8l-2 8h14q6 0 5 6l-4 20q-1 4-6 4H24Z" fill="#ffc933"/>'),
+ gem:svg('<path d="M14 8h36l10 14L32 58 4 22Z" fill="#5ac8fa"/><path d="M4 22h56M22 8l-6 14 16 36M42 8l6 14-16 36" stroke="#cdeeff" stroke-width="3" fill="none"/>'),
+ cat:svg('<path d="M10 8l12 10h20l12-10v26a22 22 0 0 1-44 0Z" fill="#c9cdd3"/><circle cx="24" cy="32" r="3.5" fill="#222"/><circle cx="40" cy="32" r="3.5" fill="#222"/><path d="M28 40q4 4 8 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>')
+};
+document.querySelectorAll('.e[data-k]').forEach(e=>e.style.backgroundImage=lib[e.dataset.k]);
+const recent=['heart','smile','fire','rocket','check','spark'];
+function cell(k){
+  const b=document.createElement('button');b.className='cell';b.dataset.k=k;b.setAttribute('aria-label',':'+k+':');
+  const e=document.createElement('span');e.className='e';e.style.backgroundImage=lib[k];
+  const d=document.createElement('span');d.className='del';d.textContent='×';d.title='حذف';
+  b.append(e,d);
+  b.onmouseenter=b.onfocus=()=>$('nm').innerHTML='<b>:'+k+':</b>';
+  b.onclick=ev=>{
+    if(ev.target===d){return}
+    const s=document.createElement('span');s.className='e';s.style.backgroundImage=lib[k];
+    $('live').insertBefore(s,$('typing'));
+  };
+  return b
+}
+const $=id=>document.getElementById(id);
+function draw(q=''){
+  const box=$('scroll');box.replaceChildren();
+  const all=Object.keys(lib).filter(k=>k.includes(q.trim().toLowerCase()));
+  if(!all.length){box.innerHTML='<div class="empty">چیزی پیدا نشد. با «افزودن تصویر» می‌تونی خودت بسازی</div>';return}
+  const sec=(t,list)=>{if(!list.length)return;const h=document.createElement('h3');h.textContent=t;const g=document.createElement('div');g.className='grid';list.forEach(k=>g.append(cell(k)));box.append(h,g)};
+  if(!q)sec('اخیر',recent);
+  sec(q?'نتیجه‌ها':'همه',all);
+}
+$('q').oninput=e=>draw(e.target.value);
+draw();
+document.querySelectorAll('.demo button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.demo button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  const pick=b.dataset.m==='pick';
+  $('pop').hidden=!pick;$('sug').hidden=pick;$('eb').classList.toggle('on',pick);$('eb').setAttribute('aria-expanded',pick);
+  $('typing').textContent=pick?'':' :sm';
+});
+</script>
+</body>
+</html>

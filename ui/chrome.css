@@ -146,3 +146,36 @@ article.centered textarea,article.centered textarea[dir=auto]:placeholder-shown{
 #info{position:absolute;inset-inline-start:26px;bottom:8px;max-width:60%;overflow-wrap:anywhere;color:var(--dim);font-size:12.5px}
 @media(max-width:900px){#writing{grid-template-columns:1fr}#prefs .paper-wrap{display:none}#intelligence{grid-template-columns:minmax(0,1fr) 240px}}
 @media(max-height:560px){#prefs .line{padding:9px 0}#prefs .page{padding-top:12px}}
+
+@font-face{font-family:YadEmoji;src:url(emoji.ttf);unicode-range:U+E000-E3FF}
+.emoji-layer{position:absolute;inset:0;pointer-events:none;user-select:none;font:inherit;line-height:var(--leading,1.85);white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:start;overflow:hidden;color:transparent;tab-size:8}
+.emoji-layer[dir=rtl],.emoji-layer[dir=ltr]{unicode-bidi:isolate}
+.centered .emoji-layer{text-align:center}
+.emo{background:center/contain no-repeat}
+#emojipop{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:12;width:min(372px,calc(100vw - 16px));background:#1b1d20;border:1px solid #ffffff26;border-radius:18px;box-shadow:0 24px 70px #000b;overflow:hidden;direction:rtl}
+#emojipop[hidden],#emojisug[hidden]{display:none}
+#emojipop .search{display:flex;align-items:center;gap:8px;margin:12px 12px 4px;padding:0 12px;background:#121416;border:1px solid var(--edge);border-radius:12px;color:#6b7178}
+#emojipop .search:focus-within{border-color:var(--accent)}
+#emojipop .search input{flex:1;min-width:0;background:none;border:0;outline:0;padding:9px 0;color:#ebeff2;border-radius:0}
+#emojipop .search svg{width:17px;height:17px}
+#emojigrid{height:236px;overflow:auto;padding:6px 12px 8px;scrollbar-width:thin}
+#emojigrid h3{margin:10px 2px 6px;font-size:12.5px;font-weight:600;color:#6b7178}
+#emojigrid .cells{display:grid;grid-template-columns:repeat(8,1fr);gap:2px}
+#emojigrid .cell{position:relative;aspect-ratio:1;padding:0;border-radius:10px;font-size:28px}
+#emojigrid .cell:hover,#emojigrid .cell:focus-visible{background:#ffffff14}
+#emojigrid .cell .emo{width:28px;height:28px;font-size:0;display:block;margin:auto}
+#emojigrid .del{position:absolute;inset:2px auto auto 2px;width:17px;height:17px;display:none;place-items:center;background:#000a;border-radius:50%;color:#fff;font-size:11px;line-height:1}
+#emojigrid .cell:hover .del{display:grid}
+#emojigrid .empty{margin:0;padding:34px 10px;text-align:center;color:#6b7178;font-size:13px;line-height:1.7}
+#emojipop .bar{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--edge);background:#17181a}
+#emojiname{flex:1;min-width:0;color:var(--accent);font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+#emojiadd{padding:7px 12px;background:#ffffff0d;border:1px solid var(--edge);font-size:13px}
+#emojiadd svg{width:16px;height:16px}
+#emojipop .hint{margin:0;padding:0 14px 10px;color:#6b7178;font-size:12px}
+#emojipop .hint:empty{display:none}
+#emojimsg{color:#ffac9e!important;padding-top:8px!important}
+#emojisug{position:fixed;z-index:12;width:300px;background:#1b1d20;border:1px solid #ffffff26;border-radius:14px;box-shadow:0 18px 50px #000b;padding:5px}
+#emojisug button{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;padding:6px 10px;border-radius:9px;margin:0}
+#emojisug button[aria-selected=true]{background:var(--tint);color:var(--accent)}
+#emojisug .emo{width:24px;height:24px;font-size:0;flex:none}
+#emojisug code{font:13px ui-monospace,Consolas,monospace;direction:ltr}

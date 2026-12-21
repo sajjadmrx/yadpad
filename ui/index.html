@@ -24,6 +24,7 @@
 <button id="dir" title="جهت متن"></button>
 <button id="align" data-icon="auto" title="وسط‌چین"></button>
 <button id="type" data-icon="type" title="فونت و اندازه"></button>
+<button id="emoji" data-icon="smile" title="ایموجی" aria-haspopup="true" aria-expanded="false"></button>
 <i></i><button id="add" data-icon="clip" title="افزودن تصویر یا رسانه"></button>
 </div></footer>
 <input id="upload" type="file" accept="image/*,audio/*,video/*" hidden>
@@ -69,5 +70,13 @@
 <small id="info" role="status"></small>
 </div></div></dialog>
 <link rel="stylesheet" href="selection.css">
+<div id="emojipop" hidden role="dialog" aria-label="ایموجی">
+<label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14ZM20 20l-4-4"/></svg><input id="emojiq" type="search" dir="ltr" placeholder="جست‌وجو" autocomplete="off" aria-label="جست‌وجوی ایموجی"></label>
+<div id="emojigrid"></div>
+<div class="bar"><span id="emojiname" dir="ltr"></span><button id="emojiadd" type="button" data-icon="plus">افزودن تصویر</button><input id="emojifile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden></div>
+<p class="hint" id="emojimsg" role="status"></p>
+<p class="hint">چند تا تصویر رو با هم انتخاب کن یا بکش همین‌جا. PNG، WebP، GIF و JPG تا ۲۵۶ کیلوبایت</p>
+</div>
+<div id="emojisug" role="listbox" aria-label="پیشنهاد ایموجی" hidden></div>
 <script src="sounds.js"></script>
-<script src="queue.js"></script><script src="chrome.js"></script><script src="selection.js"></script><script src="app.js"></script></body></html>
+<script src="queue.js"></script><script src="chrome.js"></script><script src="selection.js"></script><script src="emoji.js"></script><script src="app.js"></script></body></html>

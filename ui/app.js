@@ -3,7 +3,7 @@ const win=window.__TAURI__.window.getCurrentWindow();
 let state,q,active,timer,closing=false,uploads=new Set(),urls=[],token=0;
 const note=()=>state.notes[state.tabs[state.current]];
 const blank=()=>({blocks:[''],focus:true,dir:'auto',cursor:[0,0]});
-const title=n=>n.blocks.filter(x=>typeof x==='string').join(' ').trim().split('\n')[0].slice(0,25)||'بدون عنوان';
+const title=n=>n.blocks.filter(x=>typeof x==='string').join(' ').replace(/[\uE000-\uE3FF]/g,'').trim().split('\n')[0].slice(0,25)||'بدون عنوان';
 function button(parent,label,fn,on=false){
  const b=document.createElement('button');b.textContent=label;b.onclick=fn;b.classList.toggle('on',on);parent.append(b);return b
 }
@@ -92,7 +92,7 @@ function render(p,n){
  const a=document.createElement('article');p.append(a);
  p.classList.toggle('selecting',false);
  a.classList.toggle('centered',!!n.centered);
- a.style.setProperty?.('--leading',state.leading||1.85);a.style.fontSize=state.size+'px';a.style.fontWeight=state.weight||400;a.style.fontFamily=state.cdn?'MaksCustom, Tahoma':fontStack(state.font);
+ a.style.setProperty?.('--leading',state.leading||1.85);a.style.fontSize=state.size+'px';a.style.fontWeight=state.weight||400;a.style.fontFamily=state.cdn?'YadEmoji, MaksCustom, Tahoma':fontStack(state.font);
  let target;
  p.onclick=e=>{
    if(e.target!==p&&e.target!==a)return;
@@ -125,6 +125,7 @@ function render(p,n){
    }
  };
  window.maksSelection?.attach(t,n,i,save);
+ window.yadEmoji?.attach(t);
  t.oninput=()=>{window.maksSelection?.edit(t);n.blocks[i]=t.value;fit(t);current(n,t,i);if(window.requestAnimationFrame)window.requestAnimationFrame(()=>center(t,true));else center(t,true);
  document.body.classList.add('quiet');clearTimeout(timer);timer=setTimeout(wake,2000)};
  t.onclick=()=>{n.cursor=[i,t.selectionEnd];save()};
@@ -246,7 +247,7 @@ $('chat').onclick=$('hide').onclick=()=>{state.ai=!state.ai;state.other=null;dra
 $('settings').onclick=$('type').onclick=$('config').onclick=e=>window.maksUI.preferences(e.currentTarget.id==='config'?'intelligence':'writing');
 function fontStack(name){
  const family=String(name||'').replace(/["\\\x00-\x1f]/g,'').trim();
- return (family?'"'+family+'", ':'')+'Segoe UI, Tahoma, sans-serif'
+ return 'YadEmoji, '+(family?'"'+family+'", ':'')+'Segoe UI, Tahoma, sans-serif'
 }
 async function font(url){
  if(!url)return;
@@ -307,6 +308,7 @@ document.addEventListener('keydown',e=>{
  state=JSON.parse(body)??{notes:{first:{...blank(),id:'first'}},tabs:['first'],current:0,other:null,ratio:50,ai:false,font:'Vazirmatn',size:30,cdn:'',service:'OpenAI',models:[],model:'',base:''};
  window.maksUI?.initChrome();q=writer(rev,(rev,body)=>invoke('save',{rev,body}),(s,e)=>{if(e)showStorageError(s,e);else if(!s)$('status').hidden=true});
  window.yadSoundsInit?.();
+ window.yadEmoji?.init({state:()=>state,save,invoke,active:()=>active});
  $('status').onclick=()=>{resumeEditing();q.drain().catch(e=>alert(e))};
  for(const k of ['size','cdn','service','base'])$(k).value=state[k];
  models();
