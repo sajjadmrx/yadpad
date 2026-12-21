@@ -2,7 +2,6 @@
 'use strict';
 // The notes library: search across every note, pinned notes, dates, and a recently-deleted view.
 const DAY=864e5, KEEP_DAYS=30;
-const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 
 // Same length as the input, so offsets found in the result also fit the original text.
 function norm(s) {
@@ -13,10 +12,10 @@ function norm(s) {
     .replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-0x0660))
     .toLowerCase();
 }
-const lines=n=>n.blocks.filter(x=>typeof x==='string').join('\n').split('\n');
+const lines=n=>n.blocks.map(x=>typeof x==='string'?x:x.table?x.table.map(r=>r.join(' ')).join('\n'):null).filter(x=>x!==null).join('\n').split('\n');
 function heading(n) {
   const first=lines(n).map(l=>l.replace(/[\uE000-\uE3FF]/g,'').trim()).find(Boolean);
-  return first ? first.slice(0,80) : 'بدون عنوان';
+  return first ? first.slice(0,80) : (typeof tr==='function' ? tr('untitled') : 'Untitled');
 }
 function body(n) {
   const all=lines(n).map(l=>l.replace(/[\uE000-\uE3FF]/g,'').trim()).filter(Boolean);
@@ -69,16 +68,16 @@ function deleted(notes) {
 function expired(notes,now) {
   return notes.filter(n=>n.deletedAt && now-n.deletedAt>KEEP_DAYS*DAY).map(n=>n.id);
 }
-function rel(ts,now=Date.now()) {
+// "today", "yesterday", "3 days ago", "2 weeks ago"... in the given language.
+function rel(ts,now=Date.now(),locale=typeof yadLang==='string'?yadLang:'en') {
   if (!ts) return '';
   const day=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()};
-  const n=Math.round((day(now)-day(ts))/DAY);
-  if (n<=0) return 'امروز';
-  if (n===1) return 'دیروز';
-  if (n<7) return fa(n)+' روز پیش';
-  if (n<30) return fa(Math.floor(n/7))+' هفته پیش';
-  if (n<365) return fa(Math.floor(n/30))+' ماه پیش';
-  return fa(Math.floor(n/365))+' سال پیش';
+  const n=Math.max(0,Math.round((day(now)-day(ts))/DAY));
+  const f=new Intl.RelativeTimeFormat(locale,{numeric:'auto'});
+  if (n<7) return f.format(-n,'day');
+  if (n<30) return f.format(-Math.floor(n/7),'week');
+  if (n<365) return f.format(-Math.floor(n/30),'month');
+  return f.format(-Math.floor(n/365),'year');
 }
 if (typeof document === 'undefined') {
   module.exports={norm,heading,body,pieces,excerpt,search,deleted,expired,rel,KEEP_DAYS};
@@ -138,8 +137,8 @@ function rowFor(n,q,index) {
   const acts=document.createElement('span');
   acts.className='acts';
   acts.append(
-    iconButton(n.pinned?'برداشتن سنجاق':'سنجاق',PIN,()=>{n.pinned=!n.pinned;api.save();draw()},!!n.pinned),
-    iconButton('حذف',BIN,()=>{api.remove(n.id);draw()})
+    iconButton(n.pinned?tr('lib.unpin'):tr('lib.pin'),PIN,()=>{n.pinned=!n.pinned;api.save();draw()},!!n.pinned),
+    iconButton(tr('lib.delete'),BIN,()=>{api.remove(n.id);draw()})
   );
   r.append(main,time,acts);
   r.onmouseenter=()=>select(index);
@@ -151,15 +150,15 @@ function trashRow(n) {
   r.className='lrow';
   main.className='main';
   title.textContent=heading(n);
-  sub.textContent='حذف شده، '+rel(n.deletedAt);
+  sub.textContent=tr('lib.deletedWhen',{when:rel(n.deletedAt)});
   main.append(title,sub);
   const back=document.createElement('button');
   back.type='button';
   back.className='text';
-  back.textContent='برگردون';
+  back.textContent=tr('lib.restore');
   back.onclick=()=>{close();api.restore(n.id)};
-  const gone=iconButton('پاک کردن برای همیشه',BIN,()=>{
-    if (confirm('این یادداشت برای همیشه پاک بشه؟')) { api.purge(n.id); draw(); }
+  const gone=iconButton(tr('lib.purge'),BIN,()=>{
+    if (confirm(tr('lib.purgeAsk'))) { api.purge(n.id); draw(); }
   });
   r.append(main,back,gone);
   return r;
@@ -175,13 +174,13 @@ function draw() {
   box.replaceChildren();
   const q=input.value.trim();
   const gone=deleted(all());
-  trashBtn.textContent=trash ? 'برگشت به یادداشت‌ها' : gone.length ? 'حذف‌شده‌ها '+fa(gone.length) : '';
+  trashBtn.textContent=trash ? tr('lib.back') : gone.length ? tr('lib.trash',{n:yadNumber(gone.length)}) : '';
   trashBtn.hidden=!trash && !gone.length;
   input.hidden=trash;
   if (trash) {
     box.removeAttribute('role');
-    box.append(heading3('حذف‌شده‌ها، '+fa(KEEP_DAYS)+' روز می‌مونن'));
-    if (!gone.length) { const e=document.createElement('p');e.className='empty';e.textContent='چیزی اینجا نیست';box.append(e); }
+    box.append(heading3(tr('lib.trashHead',{days:yadNumber(KEEP_DAYS)})));
+    if (!gone.length) { const e=document.createElement('p');e.className='empty';e.textContent=tr('lib.emptyTrash');box.append(e); }
     for (const n of gone) box.append(trashRow(n));
     return;
   }
@@ -192,7 +191,7 @@ function draw() {
   if (!rows.length) {
     const e=document.createElement('p');
     e.className='empty';
-    e.textContent=q ? 'چیزی پیدا نشد. Enter بزن تا «'+q+'» رو بسازی' : 'هنوز یادداشتی نداری';
+    e.textContent=q ? tr('lib.noMatch',{q}) : tr('lib.none');
     box.append(e);
     return;
   }
@@ -202,8 +201,8 @@ function draw() {
     box.append(heading3(title));
     for (const n of list) box.append(rowFor(n,q,index++));
   };
-  section('سنجاق‌شده',rows.filter(n=>n.pinned));
-  section(q?'نتیجه‌ها':'همه',rows.filter(n=>!n.pinned));
+  section(tr('lib.pinned'),rows.filter(n=>n.pinned));
+  section(q?tr('lib.results'):tr('lib.all'),rows.filter(n=>!n.pinned));
   box.querySelector('.lrow.sel')?.scrollIntoView({block:'nearest'});
 }
 function close() { dialog.open && dialog.close(); }
@@ -242,5 +241,5 @@ function init(options) {
   };
   trashBtn.onclick=()=>{trash=!trash;draw();if (!trash) input.focus();};
 }
-window.yadLibrary={init,open,expired};
+window.yadLibrary={init,open,expired,relocalize:()=>{if (dialog?.open) draw();}};
 })();

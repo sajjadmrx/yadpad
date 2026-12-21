@@ -58,10 +58,21 @@ function split(note,i,pos) {
   }
   note.marks.splice(i,1,left,null,right);
 }
+// Split the runs of block i at pos into two blocks (the text itself is split by the caller).
+function cut(note,i,pos) {
+  if (!note.marks) return;
+  const left=[], right=[];
+  for (const [a,b,mask] of note.marks[i] || []) {
+    append(left,a,Math.min(b,pos),mask);
+    append(right,Math.max(0,a-pos),b-pos,mask);
+  }
+  note.marks.splice(i,1,left.length ? left : null,right.length ? right : null);
+}
 // Join block i+1 onto block i (both plain text) and return the join offset.
 function merge(note,i) {
   const at=note.blocks[i].length;
   note.blocks.splice(i,2,note.blocks[i]+note.blocks[i+1]);
+  note.kinds?.splice(i,2,note.kinds[i] ?? null);
   if (note.marks) {
     const out=[];
     for (const [a,b,mask] of note.marks[i] || []) append(out,a,b,mask);
@@ -71,7 +82,7 @@ function merge(note,i) {
   return at;
 }
 if (typeof document === 'undefined') {
-  module.exports = {toggle,replace,covered,split,merge};
+  module.exports = {toggle,replace,covered,split,merge,cut};
   return;
 }
 
@@ -80,15 +91,16 @@ const bar=document.createElement('div');
 bar.id='selection-tools';
 bar.hidden=true;
 bar.setAttribute('role','toolbar');
-bar.setAttribute('aria-label','ویرایش متن انتخاب‌شده');
+bar.dataset.i18nLabel='sel.label';
+bar.setAttribute('aria-label',tr('sel.label'));
 document.body.append(bar);
 const actions=[
-  [1,'پررنگ','M6 4h7a4 4 0 0 1 0 8H6zm0 8h8a4 4 0 0 1 0 8H6z'],
-  [2,'زیرخط','M6 3v8a6 6 0 0 0 12 0V3M4 21h16'],
-  [4,'خط‌خورده','M17 7c-1-5-11-5-11 0 0 2 2 3 5 4m4 2c6 3 1 8-3 8-3 0-5-1-6-3M3 12h18'],
-  [8,'هایلایت','M9 12l8-9 5 5-9 9zM9 12l-4 5 3 2 5-2M3 21h15'],
-  [16,'رنگ تأکیدی','M5 17L12 3l7 14M8 12h8M4 21h16'],
-  [0,'پاک کردن قالب‌بندی','M4 16l10-12a2 2 0 0 1 3 0l4 4a2 2 0 0 1 0 3l-9 10H8zM9 10l7 7M11 21h10']
+  [1,'sel.bold','M6 4h7a4 4 0 0 1 0 8H6zm0 8h8a4 4 0 0 1 0 8H6z'],
+  [2,'sel.underline','M6 3v8a6 6 0 0 0 12 0V3M4 21h16'],
+  [4,'sel.strike','M17 7c-1-5-11-5-11 0 0 2 2 3 5 4m4 2c6 3 1 8-3 8-3 0-5-1-6-3M3 12h18'],
+  [8,'sel.highlight','M9 12l8-9 5 5-9 9zM9 12l-4 5 3 2 5-2M3 21h15'],
+  [16,'sel.accent','M5 17L12 3l7 14M8 12h8M4 21h16'],
+  [0,'sel.clear','M4 16l10-12a2 2 0 0 1 3 0l4 4a2 2 0 0 1 0 3l-9 10H8zM9 10l7 7M11 21h10']
 ];
 let current=null, frame=0, dragging=false, dismissed=false;
 function hide() {
@@ -195,11 +207,23 @@ function apply(bit) {
   save();
   show();
 }
-for (const [bit,label,path] of actions) {
+// "Aa" opens the block style menu for the block that holds the selection.
+const aa=document.createElement('button');
+aa.type='button';
+aa.className='aa';
+aa.dataset.i18nTitle='blk.menu';
+aa.title=tr('blk.menu');
+aa.setAttribute('aria-label',tr('blk.menu'));
+aa.setAttribute('aria-haspopup','menu');
+aa.innerHTML='<b>Aa</b>';
+aa.onclick=e=>{e.stopPropagation();window.yadBlocksOpen?.(aa)};
+bar.append(aa);
+for (const [bit,key,path] of actions) {
   const btn=document.createElement('button');
   btn.type='button';
-  btn.title=label;
-  btn.setAttribute('aria-label',label);
+  btn.dataset.i18nTitle=key;
+  btn.title=tr(key);
+  btn.setAttribute('aria-label',tr(key));
   btn.dataset.bit=String(bit);
   btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>';
   btn.onclick=()=>apply(bit);
@@ -230,5 +254,5 @@ document.addEventListener('keydown',e=>{
     apply(e.code==='KeyB'?1:2);
   }
 });
-window.maksSelection={attach,edit,hide,split,merge};
+window.maksSelection={attach,edit,hide,split,merge,cut,replace};
 })();

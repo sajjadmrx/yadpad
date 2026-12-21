@@ -82,7 +82,7 @@ function load(){
 function sync() {
   controls.hidden=preview.hidden=!on.checked;
   level.style.setProperty('--p',((level.value-level.min)/(level.max-level.min)*100)+'%');
-  level.setAttribute('aria-valuetext',Number(level.value).toLocaleString('fa-IR')+' درصد');
+  level.setAttribute('aria-valuetext',(typeof yadNumber==='function'?yadNumber(+level.value/100,{style:'percent'}):level.value+'%'));
   if(master)master.gain.setTargetAtTime(on.checked?Number(level.value)*.006:0,ctx.currentTime,.008);
 }
 function persist() {

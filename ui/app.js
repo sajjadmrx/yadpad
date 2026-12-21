@@ -1,19 +1,24 @@
 const $=id=>document.getElementById(id),invoke=window.__TAURI__.core.invoke;
 const win=window.__TAURI__.window.getCurrentWindow();
 let state,q,active,timer,closing=false,uploads=new Set(),urls=[],token=0;
+yadSetLanguage('auto');
 const note=()=>state.notes[state.tabs[state.current]];
 const blank=()=>({blocks:[''],focus:true,dir:'auto',cursor:[0,0],created:Date.now(),updated:Date.now()});
-const title=n=>n.blocks.filter(x=>typeof x==='string').join(' ').replace(/[\uE000-\uE3FF]/g,'').trim().split('\n')[0].slice(0,25)||'بدون عنوان';
+const title=n=>(n.blocks.filter(x=>typeof x==='string').join('\n').replace(/[\uE000-\uE3FF]/g,'').split('\n').map(l=>l.trim()).find(Boolean)||'').slice(0,25)||tr('untitled');
 function button(parent,label,fn,on=false){
  const b=document.createElement('button');b.textContent=label;b.onclick=fn;b.classList.toggle('on',on);parent.append(b);return b
 }
 function save(){q.push(JSON.stringify(state))}
 function current(n,t,i){
  if(active!==t){selected='';$('context').checked=false;$('excerpt').textContent='';}
- active=t;const next=state.tabs.indexOf(n.id);
- if(next===state.other){state.other=state.current;state.reversed=!state.reversed}
- state.current=next;
+ active=t;claim(n);
  n.cursor=[i,t.selectionEnd];tabs();tools();save()
+}
+// Make n the current note; focusing the other pane swaps the panes.
+function claim(n){
+ const next=state.tabs.indexOf(n.id);
+ if(next===state.other){state.other=state.current;state.reversed=!state.reversed}
+ state.current=next
 }
 function tabs(){
  if(window.maksUI?.drawTabs)return window.maksUI.drawTabs(state.tabs.map(id=>title(state.notes[id])),state.current,i=>openNote(state.tabs[i]),closeTab);
@@ -42,7 +47,7 @@ function closeTab(i){
 function tools(){
  $('align').classList.toggle('on',!!note().centered);
  $('align').ariaPressed=String(!!note().centered);
- $('align').title=note().centered?'لغو وسط‌چین':'وسط‌چین';
+ $('align').title=$('align').ariaLabel=note().centered?tr('tools.uncenter'):tr('tools.center');
  $('focus').classList.toggle('on',note().focus);window.maksUI?.directionIcon(note().dir)
 }
 function measure(t,text){
@@ -85,6 +90,94 @@ function center(t,smooth=false){
  }
  requestAnimationFrame(frame)
 }
+// Remove block i; two plain text blocks that end up side by side are joined again.
+function dropBlock(n,i){
+ n.marks?.splice(i,1);n.kinds?.splice(i,1);n.blocks.splice(i,1);n.cursor=[0,0];
+ if(i>0&&typeof n.blocks[i-1]==='string'&&typeof n.blocks[i]==='string'&&!window.yadBlocks?.kindOf(n,i)&&window.maksSelection?.merge)n.cursor=[i-1,window.maksSelection.merge(n,i-1)];
+ active=null;draw()
+}
+let cellFocus=null;
+const lineHeight=t=>parseFloat(getComputedStyle(t).lineHeight)||24;
+const onFirstLine=t=>measure(t,t.value.slice(0,t.selectionStart))<=lineHeight(t)*1.5;
+const onLastLine=t=>measure(t,t.value)-measure(t,t.value.slice(0,t.selectionStart))<lineHeight(t)*.5;
+// Markers, indents and quote bars follow the text's own direction, not the app's.
+const blockDir=(n,text)=>window.yadBlocks.dirOf(n.dir,text,document.documentElement.dir);
+function styleBlock(t,n,i){
+ const B=window.yadBlocks,kind=B?.kindOf(n,i);if(!kind)return;
+ const w=t.parentElement;w.dataset.kind=kind;w.dir=blockDir(n,t.value);
+ if(kind==='number')w.dataset.n=yadNumber(B.numberFor(n,i));
+ if(kind!=='todo'&&kind!=='todo-done')return;
+ const box=document.createElement('button');box.type='button';box.className='chk';box.tabIndex=-1;
+ box.setAttribute('role','checkbox');box.setAttribute('aria-label',tr('todo.check'));
+ const paint=()=>{const done=B.kindOf(n,i)==='todo-done';w.dataset.kind=done?'todo-done':'todo';box.setAttribute('aria-checked',String(done))};
+ box.onmousedown=e=>e.preventDefault();
+ box.onclick=()=>{B.setKind(n,i,B.kindOf(n,i)==='todo-done'?'todo':'todo-done');n.updated=Date.now();paint();save()};
+ paint();w.prepend(box)
+}
+// A table block: one textarea per cell, Tab / Enter / arrows move between cells, a small bar edits rows and columns.
+function renderTable(a,n,i,els){
+ const B=window.yadBlocks,grid=n.blocks[i].table;
+ const wrap=document.createElement('div');wrap.className='tblwrap';
+ const redir=()=>{wrap.dir=blockDir(n,B.tableText(grid))};redir();
+ const table=document.createElement('table'),body=document.createElement('tbody'),cells=[];
+ let at={r:0,c:0};
+ const focusCell=(r,col)=>{
+   if(r<0||col<0||r>=grid.length||col>=grid[0].length)return false;
+   cells[r][col].focus();return true
+ };
+ const addRowAndFocus=col=>{B.tableOp(grid,'row',grid.length-1,0);cellFocus={i,r:grid.length-1,c:col};n.updated=Date.now();draw()};
+ grid.forEach((row,r)=>{
+   const rowEl=document.createElement('tr');cells[r]=[];
+   row.forEach((value,col)=>{
+     const cell=document.createElement(r?'td':'th'),f=document.createElement('textarea');
+     f.rows=1;f.value=value;f.dir='auto';f.spellcheck=false;cells[r][col]=f;
+     f.onfocus=()=>{at={r,c:col};const was=state.current;claim(n);active=null;if(state.current!==was){tabs();tools();save()}};
+     f.oninput=()=>{grid[r][col]=f.value;redir();n.updated=Date.now();fit(f);save()};
+     f.onkeydown=e=>{
+       if(e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;
+       if(e.key==='Tab'){
+         e.preventDefault();
+         let r2=r,c2=col+(e.shiftKey?-1:1);
+         if(c2<0){r2--;c2=row.length-1}else if(c2>=row.length){r2++;c2=0}
+         if(r2>=grid.length)addRowAndFocus(0);else focusCell(r2,c2)
+       }else if(e.key==='Enter'&&!e.shiftKey){
+         e.preventDefault();
+         if(r+1<grid.length)focusCell(r+1,col);else addRowAndFocus(col)
+       }else if(e.key==='ArrowUp'&&!e.shiftKey&&onFirstLine(f)){
+         e.preventDefault();if(r>0)focusCell(r-1,col);else jump(n,els,i,-1)
+       }else if(e.key==='ArrowDown'&&!e.shiftKey&&onLastLine(f)){
+         e.preventDefault();if(r+1<grid.length)focusCell(r+1,col);else jump(n,els,i,1)
+       }
+     };
+     cell.append(f);rowEl.append(cell)
+   });
+   body.append(rowEl)
+ });
+ table.append(body);wrap.append(table);
+ const bar=document.createElement('div');bar.className='tblbar';bar.setAttribute('role','toolbar');bar.setAttribute('aria-label',tr('tbl.label'));
+ for(const [op,key] of [['row','tbl.row'],['col','tbl.col'],['delrow','tbl.delrow'],['delcol','tbl.delcol'],['deltable','tbl.delete']]){
+   const b=document.createElement('button');b.type='button';b.textContent=tr(key);b.dataset.op=op;
+   if(op.startsWith('del'))b.classList.add('rm');
+   b.onmousedown=e=>e.preventDefault();
+   b.onclick=()=>{
+     if(op==='deltable')return dropBlock(n,i);
+     const p=B.tableOp(grid,op,at.r,at.c);cellFocus={i,r:p.r,c:p.c};n.updated=Date.now();draw()
+   };
+   bar.append(b)
+ }
+ wrap.append(bar);a.append(wrap);
+ els[i]={cells,wrap}
+}
+// Move the caret to the nearest focusable block above (-1) or below (1) block i.
+function jump(n,els,i,dir){
+ for(let j=i+dir;j>=0&&j<n.blocks.length;j+=dir){
+   const el=els[j];if(!el)continue;
+   if(el.cells){const row=el.cells[dir>0?0:el.cells.length-1];row[0].focus()}
+   else{el.focus();const at=dir>0?0:el.value.length;el.setSelectionRange(at,at)}
+   return true
+ }
+ return false
+}
 function render(p,n){
  scrollTargets.delete(p);
  // Returning false from a DOM handler cancels native selection and wheel scrolling.
@@ -100,24 +193,23 @@ function render(p,n){
    const editor=a.contains(active)?active:target;
    editor?.focus({preventScroll:true})
  };
+ const els=[];
  n.blocks.forEach((x,i)=>{
+ if(x.table){renderTable(a,n,i,els);return}
  if(typeof x!=='string'){
  const fig=document.createElement('figure');a.append(fig);
  button(fig,'×',()=>{
-   n.marks?.splice(i,1);n.blocks.splice(i,1);n.cursor=[0,0];
-   // Removing media must not leave two text blocks that look like one continuous note.
-   if(i>0&&typeof n.blocks[i-1]==='string'&&typeof n.blocks[i]==='string'&&window.maksSelection?.merge)n.cursor=[i-1,window.maksSelection.merge(n,i-1)];
-   active=null;draw()
+   dropBlock(n,i)
  });
  invoke('media',{id:x.id}).then(([kind,data])=>{
  if(!fig.isConnected)return;
  const tag=document.createElement(kind.startsWith('image')?'img':kind.split('/')[0]);
  const src=URL.createObjectURL(new Blob([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],{type:kind}));
  urls.push(src);tag.controls=true;tag.onload=tag.onloadedmetadata=()=>center(target);tag.src=src;fig.prepend(tag)
- }).catch(()=>fig.append('پیوست بارگذاری نشد'));return
+ }).catch(()=>fig.append(tr('attach.failed')));return
  }
  const t=document.createElement('textarea');t.rows=1;t.dir=n.dir;t.value=x;t.spellcheck=false;
- t.placeholder=n.blocks.length===1?'شروع به نوشتن کن…':'';a.append(t);fit(t);
+ t.placeholder=n.blocks.length===1?tr('editor.placeholder'):'';a.append(t);fit(t);
  if(i===n.cursor[0])target=t;
  t.onfocus=()=>{if(!closing)current(n,t,i)};
  t.onblur=()=>{
@@ -127,13 +219,25 @@ function render(p,n){
  };
  window.maksSelection?.attach(t,n,i,save);
  window.yadEmoji?.attach(t);
- t.oninput=()=>{window.maksSelection?.edit(t);n.blocks[i]=t.value;n.updated=Date.now();fit(t);current(n,t,i);if(window.requestAnimationFrame)window.requestAnimationFrame(()=>center(t,true));else center(t,true);
+ styleBlock(t,n,i);els[i]=t;
+ t.oninput=ev=>{window.maksSelection?.edit(t);n.blocks[i]=t.value;n.updated=Date.now();
+ const B=window.yadBlocks;
+ // "# ", "- ", "[] " and friends at the start of a line turn it into a heading, list item, checklist item...
+ if(B&&ev?.data===' '&&!B.kindOf(n,i)){const m=B.shortcut(t.value,t.selectionStart);if(m){const r=B.convertLine(n,i,t.selectionStart,m.length,m.kind);n.cursor=[r.index,r.offset];active=null;draw();return}} if(B&&t.parentElement.dataset.kind)t.parentElement.dir=blockDir(n,t.value);
+ fit(t);current(n,t,i);if(window.requestAnimationFrame)window.requestAnimationFrame(()=>center(t,true));else center(t,true);
  document.body.classList.add('quiet');clearTimeout(timer);timer=setTimeout(wake,2000)};
  t.onclick=()=>{n.cursor=[i,t.selectionEnd];save()};
  t.onkeydown=e=>{
+ const B=window.yadBlocks;
+ if(B&&!e.isComposing&&!e.shiftKey&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&t.selectionStart===t.selectionEnd){
+   const pos=t.selectionStart,kind=B.kindOf(n,i);
+   if(e.key==='Enter'&&kind){e.preventDefault();n.blocks[i]=t.value;const r=B.enter(n,i,pos);n.cursor=[r.index,r.offset];n.updated=Date.now();active=null;draw();return}
+   if(e.key==='Backspace'&&!pos&&kind){e.preventDefault();B.setKind(n,i,'');n.cursor=[i,0];active=null;draw();return}
+   if((e.key==='ArrowUp'&&onFirstLine(t)||e.key==='ArrowDown'&&onLastLine(t))&&jump(n,els,i,e.key==='ArrowUp'?-1:1)){e.preventDefault();return}
+ }
  if(e.isComposing||e.shiftKey||e.altKey||e.ctrlKey||e.metaKey||t.selectionStart!==t.selectionEnd||!window.maksSelection?.merge)return;
  // Backspace at the start of a text block joins it to the text block before it, and Delete at the end joins the next one.
- const join=e.key==='Backspace'&&!t.selectionStart&&typeof n.blocks[i-1]==='string'?i-1:e.key==='Delete'&&t.selectionStart===t.value.length&&typeof n.blocks[i+1]==='string'?i:-1;
+ const join=e.key==='Backspace'&&!t.selectionStart&&typeof n.blocks[i-1]==='string'?i-1:e.key==='Delete'&&t.selectionStart===t.value.length&&typeof n.blocks[i+1]==='string'&&!B?.kindOf(n,i+1)?i:-1;
  if(join<0)return;
  e.preventDefault();n.blocks[i]=t.value;
  n.cursor=[join,window.maksSelection.merge(n,join)];active=null;draw()
@@ -145,8 +249,9 @@ function render(p,n){
  t.ondragover=e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault()};
  t.ondrop=e=>{if(e.dataTransfer.files.length){e.preventDefault();t.focus();upload(e.dataTransfer.files[0])}}
  });
- target=target||a.querySelector('textarea');
+ target=target||a.querySelector('.writing-block textarea');
  target.setSelectionRange(n.cursor[1],n.cursor[1]);if(n===note()){active=target;target.focus({preventScroll:true})}
+ if(cellFocus&&n===note()){const f=els[cellFocus.i]?.cells?.[cellFocus.r]?.[cellFocus.c];cellFocus=null;if(f){f.focus();return}}
  center(target)
 }
 function draw(){
@@ -215,6 +320,23 @@ $('split').onclick=()=>{
  draw()
 }
 $('library').onclick=()=>window.yadLibrary?.open();
+// Text styles, lists, checklists and tables: one menu, opened from the footer or the selection bar.
+function applyBlock(kind){
+ const n=note(),B=window.yadBlocks,t=active;
+ if(!n||!B||!t?.isConnected)return;
+ const i=n.cursor[0],pos=t.selectionStart;n.blocks[i]=t.value;
+ if(kind==='table'){const at=B.insertTable(n,i,pos);cellFocus={i:at,r:0,c:0}}
+ else{
+   const now=B.kindOf(n,i),want=kind===now?'':kind;
+   if(now||!want){B.setKind(n,i,want);n.cursor=[i,pos]}
+   else{const r=B.convertLine(n,i,pos,0,want);n.cursor=[r.index,r.offset]}
+ }
+ n.updated=Date.now();active=null;draw()
+}
+window.yadBlocksOpen=anchor=>{const n=note();if(n&&active)window.yadBlocks?.openMenu(anchor,window.yadBlocks.kindOf(n,n.cursor[0]),applyBlock)};
+$('blocks').onclick=e=>{e.stopPropagation();window.yadBlocksOpen($('blocks'))};
+// The language also decides the layout direction (set on <html> by yadSetLanguage).
+function setLanguage(pref){state.lang=pref;yadSetLanguage(pref);window.maksUI?.relocalize();draw();save()}
 // Deleting only marks a note; the library keeps it for 30 days.
 function deleteNote(id){
  const n=state.notes[id];if(!n)return;
@@ -236,14 +358,14 @@ function upload(file){
  if(closing)return;
  const n=note(),[index,pos]=n.cursor;
  const task=(async()=>{
- if(file.size>20*1024*1024)throw Error('حداکثر ۲۰ مگابایت');
+ if(file.size>20*1024*1024)throw Error(tr('attach.tooBig'));
  const data=await new Promise((ok,bad)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=bad;r.readAsDataURL(file)});
  const id=await invoke('attach',{kind:file.type,data});
  const i=typeof n.blocks[index]==='string'?index:n.blocks.length-1;
- window.maksSelection?.split(n,i,pos);
+ window.maksSelection?.split(n,i,pos);n.kinds?.splice(i,1,n.kinds[i]??null,null,null);
  const s=n.blocks[i];n.blocks.splice(i,1,s.slice(0,pos),{id},s.slice(pos));n.cursor=[i+2,0];n.updated=Date.now();draw()
  })();
- uploads.add(task);task.catch(e=>alert('خطای پیوست '+e)).finally(()=>uploads.delete(task))
+ uploads.add(task);task.catch(e=>alert(tr('attach.error',{e:String(e)}))).finally(()=>uploads.delete(task))
 }
 let selected='',reply='',history=[],busy=false;
 document.addEventListener('selectionchange',()=>{
@@ -283,20 +405,20 @@ $('service').onchange=$('base').onchange=resetProvider;
 $('model').onchange=()=>{state.model=$('model').value;models();save()};
 function merge(ids){
  const valid=ids.filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim());
- if(!valid.length)throw Error('مدلی پیدا نشد');
+ if(!valid.length)throw Error(tr('ai.noModels'));
  state.models=[...new Set([...state.models,...valid])];state.model||=state.models[0];models();save()
 }
 function provider(prompt){return invoke('provider',{service:state.service,model:state.model,key:$('key').value,base:state.base,prompt})}
 $('fetch').onclick=async()=>{
- const id=token;$('info').textContent='در حال دریافت…';
- try{const ids=await provider('');if(id!==token)return;merge(ids);$('info').textContent='اتصال برقرار شد'}
+ const id=token;$('info').textContent=tr('ai.fetching');
+ try{const ids=await provider('');if(id!==token)return;merge(ids);$('info').textContent=tr('ai.connected')}
  catch(e){$('info').textContent=String(e)}
 };
 $('plus').onclick=()=>{if($('manual').value.trim()){merge([$ ('manual').value]);$('manual').value=''}};
 $('import').onclick=()=>$('json').click();
 $('json').onchange=async e=>{
  try{const x=JSON.parse(await e.target.files[0].text());merge((Array.isArray(x)?x:x.models||[x]).map(o=>typeof o==='string'?o:o.id||o.model))}
- catch(e){$('info').textContent='JSON نامعتبر'}e.target.value=''
+ catch(e){$('info').textContent=tr('ai.badJson')}e.target.value=''
 };
 $('ask').onclick=async()=>{
  const msg=$('question').value.trim();if(!msg||busy)return;
@@ -309,7 +431,7 @@ $('ask').onclick=async()=>{
  $('context').checked=false;$('question').value='';$('insert').hidden=false
  }catch(e){$('answer').textContent=String(e)}finally{busy=false}
 };
-$('insert').onclick=()=>{const n=note(),i=n.blocks.length-1;n.blocks[i]+='\n'+reply;n.cursor=[i,n.blocks[i].length];n.updated=Date.now();draw()};
+$('insert').onclick=()=>{const n=note();if(typeof n.blocks.at(-1)!=='string'){n.blocks.push('');n.marks?.push(null);n.kinds?.push(null)}const i=n.blocks.length-1;n.blocks[i]+='\n'+reply;n.cursor=[i,n.blocks[i].length];n.updated=Date.now();draw()};
 document.addEventListener('keydown',e=>{
  if(!(e.ctrlKey||e.metaKey)||document.querySelector('dialog[open]'))return;
  if(!state)return;
@@ -328,6 +450,7 @@ document.addEventListener('keydown',e=>{
  if(!state.tabs.length){const id=crypto.randomUUID();state.notes[id]={...blank(),id};state.tabs=[id]}
  state.current=Math.max(0,Math.min(state.current||0,state.tabs.length-1));
  if(state.other!==null&&state.other!==undefined&&(state.other>=state.tabs.length||state.other===state.current))state.other=null;
+ yadSetLanguage(state.lang||'auto');
  window.maksUI?.initChrome();q=writer(rev,(rev,body)=>invoke('save',{rev,body}),(s,e)=>{if(e)showStorageError(s,e);else if(!s)$('status').hidden=true});
  window.yadSoundsInit?.();
  window.yadLibrary?.init({state:()=>state,openNote,remove:deleteNote,restore:restoreNote,purge:purgeNote,create:createNote,save});
@@ -338,15 +461,15 @@ document.addEventListener('keydown',e=>{
  await win.onCloseRequested(async e=>{
  e.preventDefault();if(closing)return;closing=true;document.body.inert=true;
  try{await Promise.all([...uploads]);await q.drain();await win.destroy()}
- catch(err){closing=false;document.body.inert=false;alert('ذخیره کامل نشد. '+err)}
+ catch(err){closing=false;document.body.inert=false;alert(tr('save.failed',{e:String(err)}))}
  });
- document.body.inert=false;draw();font(state.cdn).then(resize).catch(()=>{$('info').textContent='فونت اینترنتی در دسترس نیست'})
+ document.body.inert=false;draw();font(state.cdn).then(resize).catch(()=>{$('info').textContent=tr('font.offline')})
 }
 function showStorageError(s,e){
  wake();$('status').hidden=false;$('status').classList.toggle('error',true);
  $('status').textContent=s;$('status').title=String(e)
 }
-document.body.inert=true;start().then(()=>document.body.inert=false).catch(e=>showStorageError('خطا در بازیابی',e));
+document.body.inert=true;start().then(()=>document.body.inert=false).catch(e=>showStorageError(tr('restore.failed'),e));
 
 
 

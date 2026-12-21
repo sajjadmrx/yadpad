@@ -213,7 +213,7 @@ function tile(e) {
   const del=document.createElement('span');
   del.className='del';
   del.textContent='×';
-  del.title='حذف';
+  del.title=tr('emoji.delete');
   if (!e.builtin) b.append(del);
   b.onmouseenter=b.onfocus=()=>{nameOut.textContent=':'+e.name+':'};
   b.onclick=ev=>{
@@ -233,7 +233,7 @@ function place(e,keepOpen) {
 }
 function remove(e) {
   const used=Object.values(api.state().notes).some(n=>n.blocks.some(x=>typeof x==='string' && x.includes(String.fromCharCode(e.cp))));
-  if (used && !confirm('این ایموجی توی یادداشت‌هات استفاده شده. با حذفش، جاش خالی می‌مونه. حذف بشه؟')) return;
+  if (used && !confirm(tr('emoji.deleteAsk'))) return;
   const s=api.state();
   s.emojis=list().filter(x=>x!==e);
   s.emojiRecent=(s.emojiRecent||[]).filter(x=>x!==e.id);
@@ -248,7 +248,7 @@ function drawGrid() {
   if (!rows.length) {
     const p=document.createElement('p');
     p.className='empty';
-    p.textContent='چیزی پیدا نشد';
+    p.textContent=tr('emoji.none');
     grid.append(p);
     return;
   }
@@ -260,10 +260,10 @@ function drawGrid() {
     for (const e of rows) g.append(tile(e));
     grid.append(h,g);
   };
-  if (!q) section('اخیر',(api.state().emojiRecent||[]).map(id=>all().find(e=>e.id===id)).filter(Boolean));
-  if (q) return section('نتیجه‌ها',rows);
-  section('پیش‌فرض',rows.filter(e=>e.builtin));
-  section('خودت',rows.filter(e=>!e.builtin));
+  if (!q) section(tr('emoji.recent'),(api.state().emojiRecent||[]).map(id=>all().find(e=>e.id===id)).filter(Boolean));
+  if (q) return section(tr('emoji.results'),rows);
+  section(tr('emoji.defaults'),rows.filter(e=>e.builtin));
+  section(tr('emoji.yours'),rows.filter(e=>!e.builtin));
 }
 function openPicker() {
   target=api.active();
@@ -294,7 +294,7 @@ function read(blob) {
 }
 // Animated formats stay as they are. Still images are shrunk to a small square-ish size.
 async function prepare(file) {
-  if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) throw Error('فقط PNG، WebP، GIF و JPG');
+  if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) throw Error(tr('emoji.type'));
   let blob=file,kind=file.type;
   if (kind==='image/png' || kind==='image/jpeg') {
     const bmp=await createImageBitmap(file);
@@ -309,14 +309,14 @@ async function prepare(file) {
     }
     bmp.close?.();
   }
-  if (!blob || blob.size>MAX_BYTES) throw Error('حجم '+file.name+' بیشتر از ۲۵۶ کیلوبایته');
+  if (!blob || blob.size>MAX_BYTES) throw Error(tr('emoji.big',{name:file.name}));
   return {kind,data:await read(blob)};
 }
 async function add(chosen) {
   const problems=[];
   for (const file of chosen) {
     try {
-      if (nextCode(list())<0) throw Error('جای ایموجی جدید تموم شده');
+      if (nextCode(list())<0) throw Error(tr('emoji.full'));
       const {kind,data}=await prepare(file);
       const id=await api.invoke('attach',{kind,data});
       const e={id,name:unique(all(),slug(file.name)),cp:nextCode(list())};
@@ -325,7 +325,7 @@ async function add(chosen) {
       api.save();
     } catch (err) { problems.push(String(err.message||err)); }
   }
-  msg.textContent=problems.join('، ');
+  msg.textContent=problems.join(tr('emoji.join'));
   drawGrid();
 }
 
@@ -362,5 +362,5 @@ function init(options) {
   css();
   for (const e of list()) load(e);
 }
-window.yadEmoji={init,attach,paint,repaint,plain:text=>plain(text,api?all():[])};
+window.yadEmoji={init,attach,paint,repaint,relocalize:()=>{if (pop && !pop.hidden) drawGrid();},plain:text=>plain(text,api?all():[])};
 })();

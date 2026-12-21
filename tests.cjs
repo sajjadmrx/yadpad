@@ -30,7 +30,8 @@ test('close waits for last write',async()=>{
  q.push('x');const done=q.drain().then(()=>closed=true);await Promise.resolve();
  assert.equal(closed,false);unlock(1);await done;assert.equal(closed,true)
 });
-const source={'ui/queue.js':require('node:fs').readFileSync('ui/queue.js','utf8'),'ui/app.js':require('node:fs').readFileSync('ui/app.js','utf8')};
+const read=p=>require('node:fs').readFileSync(p,'utf8');
+const source={'ui/i18n.js':read('ui/i18n.js'),'ui/lang/en.js':read('ui/lang/en.js'),'ui/queue.js':require('node:fs').readFileSync('ui/queue.js','utf8'),'ui/app.js':require('node:fs').readFileSync('ui/app.js','utf8')};
 async function session(f,store){
 let getComputedStyle=()=>({lineHeight:24}),id=store.rev,all={},close,closed=false,fail=false;
 class E{
@@ -40,7 +41,7 @@ class E{
 let el=k=>all[k]??=new E(),doc={getElementById:el,createElement:()=>new E(),body:new E(),querySelector:k=>k==="dialog[open]"?null:el,addEventListener(){},querySelectorAll:()=>[]};
 el('grip').parentNode=new E();
 let win={__TAURI__:{core:{invoke:async(name,args)=>{if(name==='restore')return[store.rev,store.body];if(name==='save'){if(fail)throw Error('disk');if(args.rev!==store.rev)throw Error('bad rev');store.body=args.body;return ++store.rev}}},window:{getCurrentWindow:()=>({onCloseRequested:async cb=>close=cb,destroy(){closed=true}})}}};
-let api=new Function('document','window','crypto','setTimeout','clearTimeout','alert','getComputedStyle',f['ui/queue.js']+'\n'+f['ui/app.js']+'\nreturn ()=>({state,q,active})')(doc,win,{randomUUID:()=>String(++id)},()=>{},()=>{},()=>{},getComputedStyle);
+let api=new Function('document','window','crypto','setTimeout','clearTimeout','alert','getComputedStyle',f['ui/i18n.js']+'\n'+f['ui/lang/en.js']+'\n'+f['ui/queue.js']+'\n'+f['ui/app.js']+'\nreturn ()=>({state,q,active})')(doc,win,{randomUUID:()=>String(++id)},()=>{},()=>{},()=>{},getComputedStyle);
 for(let i=0;i<10;i++)await Promise.resolve();
 return {el,api,close:()=>close({preventDefault(){}}),closed:()=>closed,fail:b=>fail=b,write(s){const t=api().active;t.value=s;t.selectionEnd=s.length;t.oninput()}}
 }
@@ -132,14 +133,16 @@ test('library search folds Persian letters, orders pinned first, and keeps delet
  assert.deepEqual(L.search(notes,'چای کنار').map(n=>n.id),['b']);
  assert.deepEqual(L.search(notes,'۱'),[]);
  assert.equal(L.heading({blocks:['\n\n  سلام  \nدنیا']}),'سلام');
- assert.equal(L.heading({blocks:['']}),'بدون عنوان');
+ assert.equal(L.heading({blocks:['']}),'Untitled');
  assert.deepEqual(L.pieces('چای كنار جاده','کنار'),[['چای ',false],['كنار',true],[' جاده',false]]);
  assert.ok(L.excerpt({blocks:['عنوان\n'+'الف '.repeat(60)+'کلمه‌ی پیدا']},'پیدا').includes('پیدا'));
  assert.deepEqual(L.deleted(notes).map(n=>n.id),['d']);
  const day=864e5,now=new Date(2026,11,21,15).getTime();
  assert.deepEqual(L.expired([{id:'x',deletedAt:now-31*day},{id:'y',deletedAt:now-day},{id:'z'}],now),['x']);
- assert.deepEqual([0,1,3,14,70,800].map(d=>L.rel(now-d*day,now)),['امروز','دیروز','۳ روز پیش','۲ هفته پیش','۲ ماه پیش','۲ سال پیش']);
+ assert.deepEqual([0,1,3,14,70,800].map(d=>L.rel(now-d*day,now,'fa')),['امروز','دیروز','۳ روز پیش','۲ هفته پیش','۲ ماه پیش','۲ سال پیش']);
  assert.equal(L.rel(undefined,now),'');
+ assert.deepEqual([0,1,3,14].map(d=>L.rel(now-d*day,now,'en')),['today','yesterday','3 days ago','2 weeks ago']);
+ assert.equal(L.rel(now-day,now,'es'),'ayer');
 });
 test('idle pane allows native mouse selection and wheel scrolling',async()=>{
  const u=await session(source,{body:'null',rev:0});
@@ -165,4 +168,89 @@ test('only unsuccessful saves show the warning',async()=>{
  u.fail(false);await u.api().q.drain();assert.equal(u.el('status').hidden,true)
 });
 
+test('every language has exactly the English keys and the same placeholders',()=>{
+ const fs=require('node:fs'),vm=require('node:vm');
+ const ctx={module:undefined};vm.createContext(ctx);
+ vm.runInContext(fs.readFileSync('ui/i18n.js','utf8')+';this.yadLocales=yadLocales;this.yadResolve=yadResolve',ctx);
+ for(const f of fs.readdirSync('ui/lang'))vm.runInContext(fs.readFileSync('ui/lang/'+f,'utf8'),ctx);
+ const {yadLocales,yadResolve}=ctx,en=yadLocales.en.strings,holes=s=>(s.match(/\{\w+\}/g)||[]).sort().join();
+ assert.deepEqual(Object.keys(yadLocales).sort(),['ar','en','es','fa','tr']);
+ for(const [code,l] of Object.entries(yadLocales)){
+  assert.deepEqual(Object.keys(l.strings).sort(),Object.keys(en).sort(),code);
+  assert.ok(['ltr','rtl'].includes(l.dir),code);
+  for(const k of Object.keys(en))assert.equal(holes(l.strings[k]),holes(en[k]),code+' '+k);
+ }
+ assert.equal(yadLocales.fa.dir,'rtl');assert.equal(yadLocales.ar.dir,'rtl');assert.equal(yadLocales.en.dir,'ltr');
+ assert.equal(yadResolve('auto',['de-DE','fa-IR','en']),'fa');
+ assert.equal(yadResolve('auto',['ar-EG']),'ar');
+ assert.equal(yadResolve('auto',['ja']),'en');
+ assert.equal(yadResolve('tr',['fa']),'tr');
+ assert.equal(yadResolve('xx',['es-MX']),'es');
+});
 
+test('typing shortcuts turn a line into a heading, list item or checklist item, splitting the block around it',()=>{
+ const B=require('./ui/blocks.js');
+ assert.deepEqual(B.shortcut('# ',2),{kind:'h1',start:0,length:2});
+ assert.equal(B.shortcut('a\n## ',5).kind,'h2');
+ assert.equal(B.shortcut('12. ',4).kind,'number');
+ assert.equal(B.shortcut('[] ',3).kind,'todo');
+ assert.equal(B.shortcut('[x] ',4).kind,'todo-done');
+ assert.equal(B.shortcut('> ',2).kind,'quote');
+ assert.equal(B.shortcut('word - ',7),null);
+ assert.equal(B.shortcut('#x ',3),null);
+ const n={blocks:['one\n- two\nthree'],marks:[[[0,3,1],[10,15,2]]]};
+ const r=B.convertLine(n,0,6,2,'bullet');
+ assert.deepEqual(n.blocks,['one','two','three']);
+ assert.deepEqual(n.kinds,[null,'bullet',null]);
+ assert.deepEqual(n.marks,[[[0,3,1]],null,[[0,5,2]]]);
+ assert.deepEqual(r,{index:1,offset:0});
+ const one={blocks:['- item']};
+ assert.deepEqual(B.convertLine(one,0,2,2,'todo'),{index:0,offset:0});
+ assert.deepEqual(one.blocks,['item']);assert.deepEqual(one.kinds,['todo']);
+});
+test('Enter continues a list, ends it on an empty item, and headings fall back to text',()=>{
+ const B=require('./ui/blocks.js');
+ const n={blocks:['milk','eggs'],kinds:['todo-done','h1']};
+ assert.deepEqual(B.enter(n,0,2),{index:1,offset:0});
+ assert.deepEqual(n.blocks,['mi','lk','eggs']);assert.deepEqual(n.kinds,['todo-done','todo','h1']);
+ assert.deepEqual(B.enter(n,2,4),{index:3,offset:0});
+ assert.deepEqual(n.kinds,['todo-done','todo','h1',null]);
+ const e={blocks:['a',''],kinds:['bullet','bullet']};
+ B.enter(e,1,0);assert.deepEqual(e.kinds,['bullet',null]);assert.deepEqual(e.blocks,['a','']);
+ assert.equal(B.enter({blocks:['x']},0,1),null);
+ assert.equal(B.numberFor({blocks:['a','b','c','d'],kinds:['number','number',null,'number']},1),2);
+ assert.equal(B.numberFor({blocks:['a','b','c','d'],kinds:['number','number',null,'number']},3),1);
+});
+test('joining text blocks keeps the first block kind, tables sit between text, and table edits keep a valid grid',()=>{
+ const S=require('./ui/selection.js'),B=require('./ui/blocks.js');
+ const j={blocks:['ab','cd'],kinds:['quote',null],marks:[[[0,2,1]],[[0,1,2]]]};
+ assert.equal(S.merge(j,0),2);
+ assert.deepEqual(j.blocks,['abcd']);assert.deepEqual(j.kinds,['quote']);assert.deepEqual(j.marks,[[[0,2,1],[2,3,2]]]);
+ const n={blocks:['before after'],kinds:['bullet']};
+ assert.equal(B.insertTable(n,0,6),1);
+ assert.equal(n.blocks.length,3);assert.equal(n.blocks[0],'before');assert.equal(n.blocks[2],' after');
+ assert.deepEqual(n.blocks[1].table,[['','',''],['','',''],['','','']]);
+ assert.deepEqual(n.kinds,['bullet',null,null]);
+ const g=[['a','b'],['c','d']];
+ assert.deepEqual(B.tableOp(g,'row',0,1),{r:1,c:1});assert.equal(g.length,3);assert.deepEqual(g[1],['','']);
+ assert.deepEqual(B.tableOp(g,'col',1,0),{r:1,c:1});assert.deepEqual(g[0],['a','','b']);
+ B.tableOp(g,'delcol',0,0);B.tableOp(g,'delrow',2,0);
+ assert.deepEqual(g,[['','b'],['','']]);
+ const one=[['x']];
+ B.tableOp(one,'delrow',0,0);B.tableOp(one,'delcol',0,0);assert.deepEqual(one,[['x']]);
+ assert.equal(B.tableText([['a','b'],['c','d']]),'a b\nc d');
+});
+test('block direction follows the note setting, then the first strong letter, then the app',()=>{
+ const B=require('./ui/blocks.js');
+ assert.equal(B.dirOf('auto','سلام world','ltr'),'rtl');
+ assert.equal(B.dirOf('auto','12 - hello سلام','rtl'),'ltr');
+ assert.equal(B.dirOf('auto','123 ...','rtl'),'rtl');
+ assert.equal(B.dirOf('auto','','ltr'),'ltr');
+ assert.equal(B.dirOf('rtl','hello','ltr'),'rtl');
+ assert.equal(B.dirOf('ltr','سلام','rtl'),'ltr');
+});
+test('library search finds text inside tables',()=>{
+ const L=require('./ui/library.js');
+ const n={id:'t',updated:1,blocks:['Budget',{table:[['rent','800'],['tea','12']]}]};
+ assert.deepEqual(L.search([n],'rent').map(x=>x.id),['t']);
+});
