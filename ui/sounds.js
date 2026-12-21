@@ -51,22 +51,11 @@ if (typeof document==='undefined') {
   module.exports={renderTap,tapKind};
   return;
 }
-const writing=document.getElementById('writing');
-if (!writing) return;
-const panel=document.createElement('div');
-panel.innerHTML=`
-  <div class="field">
-    <label for="tapOn">صدای تایپ و پاک کردن</label>
-    <input id="tapOn" type="checkbox" role="switch">
-  </div>
-  <div class="field" id="tapControls">
-    <button type="button" id="tapPreview">شنیدن نمونه</button>
-    <input id="tapLevel" type="range" min="1" max="100" dir="ltr" aria-label="بلندی صدای تایپ">
-  </div>`;
-writing.append(panel);
-const on=panel.querySelector('#tapOn'),level=panel.querySelector('#tapLevel');
-const controls=panel.querySelector('#tapControls');
-const preview=panel.querySelector('#tapPreview');
+const on=document.getElementById('tapOn');
+if (!on) return;
+const level=document.getElementById('tapLevel');
+const controls=document.getElementById('tapControls');
+const preview=document.getElementById('tapPreview');
 let ctx,master,last=-Infinity,previous=-1,previewTimers=[];
 const buffers=new Map();
 // Recorded ASMR samples (Lexika). Synthesized taps remain the fallback until they load.
@@ -91,7 +80,8 @@ function load(){
   })();
 }
 function sync() {
-  controls.hidden=!on.checked;
+  controls.hidden=preview.hidden=!on.checked;
+  level.style.setProperty('--p',((level.value-level.min)/(level.max-level.min)*100)+'%');
   level.setAttribute('aria-valuetext',Number(level.value).toLocaleString('fa-IR')+' درصد');
   if(master)master.gain.setTargetAtTime(on.checked?Number(level.value)*.006:0,ctx.currentTime,.008);
 }

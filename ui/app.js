@@ -92,7 +92,7 @@ function render(p,n){
  const a=document.createElement('article');p.append(a);
  p.classList.toggle('selecting',false);
  a.classList.toggle('centered',!!n.centered);
- a.style.setProperty?.('--leading',state.leading||1.85);a.style.fontSize=state.size+'px';a.style.fontFamily=state.cdn?'MaksCustom, Tahoma':state.font+', Segoe UI, Tahoma, sans-serif';
+ a.style.setProperty?.('--leading',state.leading||1.85);a.style.fontSize=state.size+'px';a.style.fontWeight=state.weight||400;a.style.fontFamily=state.cdn?'MaksCustom, Tahoma':fontStack(state.font);
  let target;
  p.onclick=e=>{
    if(e.target!==p&&e.target!==a)return;
@@ -102,7 +102,12 @@ function render(p,n){
  n.blocks.forEach((x,i)=>{
  if(typeof x!=='string'){
  const fig=document.createElement('figure');a.append(fig);
- button(fig,'×',()=>{n.marks?.splice(i,1);n.blocks.splice(i,1);n.cursor=[0,0];draw()});
+ button(fig,'×',()=>{
+   n.marks?.splice(i,1);n.blocks.splice(i,1);n.cursor=[0,0];
+   // Removing media must not leave two text blocks that look like one continuous note.
+   if(i>0&&typeof n.blocks[i-1]==='string'&&typeof n.blocks[i]==='string'&&window.maksSelection?.merge)n.cursor=[i-1,window.maksSelection.merge(n,i-1)];
+   active=null;draw()
+ });
  invoke('media',{id:x.id}).then(([kind,data])=>{
  if(!fig.isConnected)return;
  const tag=document.createElement(kind.startsWith('image')?'img':kind.split('/')[0]);
@@ -123,6 +128,14 @@ function render(p,n){
  t.oninput=()=>{window.maksSelection?.edit(t);n.blocks[i]=t.value;fit(t);current(n,t,i);if(window.requestAnimationFrame)window.requestAnimationFrame(()=>center(t,true));else center(t,true);
  document.body.classList.add('quiet');clearTimeout(timer);timer=setTimeout(wake,2000)};
  t.onclick=()=>{n.cursor=[i,t.selectionEnd];save()};
+ t.onkeydown=e=>{
+ if(e.isComposing||e.shiftKey||e.altKey||e.ctrlKey||e.metaKey||t.selectionStart!==t.selectionEnd||!window.maksSelection?.merge)return;
+ // Backspace at the start of a text block joins it to the text block before it, and Delete at the end joins the next one.
+ const join=e.key==='Backspace'&&!t.selectionStart&&typeof n.blocks[i-1]==='string'?i-1:e.key==='Delete'&&t.selectionStart===t.value.length&&typeof n.blocks[i+1]==='string'?i:-1;
+ if(join<0)return;
+ e.preventDefault();n.blocks[i]=t.value;
+ n.cursor=[join,window.maksSelection.merge(n,join)];active=null;draw()
+ };
  t.onkeyup=e=>{if(/^(Arrow|Home|End|Page)/.test(e.key)){t.onclick();center(t,true)}};
  t.onpointerdown=e=>{if(e.button===0){dragEditor=t;scrollTargets.delete(p)}};
  t.onselect=()=>{p.classList.toggle('selecting',t.selectionStart!==t.selectionEnd)};
@@ -231,6 +244,10 @@ document.addEventListener('selectionchange',()=>{
 });
 $('chat').onclick=$('hide').onclick=()=>{state.ai=!state.ai;state.other=null;draw()};
 $('settings').onclick=$('type').onclick=$('config').onclick=e=>window.maksUI.preferences(e.currentTarget.id==='config'?'intelligence':'writing');
+function fontStack(name){
+ const family=String(name||'').replace(/["\\\x00-\x1f]/g,'').trim();
+ return (family?'"'+family+'", ':'')+'Segoe UI, Tahoma, sans-serif'
+}
 async function font(url){
  if(!url)return;
  if(new URL(url).protocol!=='https:')throw Error('HTTPS');
@@ -238,18 +255,6 @@ async function font(url){
  await f.load();for(const old of document.fonts)if(old.family==='MaksCustom')document.fonts.delete(old);
  document.fonts.add(f)
 }
-$('apply').onclick=async()=>{
- try{await font($('cdn').value);
- if(!$('prefs').open)return;
- state.cdn=$('cdn').value;state.leading=+$('leading').value;state.size=+$('size').value;state.font=$('font').value;
- $('prefs').close();
- for(const article of document.querySelectorAll('section article')){
-   article.style.setProperty('--leading',state.leading);article.style.fontSize=state.size+'px';
-   article.style.fontFamily=state.cdn?'MaksCustom, Tahoma':state.font+', Segoe UI, Tahoma, sans-serif'
- }
- resumeEditing();resize();save()}
- catch(e){$('info').textContent='فونت بارگذاری نشد '+e}
-};
 function models(){
  $('model').replaceChildren();$('models').replaceChildren();
  for(const id of state.models){
@@ -303,7 +308,7 @@ document.addEventListener('keydown',e=>{
  window.maksUI?.initChrome();q=writer(rev,(rev,body)=>invoke('save',{rev,body}),(s,e)=>{if(e)showStorageError(s,e);else if(!s)$('status').hidden=true});
  window.yadSoundsInit?.();
  $('status').onclick=()=>{resumeEditing();q.drain().catch(e=>alert(e))};
- for(const k of ['size','font','cdn','service','base'])$(k).value=state[k];
+ for(const k of ['size','cdn','service','base'])$(k).value=state[k];
  models();
  await win.onCloseRequested(async e=>{
  e.preventDefault();if(closing)return;closing=true;document.body.inert=true;

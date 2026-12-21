@@ -58,8 +58,20 @@ function split(note,i,pos) {
   }
   note.marks.splice(i,1,left,null,right);
 }
+// Join block i+1 onto block i (both plain text) and return the join offset.
+function merge(note,i) {
+  const at=note.blocks[i].length;
+  note.blocks.splice(i,2,note.blocks[i]+note.blocks[i+1]);
+  if (note.marks) {
+    const out=[];
+    for (const [a,b,mask] of note.marks[i] || []) append(out,a,b,mask);
+    for (const [a,b,mask] of note.marks[i+1] || []) append(out,a+at,b+at,mask);
+    note.marks.splice(i,2,out.length ? out : null);
+  }
+  return at;
+}
 if (typeof document === 'undefined') {
-  module.exports = {toggle,replace,covered,split};
+  module.exports = {toggle,replace,covered,split,merge};
   return;
 }
 
@@ -218,5 +230,5 @@ document.addEventListener('keydown',e=>{
     apply(e.code==='KeyB'?1:2);
   }
 });
-window.maksSelection={attach,edit,hide,split};
+window.maksSelection={attach,edit,hide,split,merge};
 })();

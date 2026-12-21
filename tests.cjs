@@ -96,6 +96,16 @@ test('all typing samples have finite levels and fade at both ends',()=>{
  }
  assert.equal(variants.size,28);
 });
+test('joining text blocks keeps formatting on both sides',()=>{
+ const {merge}=require('./ui/selection.js');
+ const note={blocks:['ab','cd','x'],marks:[[[0,2,16]],[[0,2,1]],null]};
+ assert.equal(merge(note,0),2);
+ assert.deepEqual(note.blocks,['abcd','x']);
+ assert.deepEqual(note.marks,[[[0,2,16],[2,4,1]],null]);
+ const plain={blocks:['one',''],marks:null};
+ assert.equal(merge(plain,0),3);
+ assert.deepEqual(plain.blocks,['one']);
+});
 test('idle pane allows native mouse selection and wheel scrolling',async()=>{
  const u=await session(source,{body:'null',rev:0});
  const pane=u.el('a'),event={button:0};

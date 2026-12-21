@@ -30,34 +30,42 @@
 <dialog id="list"><form method="dialog"><strong>یادداشت‌ها</strong><div class="space"></div><button data-icon="x" title="بستن"></button></form>
 <div id="items"></div></dialog>
 <dialog id="prefs" aria-label="تنظیمات">
-<div class="layout">
-<nav><strong>تنظیمات</strong>
-<button data-page="writing" data-icon="type">ظاهر و نوشتن</button>
-<button data-page="intelligence" data-icon="spark">هوش مصنوعی</button>
-<button data-page="shortcuts" data-icon="keyboard">میانبرها</button>
+<div class="sheet">
+<nav role="tablist" aria-label="بخش‌های تنظیمات">
+<button role="tab" data-page="writing" data-icon="type">نوشتن</button>
+<button role="tab" data-page="intelligence" data-icon="chat">هوش مصنوعی</button>
+<button role="tab" data-page="shortcuts" data-icon="keyboard">میانبرها</button>
 </nav>
-<div class="content">
-<form method="dialog"><h2 id="heading">ظاهر و نوشتن</h2><div class="space"></div><button data-icon="x" title="بستن"></button></form>
-<div id="writing">
-<div id="sample"><span id="sampleText">گاهی فقط باید شروع کرد.</span></div>
-<div class="field"><label for="font">فونت نوشته‌ها</label><select id="font" dir="ltr"><option>Vazirmatn</option><option>Segoe UI</option><option>Tahoma</option><option>Arial</option><option>Georgia</option></select></div>
-<div class="field"><label for="size">اندازهٔ متن</label><input type="range" id="size" min="16" max="48" dir="ltr"><output for="size" id="sizeOut"></output></div>
-<div class="field"><label for="leading">فاصلهٔ خطوط</label><input type="range" id="leading" min="1.3" max="2.5" step=".05" dir="ltr"><output for="leading" id="leadingOut"></output></div>
-<details id="remote"><summary>فونت سفارشی از CDN</summary>
-<input type="url" id="cdn" dir="ltr" aria-label="نشانی فایل فونت" placeholder="https://…/font.woff2"></details>
-<div class="row commit"><button id="apply">اعمال تغییرات</button><button id="reset">بازنشانی</button></div>
+<div class="main">
+<div class="top"><div><h2 id="heading">نوشتن</h2><p id="lead"></p></div><div class="space"></div><button id="closePrefs" data-icon="x" title="بستن"></button></div>
+<section class="page" id="writing">
+<div class="col">
+<div class="line"><label id="fontLabel">فونت</label>
+<div class="combo"><button class="pick" id="fb" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="fontLabel fname"><span id="fname"></span></button>
+<div class="pop" id="pop" hidden><input id="fq" type="search" dir="ltr" placeholder="جست‌وجو یا نوشتن نام فونت" autocomplete="off" spellcheck="false" aria-label="جست‌وجوی فونت"><ul id="flist" role="listbox"></ul></div></div></div>
+<div class="line"><label for="weight">وزن</label><div><div class="range"><input type="range" id="weight" min="1" max="9" title="اگه فونت این وزن رو نداشته باشه، نزدیک‌ترین وزن نشون داده می‌شه"></div><div class="ticks" id="weightTicks" aria-hidden="true"></div></div><output for="weight" id="weightOut"></output></div>
+<div class="line"><label for="size">اندازه</label><div class="range"><input type="range" id="size" min="16" max="48"></div><output for="size" id="sizeOut"></output></div>
+<div class="line"><label for="leading">فاصلهٔ خطوط</label><div class="range"><input type="range" id="leading" min="1.3" max="2.5" step=".05"></div><output for="leading" id="leadingOut"></output></div>
+<div class="line"><label for="tapOn">صدای تایپ</label><div class="sndrow"><input class="sw" id="tapOn" type="checkbox" role="switch"><div class="range" id="tapControls" hidden><input id="tapLevel" type="range" min="1" max="100" aria-label="بلندی صدای تایپ"></div></div><button type="button" class="mini" id="tapPreview" hidden>شنیدن</button></div>
+<div class="line"><label for="cdn">فونت از اینترنت</label><input id="cdn" type="url" dir="ltr" placeholder="https://…/font.woff2" autocomplete="off" spellcheck="false"></div>
 </div>
-<div id="intelligence" hidden>
-<div id="providers" dir="ltr"></div>
+<div class="paper-wrap"><small>پیش‌نمایش زنده</small>
+<div class="paper" id="paper" aria-hidden="true"><p>گاهی فقط باید شروع کرد.</p><p class="second">یادداشت‌ها همون‌جا که می‌نویسی‌شون، آروم کنار هم جمع می‌شن<span class="caret"></span></p></div></div>
+</section>
+<section class="page" id="intelligence" hidden>
+<div class="col">
+<div class="line stack"><label>سرویس</label><div id="providers" dir="ltr" role="group" aria-label="سرویس"></div></div>
 <select id="service" hidden><option>OpenAI</option><option>Anthropic</option><option>Ollama</option><option>Custom</option></select>
-<input dir="ltr" id="base" aria-label="نشانی سرویس" placeholder="https://…/v1">
-<label id="keyLabel" for="key">کلید API <small>فقط برای این نشست</small></label>
-<input type="password" dir="ltr" autocomplete="off" id="key" placeholder="API Key">
-<div class="row actions"><button id="fetch" data-icon="sync">دریافت مدل‌ها</button>
-<button id="import" data-icon="upload">ورود از JSON</button><input type="file" id="json" accept=".json" hidden></div>
-<div class="row"><input id="manual" dir="ltr" placeholder="Model ID" aria-label="شناسه مدل"><button id="plus" data-icon="plus" title="افزودن مدل"></button></div>
-<div id="models"></div></div>
-<div id="shortcuts" hidden></div>
+<div class="line stack" id="baseRow"><label for="base">نشانی سرویس</label><input dir="ltr" id="base" placeholder="https://…/v1"></div>
+<div class="line stack" id="keyRow"><label for="key">کلید API <small>فقط تا بستن برنامه نگه داشته می‌شه</small></label><div class="keybox"><input type="password" dir="ltr" autocomplete="off" id="key" placeholder="API Key"><button type="button" id="eye" data-icon="eye" title="نمایش کلید"></button></div></div>
+<div class="line stack"><div class="btns"><button id="fetch" data-icon="sync">دریافت مدل‌ها</button><button id="import" data-icon="upload">ورود از JSON</button><input type="file" id="json" accept=".json" hidden></div></div>
+</div>
+<div class="models"><div class="head"><strong>مدل‌ها</strong><span id="modelCount"></span></div>
+<input id="modelFilter" type="search" dir="ltr" placeholder="جست‌وجوی مدل" aria-label="جست‌وجوی مدل" autocomplete="off">
+<div id="models" role="group" aria-label="مدل"></div>
+<div class="add"><input id="manual" dir="ltr" placeholder="Model ID" aria-label="شناسهٔ مدل"><button id="plus">افزودن</button></div></div>
+</section>
+<section class="page" id="shortcuts" hidden></section>
 <small id="info" role="status"></small>
 </div></div></dialog>
 <link rel="stylesheet" href="selection.css">

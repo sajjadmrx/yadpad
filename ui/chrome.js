@@ -13,6 +13,9 @@ const paths={
  sync:'M20 9a8 8 0 0 0-14-3L3 9m0-5v5h5m-4 6a8 8 0 0 0 14 3l3-3m0 5v-5h-5',
  min:'M6 12h12',max:'M6 6h12v12H6Z',restore:'M9 9V6h9v9h-3M6 9h9v9H6Z',
  upload:'M12 16V3M7 8l5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4',
+ chat:'M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8 9h8M8 12.5h5',
+ eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+ chevron:'m6 9 6 6 6-6',
  send:'M12 20V4M5 11l7-7 7 7',insert:'M21 5v8H4m6-6-6 6 6 6'
 };
 function decorate(el,id,label){
@@ -33,35 +36,100 @@ function directionIcon(dir){
  decorate($('dir'),dir,'جهت متن • '+({auto:'خودکار',rtl:'راست به چپ',ltr:'چپ به راست'})[dir]);
  $('dir').classList.toggle('on',dir!=='auto')
 }
-function preview(){
- const size=+$('size').value,leading=+$('leading').value;
- $('sizeOut').value=size.toLocaleString('fa');
- $('leadingOut').value=leading.toLocaleString('fa');
- $('sampleText').style.fontSize=size+'px';
- $('sampleText').style.lineHeight=leading;
- $('sampleText').style.fontFamily=($('cdn').value===state.cdn&&state.cdn?'MaksCustom':$('font').value)+', Segoe UI, sans-serif'
+const weightNames=['خیلی نازک','نازک','سبک','معمولی','متوسط','نیمه‌ضخیم','ضخیم','خیلی ضخیم','سیاه'];
+const pages={
+ writing:['نوشتن','ظاهر یادداشت‌هات رو همین‌جا ببین و تنظیم کن'],
+ intelligence:['هوش مصنوعی','یه سرویس وصل کن و مدلت رو انتخاب کن'],
+ shortcuts:['میانبرها','کارهای پرتکرار با یه کلید']
+};
+const baseFonts=['Vazirmatn','Segoe UI','Tahoma','Arial','Georgia'];
+const fa=n=>Number(n).toLocaleString('fa',{maximumFractionDigits:2});
+const fill=el=>el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%');
+const fontCss=()=>state.cdn?'MaksCustom, Tahoma':fontStack(state.font);
+// Push the saved look to every open note.
+function look(){
+ for(const a of document.querySelectorAll('section article')){
+   a.style.setProperty('--leading',state.leading||1.85);a.style.fontSize=state.size+'px';
+   a.style.fontWeight=state.weight||400;a.style.fontFamily=fontCss()
+ }
+ resize()
+}
+function paint(){
+ const weight=state.weight||400,step=Math.min(9,Math.max(1,Math.round(weight/100))),leading=state.leading||1.85;
+ $('weight').value=step;$('size').value=state.size;$('leading').value=leading;
+ $('weightOut').value=weightNames[step-1]+' '+fa(step*100);
+ $('sizeOut').value=fa(state.size);$('leadingOut').value=fa(leading);
+ for(const r of [$('weight'),$('size'),$('leading')])fill(r);
+ [...$('weightTicks').children].forEach((t,i)=>t.classList.toggle('on',i+1===step));
+ $('fname').textContent=state.cdn?'فونت اینترنتی':state.font;
+ const css=fontCss(),p=$('paper').style;
+ $('fb').style.fontFamily=css;
+ p.setProperty('--paper-font',css);p.setProperty('--paper-weight',step*100);
+ p.setProperty('--paper-size',state.size+'px');p.setProperty('--paper-lh',leading)
 }
 function page(id){
  for(const tab of document.querySelectorAll('[data-page]')){
    const on=tab.dataset.page===id;
-   tab.classList.toggle('on',on);tab.setAttribute('aria-pressed',on);
+   tab.setAttribute('aria-selected',on);
    $(tab.dataset.page).hidden=!on;
-   if(on)$('heading').textContent=tab.textContent
+   if(on){$('heading').textContent=pages[id][0];$('lead').textContent=pages[id][1]}
  }
- $('info').textContent=''
+ closeFonts();$('info').textContent=''
+}
+let systemFonts=null;
+async function loadSystemFonts(){
+ if(systemFonts||!window.queryLocalFonts)return;
+ systemFonts=[];
+ try{
+   const families=new Set((await window.queryLocalFonts()).map(f=>f.family));
+   systemFonts=[...families].sort((a,b)=>a.localeCompare(b));
+   if(!$('pop').hidden)drawFonts()
+ }catch{/* Permission denied or unsupported: typing a font name still works. */}
+}
+function drawFonts(){
+ const q=$('fq').value.trim().toLowerCase(),ul=$('flist');
+ const list=[...new Set([...baseFonts,...(systemFonts||[])])].filter(n=>n.toLowerCase().includes(q)).slice(0,150);
+ ul.replaceChildren();
+ if(!list.length){
+   const li=document.createElement('li');li.className='sep';
+   li.textContent=q?'پیدا نشد. Enter بزن تا همین اسم استفاده بشه':'فونتی نیست';ul.append(li);return
+ }
+ for(const name of list){
+   const li=document.createElement('li'),b=document.createElement('button');
+   b.type='button';b.setAttribute('role','option');b.setAttribute('aria-selected',!state.cdn&&name===state.font);
+   b.style.fontFamily=fontStack(name);
+   const sample=document.createElement('span'),label=document.createElement('small');
+   sample.textContent='گاهی فقط باید شروع کرد';label.textContent=name;
+   b.append(sample,label);b.onclick=()=>chooseFont(name);li.append(b);ul.append(li)
+ }
+}
+function openFonts(){
+ $('pop').hidden=false;$('fb').setAttribute('aria-expanded','true');
+ $('fq').value='';drawFonts();$('fq').focus();loadSystemFonts()
+}
+function closeFonts(){$('pop').hidden=true;$('fb').setAttribute('aria-expanded','false')}
+function chooseFont(name){
+ state.font=name;state.cdn='';$('cdn').value='';
+ closeFonts();look();paint();save();$('fb').focus()
 }
 function preferences(id){
- for(const k of ['font','size','cdn'])$(k).value=state[k];
- $('leading').value=state.leading||1.85;
- $('remote').open=!!state.cdn;
- page(id);preview();$('prefs').showModal()
+ $('cdn').value=state.cdn||'';
+ $('key').type='password';
+ page(id);paint();$('prefs').showModal()
+}
+function filterModels(){
+ const q=$('modelFilter').value.trim().toLowerCase();
+ for(const b of $('models').children)b.hidden=!b.textContent.toLowerCase().includes(q)
 }
 function providers(){
- $('keyLabel').hidden=$('key').hidden;
+ $('baseRow').hidden=state.service!=='Custom';
+ $('keyRow').hidden=state.service==='Ollama';
  for(const el of $('providers').children){
    const current=el.textContent===state.service;
    el.classList.toggle('on',current);el.setAttribute('aria-pressed',current)
  }
+ $('modelCount').textContent=state.models.length?fa(state.models.length)+' مدل':'';
+ filterModels()
 }
 function windowControls(){
  const w=window.__TAURI__?.window?.getCurrentWindow?.();if(!w)return;
@@ -74,17 +142,48 @@ function windowControls(){
 function initChrome(){
  windowControls();
  for(const tab of document.querySelectorAll('[data-page]'))tab.onclick=()=>page(tab.dataset.page);
- for(const k of ['size','leading','cdn'])$(k).oninput=preview;
- $('font').onchange=()=>{$('cdn').value='';preview()};
- $('reset').onclick=()=>{$('size').value=30;$('leading').value=1.85;$('font').value='Vazirmatn';$('cdn').value='';preview()};
+ $('closePrefs').onclick=()=>{$('prefs').close();resumeEditing()};
+ decorate($('fb'),'chevron');
+ for(let i=1;i<=9;i++){const t=document.createElement('span');t.textContent='آ';t.style.fontWeight=i*100;$('weightTicks').append(t)}
+ $('weight').oninput=()=>{state.weight=$('weight').value*100;look();paint()};
+ $('size').oninput=()=>{state.size=+$('size').value;look();paint()};
+ $('leading').oninput=()=>{state.leading=+$('leading').value;look();paint()};
+ for(const k of ['weight','size','leading'])$(k).onchange=save;
+ $('fb').onclick=()=>$('pop').hidden?openFonts():closeFonts();
+ $('fq').oninput=drawFonts;
+ $('fq').onkeydown=e=>{
+   const typed=$('fq').value.trim();
+   if(e.key==='Enter'&&typed){
+     e.preventDefault();
+     const known=[...new Set([...baseFonts,...(systemFonts||[])])].find(n=>n.toLowerCase()===typed.toLowerCase());
+     chooseFont(known||typed)
+   }
+ };
+ $('prefs').addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&!$('pop').hidden){e.preventDefault();e.stopPropagation();closeFonts();$('fb').focus()}
+ },true);
+ $('prefs').addEventListener('pointerdown',e=>{if(!$('pop').hidden&&!e.target.closest('.combo'))closeFonts()});
+ $('cdn').onchange=async()=>{
+   const url=$('cdn').value.trim();
+   try{
+     await font(url);
+     state.cdn=url;$('info').textContent='';look();paint();save()
+   }catch(e){
+     $('info').textContent='فونت بارگذاری نشد';$('cdn').value=state.cdn||''
+   }
+ };
+ $('eye').onclick=()=>{$('key').type=$('key').type==='password'?'text':'password'};
+ $('modelFilter').oninput=filterModels;
  for(const item of $('service').options){
    button($('providers'),item.value,()=>{if(state.service!==item.value){$('service').value=item.value;resetProvider()}})
  }
  for(const [label,key] of [['تب جدید','T'],['بستن تب','W'],['تقسیم صفحه','\\'],['دستیار','J']]){
-   const row=document.createElement('div');row.className='field';row.textContent=label;
-   const k=document.createElement('kbd');k.dir='ltr';k.textContent=(navigator.platform.includes('Mac')?'⌘':'Ctrl')+' + '+key;
-   row.append(k);$('shortcuts').append(row)
+   const row=document.createElement('div');row.className='k';
+   const name=document.createElement('span');name.textContent=label;
+   const caps=document.createElement('span');caps.className='caps';
+   for(const text of [navigator.platform.includes('Mac')?'⌘':'Ctrl',key]){const k=document.createElement('kbd');k.textContent=text;caps.append(k)}
+   row.append(name,caps);$('shortcuts').append(row)
  }
  $('tabs').onwheel=e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX))$('tabs').scrollLeft-=e.deltaY}
 }
-window.maksUI={tabAppearance,directionIcon,initChrome,providers,preferences,decorate};
+window.maksUI={tabAppearance,directionIcon,initChrome,providers,preferences,decorate,filterModels};
