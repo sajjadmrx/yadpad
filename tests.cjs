@@ -317,3 +317,14 @@ test('ai: memory items are deduplicated and samples skip deleted or tiny notes',
  assert.equal(s.length,1);
  assert.ok(A.styleRequest(s).turns[0].content.includes('<sample 1>'));
 });
+
+test('ai: only text the model marks with insert tags can go into the note',()=>{
+ const A=require('./ui/ai.js');
+ const r=A.takeInsert('Here you go:\n<insert>Shorter text</insert>\nWant it shorter?');
+ assert.deepEqual(r.parts,['Shorter text']);
+ assert.equal(r.text,'Here you go:\nShorter text\nWant it shorter?');
+ assert.deepEqual(A.takeInsert('Please send the text first').parts,[]);
+ assert.equal(A.shown('Hi <insert>abc</insert>\n[[remember: x]]'),'Hi abc');
+ assert.equal(A.shown('Hi <ins'),'Hi');
+ assert.equal(A.shown('Hi <insert>ab'),'Hi ab');
+});

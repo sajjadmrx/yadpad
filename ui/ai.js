@@ -1,6 +1,6 @@
 (function(root){
 // ---------- pure helpers (also used by the tests) ----------
-const CHAT_SYSTEM='You are the writing assistant inside a notes app. Answer briefly and directly. Reply in the language the user writes in.';
+const CHAT_SYSTEM='You are the writing assistant inside a notes app. Answer briefly and directly. Reply in the language the user writes in. When your reply contains text the user could put into their note (a rewrite, a draft, a list), wrap exactly that text in <insert></insert> tags and keep questions, explanations and small talk outside the tags. If nothing in the reply belongs in the note, use no tags.';
 const EDIT_SYSTEM='You edit text inside a notes app. Follow the instruction and reply with only the resulting text: no preface, no explanation, no quotes, no markdown.';
 const ACTIONS=[
   {id:'rewrite',key:'act.rewrite',icon:'M4 16l10-12a2 2 0 0 1 3 0l4 4a2 2 0 0 1 0 3l-9 10H8z',ask:()=>'Rewrite the text so it reads better. Keep the meaning and the language.'},
@@ -110,6 +110,17 @@ function takeRemember(text){
   if(open>=0&&!clean.includes(']]',open))clean=clean.slice(0,open);
   return {text:clean.replace(/\s+$/,''),items};
 }
+// <insert>…</insert> marks what may go into the note. Returns the reply without the tags and the marked parts.
+function takeInsert(text){
+  const parts=[];
+  let clean=String(text||'').replace(/<insert>([\s\S]*?)<\/insert>/gi,(_,t)=>{if(t.trim())parts.push(t.trim());return t});
+  clean=clean.replace(/<\/?insert>/gi,'');
+  const cut=clean.search(/<\/?i(n(s(e(r(t)?)?)?)?)?$/i);
+  if(cut>=0)clean=clean.slice(0,cut);
+  return {text:clean,parts};
+}
+// What the thread shows while and after a reply streams.
+const shown=text=>takeInsert(takeRemember(text).text).text.replace(/\s+$/,'');
 function sampleNotes(notes,now=Date.now()){
   return Object.values(notes||{}).filter(n=>!n.deletedAt).sort((a,b)=>(b.updated||0)-(a.updated||0))
     .map(noteText0).filter(t=>t.length>=80).slice(0,6).map(t=>t.slice(0,1200));
@@ -125,7 +136,7 @@ function addItem(list,text,extra){
   const item={id:Math.random().toString(36).slice(2,9),text,on:true,...extra};
   list.push(item);return item;
 }
-const api={takeRemember,sampleNotes,styleRequest,addItem,enabled,personal,REMEMBER,ACTIONS,CHAT_SYSTEM,EDIT_SYSTEM,parse,inline,toBlocks,plain,words,noteText,systemFor,editRequest,insertAfter};
+const api={takeInsert,shown,takeRemember,sampleNotes,styleRequest,addItem,enabled,personal,REMEMBER,ACTIONS,CHAT_SYSTEM,EDIT_SYSTEM,parse,inline,toBlocks,plain,words,noteText,systemFor,editRequest,insertAfter};
 if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
 
 // ---------- browser part ----------
@@ -185,10 +196,10 @@ function paintCtx(){
 }
 function bubbleActions(msg,last){
   const bar=mk('div','acts');
-  const ins=iconButton(ICON.insert,'','main',tr('ai.insert'));ins.onclick=()=>insertReply(msg.content);
   const copy=iconButton(ICON.copy,'','',tr('ai.copy'));
   copy.onclick=async()=>{try{await navigator.clipboard.writeText(msg.content);copy.lastChild.textContent=tr('ai.copied');setTimeout(()=>{copy.lastChild.textContent=tr('ai.copy')},1200)}catch{}};
-  bar.append(ins,copy);
+  if(msg.insert){const ins=iconButton(ICON.insert,'','main',tr('ai.insert'));ins.onclick=()=>insertReply(msg.insert);bar.append(ins)}
+  bar.append(copy);
   if(last){const r=iconButton(ICON.retry,'','',tr('ai.retry'));r.onclick=retry;bar.append(r)}
   return bar;
 }
@@ -216,7 +227,7 @@ function renderThread(){
   chat.forEach((m,i)=>{
     if(m.role==='user'){const b=mk('div','me',m.content);b.dir='auto';box.append(b);return}
     const wrap=mk('div','ai');const body=mk('div','md');body.dir='auto';
-    renderMd(body,takeRemember(m.content).text);wrap.append(body);
+    renderMd(body,shown(m.content));wrap.append(body);
     const streaming=busy&&busy.reply===m;
     if(streaming){body.append(mk('span','caret'));live=body}
     else if(m.content){
@@ -253,15 +264,16 @@ async function send(text,retrying){
   const system=systemFor({rules:state.rules,memory:state.memory,mode:ctxMode,selection:sel,note:ctxMode==='note'?noteText(n):''});
   const turns=chat.slice(0,-1).map(({role,content})=>({role,content}));
   let frame=0;
-  const paintLive=()=>{frame=0;if(noteNow()===n&&live){renderMd(live,takeRemember(reply.content).text);live.append(mk('span','caret'));const box=$('thread');if(box.scrollHeight-box.scrollTop-box.clientHeight<140)box.scrollTop=box.scrollHeight}};
+  const paintLive=()=>{frame=0;if(noteNow()===n&&live){renderMd(live,shown(reply.content));live.append(mk('span','caret'));const box=$('thread');if(box.scrollHeight-box.scrollTop-box.clientHeight<140)box.scrollTop=box.scrollHeight}};
   const run=stream(system,turns,t=>{reply.content+=t;if(!frame)frame=requestAnimationFrame(paintLive)});
   busy={reply,stop:run.stop,note:n};paintSend();renderThread();host.save();
   let failure='';
   try{await run.done;await tick(60)}catch(e){failure=String(e)}
   cancelAnimationFrame(frame);
   busy=null;
-  const kept=takeRemember(reply.content);
-  reply.content=kept.text;
+  const kept=takeRemember(reply.content),ins=takeInsert(kept.text);
+  reply.content=ins.text.replace(/\s+$/,'');
+  if(ins.parts.length)reply.insert=ins.parts.join('\n\n');
   const known=new Set(enabled(state.memory).map(x=>x.toLowerCase()));
   const fresh=kept.items.filter(x=>!known.has(x.toLowerCase()));
   if(fresh.length)reply.remember=fresh;
