@@ -280,6 +280,11 @@
 
   const cutter = segmenter();
 
+  // What this session has written, so punctuation can be offered for it afterwards.
+  let run = null;
+  let punctuating = false;
+  let problem = '';
+
   const ears = listener({
     cutter,
     recognise: audio => invoke('voice_transcribe', new Uint8Array(audio.buffer), { headers: { lang: current() } }),
@@ -350,7 +355,15 @@
   }
 
   function edited(e) {
-    if (writing || e.target !== place?.field) return;
+    if (writing) return;
+
+    // Typing after dictation means the person has moved on.
+    if (run && !session && !inPhrase() && e.target === run.field) {
+      run = null;
+      paint();
+    }
+
+    if (e.target !== place?.field) return;
 
     const { field, text } = place;
     const now = field.value;
@@ -376,18 +389,25 @@
       silent: live && !session.heard && performance.now() - session.began > 6000,
     });
 
+    // Once everything has landed, the bar stays to offer punctuation.
+    const offer = !on && !!run?.field.isConnected;
+
     document.body.classList.toggle('dictating', on);
-    $('voicebar').hidden = !on;
+    $('voicebar').hidden = !on && !offer;
+    $('voicebar').classList.toggle('offer', offer);
+    $('voicepunct').hidden = !offer;
+    $('voicepunct').disabled = punctuating;
+    $('voicepunct').textContent = tr(punctuating ? 'voice.punct.busy' : 'voice.punct');
     $('voicebar').classList.toggle('idle', !live);
     $('mic').classList.toggle('on', live);
     $('mic').classList.toggle('busy', !live && on);
     $('mic').setAttribute('aria-pressed', live);
 
-    const words = tr('voice.' + key);
+    const words = offer ? (problem ? tr(problem) : '') : tr('voice.' + key);
     if ($('voicetext').textContent !== words) $('voicetext').textContent = words;
 
-    $('voicestop').hidden = !live && !pending;
-    $('voicestop').textContent = tr(live ? 'voice.stop' : 'voice.cancel');
+    $('voicestop').hidden = !live && !pending && !offer;
+    $('voicestop').textContent = tr(offer ? 'close' : live ? 'voice.stop' : 'voice.cancel');
 
     if ((!live && !pending && !heard) || !place?.field.isConnected) return window.yadGhost.hide();
 
@@ -440,8 +460,12 @@
     field.dispatchEvent(new Event('input', { bubbles: true }));
   }
 
-  function insert(spoken) {
-    if (!spoken) return;
+  const marked = text => (state.spokenMarks === false ? text : window.yadMarks.spoken(text, current()));
+
+  function insert(heardWords) {
+    if (!heardWords) return;
+
+    const spoken = marked(heardWords);
 
     if (!place?.field.isConnected) {
       const written = place && place.note !== note() && writeAway(spoken);
@@ -461,10 +485,21 @@
     const following = own[0] === start && own[1] === end;
 
     writing = true;
+
+    // The words go in first, so one Ctrl+Z turns a wrong mark back into them.
+    if (spoken !== heardWords) {
+      const said = window.yadGhost.fitted(old.slice(0, start), heardWords, old.slice(end)).text;
+      type(field, said);
+      place.end = start + said.length;
+    }
+
     type(field, text);
     writing = false;
 
     const at = start + caret;
+    const joined = run?.field === field;
+    run = { field, start: joined ? Math.min(run.start, start) : start, end: at };
+    problem = '';
     Object.assign(place, { start: at, end: at, text: field.value });
 
     // Someone fixing a word elsewhere keeps their caret, and their focus.
@@ -483,6 +518,51 @@
     warm = null;
     stop();
     alert(tr('voice.err.failed', { error: String(error) }));
+  }
+
+  // Punctuation for what was just dictated, from the assistant. Words it changed are refused.
+  async function punctuate() {
+    if (!run || punctuating) return;
+
+    if (!state.model) return window.maksUI.preferences('intelligence');
+
+    const { field, start, end } = run;
+    const before = field.value.slice(start, end);
+    punctuating = true;
+    problem = '';
+    paint();
+
+    try {
+      const after = await window.yadAI.punctuate(before);
+
+      if (field.value.slice(start, end) !== before || !field.isConnected) problem = 'voice.punct.changed';
+      else if (!window.yadMarks.sameWords(before, after)) problem = 'voice.punct.words';
+      else {
+        writing = true;
+        field.focus({ preventScroll: true });
+        field.setSelectionRange(start, end);
+
+        if (!document.execCommand('insertText', false, after)) {
+          field.setRangeText(after, start, end, 'end');
+          field.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+
+        writing = false;
+        run = null;
+      }
+    } catch (error) {
+      problem = 'voice.punct.failed';
+      console.error(error);
+    } finally {
+      writing = false;
+      punctuating = false;
+      paint();
+    }
+  }
+
+  function dismiss() {
+    run = null;
+    paint();
   }
 
   function stop() {
@@ -507,6 +587,7 @@
     if (opening || session) return;
 
     opening = true;
+    run = null;
     paint();
     let stream;
 
@@ -587,7 +668,13 @@
   }
 
   // Stop while listening keeps the words; once stopped, the same button gives up on the rest.
-  const finish = () => (session ? stop() : ears.drop());
+  const finish = () => {
+    if (session) return stop();
+
+    if (ears.state().pending) return ears.drop();
+
+    dismiss();
+  };
 
   const OVERLAYS =
     'dialog[open], .popmenu.open, #selection-tools:not([hidden]), #emojipop:not([hidden]), #emojisug:not([hidden])';
@@ -795,6 +882,7 @@
   }
 
   function paintSettings() {
+    $('voiceMarks').checked = state.spokenMarks !== false;
     paintLanguages();
     refresh();
   }
@@ -808,12 +896,25 @@
     $('voicestop').onmousedown = e => e.preventDefault();
     $('voicestop').onclick = finish;
     $('voicetext').onmousedown = e => e.preventDefault();
+    $('voicepunct').onmousedown = e => e.preventDefault();
+    $('voicepunct').onclick = punctuate;
+
+    $('voiceMarks').onchange = () => {
+      state.spokenMarks = $('voiceMarks').checked;
+      save();
+    };
 
     document.addEventListener('keydown', shortcut, true);
     document.addEventListener('input', edited, true);
     window.addEventListener('resize', () => session && paint());
 
     document.addEventListener('selectionchange', () => {
+      // A note drawn again or left behind takes the offer with it.
+      if (run && !run.field.isConnected) {
+        run = null;
+        paint();
+      }
+
       if (!session && !inPhrase()) return;
 
       followCaret();

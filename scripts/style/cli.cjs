@@ -13,6 +13,8 @@ const FILES = [
   'ui/history.js',
   'history.test.cjs',
   'ui/find.js',
+  'ui/voice-marks.js',
+  'marks.test.cjs',
   'find.test.cjs',
   'ui/theme.js',
   'theme.test.cjs',

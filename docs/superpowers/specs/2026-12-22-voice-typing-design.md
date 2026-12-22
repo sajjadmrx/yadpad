@@ -28,6 +28,12 @@ The words appear in the note itself, where they will land. They are drawn on a c
 - Speech is recorded while the engine gets ready and recognised afterwards. Until then three dots stand at the caret.
 - When a preview takes more than 1.5 s there are no more previews: the bar says words come after a pause, and the dots mark where. Previews return once a recognition is quick again.
 
+## Punctuation
+
+The Persian model was trained without punctuation, so marks are said aloud (`ui/voice-marks.js`). «نقطه» and "period" are also ordinary words and count only where the person paused. «کلمه‌ی» or "the word" writes the name, Ctrl+Z turns a mark back into the words, and a switch in voice settings turns it all off.
+
+After dictation the bar offers punctuation from the assistant. The result is refused if any word differs.
+
 ## Models
 
 | Language | File | Source | Size |

@@ -623,5 +623,13 @@ function init(h){
   document.addEventListener('scroll',schedulePlace,true);
   window.addEventListener('resize',schedulePlace);
 }
-root.yadAI={...api,init,relocalize,noteChanged,paintSettings,send,loadKeys,busy:()=>!!busy};
+// Adds punctuation to dictated text. The caller checks that no word changed.
+async function punctuate(text){
+  const req=editRequest('Add punctuation to this dictated text. Do not add, remove, replace or reorder any word.',text,host.state());
+  let out='';
+  const s=stream(req.system,req.turns,t=>{out+=t});
+  await s.done;await tick(60);
+  return out.trim();
+}
+root.yadAI={...api,punctuate,init,relocalize,noteChanged,paintSettings,send,loadKeys,busy:()=>!!busy};
 })(typeof window!=='undefined'?window:globalThis);

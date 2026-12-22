@@ -37,3 +37,9 @@ test('words two readings agree on count as settled', () => {
   assert.equal(G.settled('to day', 'today I want'), 0);
   assert.equal(G.settled('today I went', 'today I want to'), 2);
 });
+
+test('a punctuation mark or a new line joins without a space before it', () => {
+  for (const mark of ['.', '، بعد', '؟', '!', ':', '\n']) {
+    assert.equal(require('./ui/voice-ghost.js').fitted('سلام', mark).text, mark);
+  }
+});

@@ -6,7 +6,8 @@
 
   // Text as it goes between what is already there. `caret` is where the next words go.
   function fitted(before, spoken, after = '') {
-    const text = (before && !/[\s([{«“"'\u200c]$/.test(before) ? ' ' : '') + spoken;
+    const joins = !before || /[\s([{«“"'\u200c]$/.test(before) || /^[.,،!?؟:;؛\n]/.test(spoken);
+    const text = (joins ? '' : ' ') + spoken;
 
     return { text: text + (/^[\p{L}\p{N}]/u.test(after) ? ' ' : ''), caret: text.length };
   }

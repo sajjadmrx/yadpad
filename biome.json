@@ -25,6 +25,8 @@
       "ui/history.js",
       "history.test.cjs",
       "ui/find.js",
+      "ui/voice-marks.js",
+      "marks.test.cjs",
       "find.test.cjs",
       "ui/edit.css",
       "ui/paper.css",

@@ -47,7 +47,7 @@
 <button id="emoji" data-icon="smile" data-i18n-title="tools.emoji" aria-haspopup="true" aria-expanded="false"></button>
 <button id="mic" data-icon="mic" data-i18n-title="tools.voice" aria-pressed="false"></button>
 <i></i><button id="add" data-icon="clip" data-i18n-title="tools.attach"></button>
-<div id="voicebar" hidden><span class="vmeter" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><p id="voicetext" role="status"></p><button id="voicestop" type="button"></button></div>
+<div id="voicebar" hidden><span class="vmeter" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><p id="voicetext" role="status"></p><button id="voicepunct" type="button" hidden></button><button id="voicestop" type="button"></button></div>
 </div></footer>
 <div id="findbar" role="search" hidden>
 <div class="row"><button id="findtoggle" type="button" data-icon="chevron" data-i18n-title="find.toggle" aria-expanded="false"></button><input id="findtext" dir="auto" autocomplete="off" spellcheck="false" data-i18n-placeholder="find.label" data-i18n-label="find.label"><span id="findcount" role="status"></span><button id="findprev" type="button" data-icon="up" data-i18n-title="find.prev"></button><button id="findnext" type="button" data-icon="down" data-i18n-title="find.next"></button><button id="findclose" type="button" data-icon="x" data-i18n-title="close"></button></div>
@@ -98,6 +98,7 @@
 <div class="line stack"><label id="voiceLangLabel" data-i18n="voice.lang"></label><div id="voiceLang" role="group" aria-labelledby="voiceLangLabel"></div><small class="hint" id="voiceHint"></small></div>
 <div id="voiceModels"></div>
 <div class="line"><label for="voiceMic" data-i18n="voice.mic"></label><div class="micpick"><select id="voiceMic"></select><button id="voiceMicNames" type="button" data-i18n="voice.mic.names" hidden></button></div></div>
+<div class="line stack"><div class="sndrow"><input class="sw" id="voiceMarks" type="checkbox" role="switch" aria-labelledby="voiceMarksLabel"><span id="voiceMarksLabel" data-i18n="voice.marks"></span></div><small class="hint" data-i18n="voice.marks.hint"></small></div>
 <small class="hint" data-i18n="voice.private"></small>
 </div>
 </section>
@@ -129,4 +130,4 @@
 <div id="emojisug" role="listbox" data-i18n-label="emoji.suggest" hidden></div>
 <script src="i18n.js"></script><script src="lang/en.js"></script><script src="lang/fa.js"></script><script src="lang/ar.js"></script><script src="lang/tr.js"></script><script src="lang/es.js"></script>
 <script src="sounds.js"></script>
-<script src="queue.js"></script><script src="chrome.js"></script><script src="selection.js"></script><script src="blocks.js"></script><script src="json.js"></script><script src="emoji.js"></script><script src="ai.js"></script><script src="library.js"></script><script src="menu.js"></script><script src="history.js"></script><script src="files.js"></script><script src="voice-mic.js"></script><script src="voice-ghost.js"></script><script src="voice.js"></script><script src="app.js"></script><script src="find.js"></script></body></html>
+<script src="queue.js"></script><script src="chrome.js"></script><script src="selection.js"></script><script src="blocks.js"></script><script src="json.js"></script><script src="emoji.js"></script><script src="ai.js"></script><script src="library.js"></script><script src="menu.js"></script><script src="history.js"></script><script src="files.js"></script><script src="voice-mic.js"></script><script src="voice-ghost.js"></script><script src="voice-marks.js"></script><script src="voice.js"></script><script src="app.js"></script><script src="find.js"></script></body></html>
