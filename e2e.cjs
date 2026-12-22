@@ -1,5 +1,5 @@
 // Run in an isolated Linux CI worker, never against the user's database.
-const {Builder,By,until}=require('selenium-webdriver');
+const {Builder,By,Key,until}=require('selenium-webdriver');
 const {spawn}=require('node:child_process');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const assert=require('node:assert/strict');
@@ -16,7 +16,7 @@ async function main(){
  try{
  await sleep(1500);assert.equal(server.exitCode,null);
  const launch=async()=>{
- driver=await new Builder().usingServer('http://127.0.0.1:4444/').withCapabilities({'tauri:options':{application:bin}}).build();
+ driver=await new Builder().usingServer('http://127.0.0.1:4444/').withCapabilities({browserName:'wry','tauri:options':{application:bin}}).build();
  await driver.wait(until.elementLocated(By.css('#a textarea')),20000);
  assert.ok(fs.existsSync(db),'isolated SQLite not found');
  };
@@ -27,7 +27,7 @@ async function main(){
  await get('#a textarea').sendKeys('سلام Rust');
  await click('#new');
  await get('#a textarea').sendKeys('Second');
- await click('#split');
+ await click('#mainmenu');await click('#split');
  await driver.wait(until.elementLocated(By.css('#b textarea')),5000);
  assert.equal(await get('#b textarea').getAttribute('value'),'سلام Rust');
  await saved();
@@ -46,9 +46,10 @@ async function main(){
  assert.equal(await get('#a textarea').getAttribute('value'),'Second');
  assert.equal(await get('#b textarea').getAttribute('value'),'سلام Rust!');
  await click('#chat');await driver.wait(until.elementIsVisible(await get('#question')),5000);
- await click('#hide');await click('#settings');
- await get('#manual').sendKeys('test-local');await click('#plus');
- assert.equal(await get('#model option').getAttribute('value'),'test-local');
+ await click('#hide');await click('#mainmenu');await click('#settings');
+ await click('[data-page=intelligence]');
+ await get('#modelPick').sendKeys('test-local',Key.TAB);
+ assert.equal(await driver.executeScript('return state.model'),'test-local');
  console.log('Desktop restart, split, Persian input and offline model controls passed')
  }finally{if(driver)await driver.quit().catch(()=>{});server.kill()}
 }

@@ -469,6 +469,6 @@ fn reopen_after_wal_commit() {
             vec!["1", body]
         );
     }
-    std::fs::remove_file(path).unwrap();
-    std::fs::remove_dir(dir).unwrap();
+    // Apple's SQLite leaves its -wal and -shm files next to the database on purpose.
+    std::fs::remove_dir_all(dir).unwrap();
 }

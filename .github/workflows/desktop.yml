@@ -17,6 +17,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev webkit2gtk-driver xvfb xauth librsvg2-dev patchelf
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/vulkan.ps1
       - run: npm install
       - run: npm test
       - run: npm run build
