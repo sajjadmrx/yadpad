@@ -1,0 +1,63 @@
+name: Android
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    env:
+      # SHA-256 of the release certificate. It is public: every signed APK contains it.
+      CERTIFICATE: 1ff17758ee126f42d0856200339d73844f64c3a541aab11d395da15e2aa36324
+    steps:
+      - name: Check that the signing secrets are set
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          missing=0
+          [ -n "$KEYSTORE" ] || { echo "::error::Add the repository secret ANDROID_KEYSTORE_BASE64"; missing=1; }
+          [ -n "$PASSWORD" ] || { echo "::error::Add the repository secret ANDROID_KEYSTORE_PASSWORD"; missing=1; }
+          exit $missing
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: oven-sh/setup-bun@v2
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - name: Install the NDK and CMake
+        run: |
+          set +o pipefail
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;25.1.8937393" "cmake;3.22.1" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      # The icons are committed, so the install script that redraws them is skipped.
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - name: Build the signed APK
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          export ANDROID_KEYSTORE="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$ANDROID_KEYSTORE"' EXIT
+          printf '%s' "$KEYSTORE" | base64 --decode --ignore-garbage > "$ANDROID_KEYSTORE"
+          unset KEYSTORE NDK_HOME
+          bun run build:android
+      - name: Check the signature
+        run: |
+          mkdir -p out
+          cp src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk out/Yadpad-android-arm64.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs out/Yadpad-android-arm64.apk | tee signature.txt
+          grep -q "$CERTIFICATE" signature.txt || { echo "::error::The APK is not signed with the release key"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yadpad-android
+          path: out/Yadpad-android-arm64.apk
+          if-no-files-found: error

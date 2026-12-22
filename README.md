@@ -54,8 +54,10 @@ For Android you also need the Android SDK, NDK and JDK 21.
 bun run build:android             # arm64 APK
 ```
 
-The release APK is signed with the local debug key, which is fine for your own phone but not for a
-store.
+Without a release key the APK is signed with the local debug key, which is fine for your own phone but
+not for sharing. To sign it properly, set `ANDROID_KEYSTORE` to the keystore file and
+`ANDROID_KEYSTORE_PASSWORD` to its password. On GitHub, the Android workflow reads the repository
+secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD`.
 
 Windows and Android are the platforms that have been used. macOS and Linux are untested.
 

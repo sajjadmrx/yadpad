@@ -5,3 +5,7 @@ src-tauri/gen/schemas/
 dist/
 smoke/
 *.log
+
+# Signing keys never belong here.
+*.jks
+*.keystore

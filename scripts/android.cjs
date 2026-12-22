@@ -21,8 +21,16 @@ const newest = folder =>
     .readdirSync(folder)
     .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
     .at(-1);
-const ndk = process.env.NDK_HOME || path.join(sdk, 'ndk', newest(path.join(sdk, 'ndk')));
-const cmake = path.join(sdk, 'cmake', newest(path.join(sdk, 'cmake')), 'bin');
+
+// The versions the app is known to build with, or the newest installed when those are missing.
+const pick = (folder, known) => {
+  const all = path.join(sdk, folder);
+
+  return path.join(all, fs.existsSync(path.join(all, known)) ? known : newest(all));
+};
+
+const ndk = process.env.NDK_HOME || pick('ndk', '25.1.8937393');
+const cmake = path.join(pick('cmake', '3.22.1'), 'bin');
 const host = { win32: 'windows-x86_64', darwin: 'darwin-x86_64', linux: 'linux-x86_64' }[process.platform];
 const llvm = path.join(ndk, 'toolchains', 'llvm', 'prebuilt', host);
 const exe = process.platform === 'win32' ? '.exe' : '';
@@ -82,6 +90,12 @@ fs.copyFileSync(
   path.join(llvm, 'sysroot', 'usr', 'lib', triple, 'libc++_shared.so'),
   path.join(libs, 'libc++_shared.so'),
 );
+
+if (process.env.ANDROID_KEYSTORE && !fs.existsSync(process.env.ANDROID_KEYSTORE)) {
+  throw new Error(`ANDROID_KEYSTORE points to a file that does not exist: ${process.env.ANDROID_KEYSTORE}`);
+}
+
+if (!process.env.ANDROID_KEYSTORE) console.warn('ANDROID_KEYSTORE is not set: signing with the debug key');
 
 const kind = emulator && process.argv[3] !== 'release' ? '--debug ' : '';
 

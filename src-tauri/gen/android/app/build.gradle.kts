@@ -14,6 +14,9 @@ val tauriProperties = Properties().apply {
     }
 }
 
+// The release key lives outside the project. These come from the environment, never from a file here.
+val releaseKeystore: String? = System.getenv("ANDROID_KEYSTORE")?.takeIf { it.isNotBlank() }
+
 android {
     compileSdk = 36
     namespace = "app.maks.notes"
@@ -24,6 +27,16 @@ android {
         targetSdk = 36
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
         versionName = tauriProperties.getProperty("tauri.android.versionName", "1.0")
+    }
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = "yadpad"
+                keyPassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            }
+        }
     }
     buildTypes {
         getByName("debug") {
@@ -39,8 +52,8 @@ android {
             }
         }
         getByName("release") {
-            // Signed with the local debug key so the APK installs. A store release needs its own key.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the release key the APK is signed with the local debug key, so it still installs.
+            signingConfig = signingConfigs.getByName(if (releaseKeystore != null) "release" else "debug")
             optimization {
                enable = true
             }
