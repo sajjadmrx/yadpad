@@ -26,24 +26,25 @@
 }
 
 #closeask .primary {
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
 }
 
 #findbar {
   position: fixed;
-  top: 62px;
-  inset-inline-end: 16px;
+  top: 56px;
+  inset-inline-end: 20px;
   z-index: 4;
   display: grid;
   gap: 8px;
-  width: min(420px, calc(100% - 32px));
-  padding: 10px;
-  border: 1px solid var(--line-strong);
+  width: min(420px, calc(100% - 40px));
+  padding: 8px;
+  border: 1px solid var(--edge);
   border-radius: 14px;
   background: var(--surface);
   color: var(--fg);
-  box-shadow: 0 8px 28px #0004;
+  box-shadow: var(--lift-pop);
 }
 
 #findbar[hidden],
@@ -87,6 +88,16 @@
 
 #findbar button:hover {
   background: var(--tint);
+  color: var(--accent);
+}
+
+#findbar svg {
+  width: 17px;
+  height: 17px;
+}
+
+#findtoggle[aria-expanded="true"] svg {
+  rotate: 180deg;
 }
 
 #findcount {

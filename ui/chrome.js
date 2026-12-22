@@ -9,7 +9,7 @@ const paths={
  clip:'M20 11 11 20a6 6 0 0 1-8-9l9-9a4 4 0 0 1 6 6l-9 9a2 2 0 0 1-3-3l8-8',
  focus:'M3 9V5q0-2 2-2h4M15 3h4q2 0 2 2v4M21 15v4q0 2-2 2h-4M9 21H5q-2 0-2-2v-4M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
  type:'M2 19 7 5l5 14M4 14h6M15 11q6-3 6 2v6m0-5q-7-1-7 3 1 4 7 0',
- auto:'M4 6h16M8 12h8M4 18h16',rtl:'M4 6h16m-9 6h9M4 18h16',ltr:'M4 6h16M4 12h9M4 18h16',
+ center:'M4 6h16M8 12h8M4 18h16',auto:'M4 8h16m-3.500-3.500L20 8l-3.500 3.500M20 16H4m3.500-3.500L4 16l3.500 3.500',rtl:'M4 6h16m-9 6h9M4 18h16',ltr:'M4 6h16M4 12h9M4 18h16',
  note:'M6 3h12a2 2 0 0 1 2 2v10l-6 6H6a2 2 0 0 1-2-2V5q0-2 2-2ZM14 21v-4q0-2 2-2h4M8 8h8m-8 4h4',
  keyboard:'M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM6 9h.2m3.8 0h.2m3.8 0h.2m3.8 0h.2M6 12h.2m3.8 0h.2m3.8 0h.2m3.8 0h.2M8 15h8',
  sync:'M20 9a8 8 0 0 0-14-3L3 9m0-5v5h5m-4 6a8 8 0 0 0 14 3l3-3m0 5v-5h-5',
@@ -18,16 +18,21 @@ const paths={
  chat:'M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8 9h8M8 12.5h5',
  eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
  chevron:'m6 9 6 6 6-6',
- menu:'M4 6h16M4 12h16M4 18h16',
+ menu:['M8.500 6H20M10 18H20','M20 12H6.500Q3 12 4 16.500'],
+ search:'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14ZM20 20l-4-4',
+ up:'m6 15 6-6 6 6',down:'m6 9 6 6 6-6',
  list:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
  smile:'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18ZM8.5 14.5q3.5 3.5 7 0M9 9.5h.01M15 9.5h.01',
  send:'M12 20V4M5 11l7-7 7 7',insert:'M21 5v8H4m6-6-6 6 6 6'
 };
 function decorate(el,id,label){
  const ns='http://www.w3.org/2000/svg';
- const svg=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path');
+ const svg=document.createElementNS(ns,'svg');
  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
- p.setAttribute('d',paths[id]);svg.append(p);
+ // A second path is the ink stroke, drawn in the accent colour.
+ [].concat(paths[id]).forEach((d,i)=>{
+  const p=document.createElementNS(ns,'path');p.setAttribute('d',d);if(i)p.setAttribute('class','ink');svg.append(p)
+ });
  el.querySelector('svg')?.remove();el.prepend(svg);
  if(label)el.title=label;
  if(el.title)el.setAttribute('aria-label',el.title)
@@ -123,7 +128,8 @@ function chooseFont(name){
 }
 function preferences(id){
  $('cdn').value=state.cdn||'';
- page(id);paint();$('prefs').showModal()
+ page(id);paint();$('prefs').showModal();
+ document.querySelector('[data-page='+id+']').focus()
 }
 function providers(){window.yadAI?.paintSettings()}
 const faNum=n=>yadNumber(n);
@@ -137,7 +143,7 @@ function closeMenus(){
 function drawTabs(titles,current,go,close){
  lastTabs=[titles,current,go,close];
  const bar=$('tabs'),min=innerWidth<=640?94:106;
- const room=bar.parentNode.clientWidth-12-34-60-16;
+ const room=bar.parentNode.clientWidth-20-34-60-16;
  let fit=Math.max(1,Math.floor(room/min));
  if(titles.length*min<=room+60)fit=titles.length;
  const shown=titles.map((_,i)=>i).slice(0,fit);
@@ -168,6 +174,10 @@ function drawTabs(titles,current,go,close){
  }
 }
 function menus(){
+ // Only the mouse gets opening motion (paper.css): what a key opens is there at once.
+ const by=how=>{if(document.documentElement.dataset.by!==how)document.documentElement.dataset.by=how};
+ document.addEventListener('keydown',()=>by('keys'),true);
+ document.addEventListener('pointerdown',()=>by('pointer'),true);
  $('mainmenu').onclick=e=>{
   e.stopPropagation();const open=!$('mainpop').classList.contains('open');
   closeMenus();$('mainpop').classList.toggle('open',open);$('mainmenu').setAttribute('aria-expanded',String(open))

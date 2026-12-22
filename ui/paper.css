@@ -1,0 +1,184 @@
+/* The interface font, the blank page, and how things open. Loaded last. */
+
+@font-face {
+  font-family: Vazirmatn;
+  src: url(fonts/vazirmatn.woff2);
+  font-weight: 100 900;
+}
+
+/* The same file for Persian and Arabic letters only, so Latin labels keep the system font. */
+@font-face {
+  font-family: YadUI;
+  src: url(fonts/vazirmatn.woff2);
+  font-weight: 100 900;
+  unicode-range: U+0600-06FF, U+0750-077F, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+:root {
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+article textarea::placeholder {
+  color: var(--faint);
+}
+
+/* Long notes fade at the edges of the sheet instead of being cut off. */
+section:not(.focus) {
+  mask-image: linear-gradient(transparent, black 12px calc(100% - 14px), transparent);
+}
+
+/* The blank page: the date on top and, under the first line, the stroke from the app's mark. */
+.writing-block[data-day]:not([data-kind]):has(> textarea:placeholder-shown:not(.dictating))::before,
+.writing-block[data-day]:not([data-kind]):has(> textarea:placeholder-shown:not(.dictating))::after {
+  position: absolute;
+  right: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.writing-block[data-day]:not([data-kind]):has(> textarea:placeholder-shown:not(.dictating))::before {
+  content: attr(data-day);
+  bottom: calc(100% + 2px);
+  color: var(--dim);
+  font:
+    500 15px / 1.6 YadUI,
+    "Segoe UI Variable Text",
+    "Segoe UI",
+    sans-serif;
+}
+
+.writing-block[data-day]:not([data-kind]):has(> textarea:placeholder-shown:not(.dictating))::after {
+  content: "";
+  top: calc(100% - 0.12em);
+  width: min(10em, 320px, 100%);
+  aspect-ratio: 400 / 40;
+  background: var(--accent);
+  mask: url(ink.svg) 0 0 / 100% 100% no-repeat;
+}
+
+.writing-block[data-side="rtl"]::before {
+  direction: rtl;
+}
+
+.writing-block[data-side="rtl"]::after {
+  margin-left: auto;
+}
+
+/* The tail ends the line, so it turns around with the writing direction. */
+.writing-block[data-side="ltr"]::before {
+  direction: ltr;
+}
+
+.writing-block[data-side="ltr"]::after {
+  margin-right: auto;
+  scale: -1 1;
+}
+
+.centered .writing-block::before {
+  text-align: center;
+}
+
+.centered .writing-block::after {
+  margin-inline: auto;
+}
+
+.arriving .writing-block[data-day]::after {
+  animation: ink-in 0.7s 0.12s cubic-bezier(0.65, 0, 0.2, 1) backwards;
+}
+
+@keyframes ink-in {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+:is(#lres, #thread) .empty::before {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 8px;
+  margin: 0 auto 16px;
+  background: var(--accent);
+  mask: url(ink.svg) 0 0 / 100% 100% no-repeat;
+}
+
+:root[dir="ltr"] :is(#lres, #thread) .empty::before {
+  scale: -1 1;
+}
+
+/* A pressed button gives a little. */
+:is(#tools, .lead, #findbar, #selection-tools, dialog, aside, #emojipop) button:not(:disabled):active,
+#new:active {
+  scale: 0.96;
+}
+
+:is(#prefs nav, #flist) button:active {
+  scale: 0.985;
+}
+
+/* What the mouse opens comes forward from where it belongs. */
+dialog[open] {
+  transition:
+    opacity 0.16s var(--ease),
+    translate 0.22s var(--ease),
+    scale 0.22s var(--ease);
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 8px;
+    scale: 0.985;
+  }
+}
+
+dialog[open]::backdrop {
+  transition: opacity 0.16s ease-out;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+#findbar,
+#emojipop {
+  transition:
+    opacity 0.14s var(--ease),
+    translate 0.18s var(--ease);
+}
+
+@starting-style {
+  #findbar {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+
+  #emojipop {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+[data-by="keys"] :is(dialog, .popmenu, #findbar, #emojipop, button) {
+  transition: none;
+}
+
+[data-by="keys"] dialog::backdrop {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arriving .writing-block[data-day]::after {
+    animation: none;
+  }
+
+  button:active {
+    scale: none !important;
+  }
+
+  dialog::backdrop {
+    transition: none !important;
+  }
+}

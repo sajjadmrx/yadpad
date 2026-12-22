@@ -1,18 +1,21 @@
 /* Every colour the app uses. A theme only needs to override the first group. */
 :root,
 .swatch[data-theme="dark"] {
-  --bg: #101112;
-  --panel: #17181a;
-  --surface: #1b1d20;
-  --sunk: #121416;
-  --fg: #ebeff2;
-  --dim: #9ca3aa;
-  --faint: #6b7178;
+  --desk: #0c0f0e;
+  --bg: #171b19;
+  --panel: #141816;
+  --surface: #222825;
+  --sunk: #111513;
+  --fg: #eef0ea;
+  --dim: #a7afa8;
+  --faint: #78817b;
   --ink: #ffffff;
   --accent: #8de8c5;
   --on-accent: #08231b;
-  --danger: #ff9a9a;
-  --gold: #f4cf7a;
+  --danger: #ff9d94;
+  --gold: #f2c46d;
+  --shade: rgb(0 0 0 / 0.42);
+  --veil: rgb(4 7 6 / 0.55);
   --j-key: #9ecbff;
   --j-string: var(--accent);
   --j-number: #f0c674;
@@ -29,22 +32,30 @@
   --accent-hover: color-mix(in srgb, var(--accent) 75%, var(--fg));
   --accent-fill: color-mix(in srgb, var(--accent) 20%, var(--panel));
   --selection: color-mix(in srgb, var(--accent) 35%, var(--bg));
+
+  /* A sheet lies on the desk, a tray stands a little above it, a menu or dialog is held up in front. */
+  --lift-sheet: 0 0 0 1px var(--edge), 0 1px 3px var(--shade);
+  --lift-tray: 0 1px 2px var(--shade), 0 8px 22px -8px var(--shade);
+  --lift-pop: 0 2px 5px var(--shade), 0 18px 44px -10px var(--shade);
 }
 
 :root[data-theme="light"],
 .swatch[data-theme="light"] {
-  --bg: #ffffff;
-  --panel: #f6f7f8;
+  --desk: #d8e4db;
+  --bg: #fffffd;
+  --panel: #f4f8f4;
   --surface: #ffffff;
-  --sunk: #eef0f2;
-  --fg: #1c2126;
-  --dim: #545c64;
-  --faint: #767e86;
-  --ink: #000000;
-  --accent: #0d6e51;
+  --sunk: #edf3ee;
+  --fg: #1d2621;
+  --dim: #4c5a52;
+  --faint: #6b7870;
+  --ink: #0b2a1c;
+  --accent: #0b7455;
   --on-accent: #ffffff;
   --danger: #c0262d;
-  --gold: #8a5d00;
+  --gold: #946000;
+  --shade: rgb(18 52 36 / 0.15);
+  --veil: rgb(150 172 158 / 0.45);
   --j-key: #0550ae;
   --j-number: #8a4b00;
   --j-bool: #6f3fc4;
@@ -53,10 +64,11 @@
 
 :root[data-theme="snow"],
 .swatch[data-theme="snow"] {
-  --bg: #eef5fb;
-  --panel: #e3eef8;
-  --surface: #f8fbfe;
-  --sunk: #d9e7f4;
+  --desk: #cbdef0;
+  --bg: #f8fbff;
+  --panel: #edf4fb;
+  --surface: #ffffff;
+  --sunk: #e4eef8;
   --fg: #14283d;
   --dim: #46607a;
   --faint: #657d95;
@@ -65,6 +77,8 @@
   --on-accent: #ffffff;
   --danger: #b4232a;
   --gold: #805600;
+  --shade: rgb(12 50 92 / 0.16);
+  --veil: rgb(134 163 192 / 0.45);
   --j-key: #0b4f8a;
   --j-number: #8a4b00;
   --j-bool: #5b3fb5;
@@ -73,10 +87,11 @@
 
 :root[data-theme="batman"],
 .swatch[data-theme="batman"] {
-  --bg: #07080a;
-  --panel: #0f1115;
-  --surface: #15181d;
-  --sunk: #0b0d10;
+  --desk: #040405;
+  --bg: #101114;
+  --panel: #0c0d0f;
+  --surface: #1b1c21;
+  --sunk: #090a0c;
   --fg: #e8e6df;
   --dim: #a3a29a;
   --faint: #74736c;
@@ -91,6 +106,7 @@
 
 :root[data-theme="github"],
 .swatch[data-theme="github"] {
+  --desk: #010409;
   --bg: #0d1117;
   --panel: #161b22;
   --surface: #1c2128;

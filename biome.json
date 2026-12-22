@@ -27,6 +27,7 @@
       "ui/find.js",
       "find.test.cjs",
       "ui/edit.css",
+      "ui/paper.css",
       "scripts/**",
       "biome.json"
     ]

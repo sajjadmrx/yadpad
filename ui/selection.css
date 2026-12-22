@@ -17,8 +17,8 @@ article .has-ink textarea::selection{background:var(--selection);color:transpare
 .ink-accent{color:var(--accent)}
 #selection-tools{
  display:flex;align-items:center;gap:3px;position:fixed;z-index:10;
- background:var(--surface);color:var(--fg);border:1px solid color-mix(in srgb,var(--ink) 13%,transparent);
- border-radius:15px;padding:5px;box-shadow:0 8px 24px #0006,0 2px 5px #0003;
+ background:var(--surface);color:var(--fg);border:1px solid var(--edge);
+ border-radius:15px;padding:5px;box-shadow:var(--lift-pop);
  direction:ltr;max-width:calc(100vw - 16px);overflow:auto
 }
 #selection-tools[hidden]{display:none}

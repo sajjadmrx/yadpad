@@ -122,6 +122,12 @@ function dropBlock(n,i){
  if(i>0&&typeof n.blocks[i-1]==='string'&&typeof n.blocks[i]==='string'&&!window.yadBlocks?.kindOf(n,i)&&window.maksSelection?.merge)n.cursor=[i-1,window.maksSelection.merge(n,i-1)];
  active=null;draw()
 }
+// An empty note shows today's date and the ink stroke, drawn by paper.css while the placeholder is up.
+function blankPage(t,n){
+ const w=t.parentElement;if(!w?.dataset)return;
+ w.dataset.side=n.dir==='auto'?document.documentElement.dir:n.dir;
+ w.dataset.day=new Intl.DateTimeFormat(yadLang,{weekday:'long',day:'numeric',month:'long'}).format()
+}
 let cellFocus=null;
 const lineHeight=t=>parseFloat(getComputedStyle(t).lineHeight)||24;
 const onFirstLine=t=>measure(t,t.value.slice(0,t.selectionStart))<=lineHeight(t)*1.5;
@@ -305,6 +311,7 @@ function render(p,n){
  window.maksSelection?.attach(t,n,i,save);
  window.yadEmoji?.attach(t);
  styleBlock(t,n,i);els[i]=t;
+ if(n.blocks.length===1)blankPage(t,n);
  t.oninput=ev=>{window.maksSelection?.edit(t);n.blocks[i]=t.value;n.updated=Date.now();
  const B=window.yadBlocks;
  // "# ", "- ", "[] " and friends at the start of a line turn it into a heading, list item, checklist item...
@@ -475,7 +482,7 @@ function fontStack(name){
  return 'YadEmoji, '+(family?'"'+family+'", ':'')+'Segoe UI, Tahoma, sans-serif'
 }
 async function font(url){
- if(!url)return;
+ if(!url)return document.fonts?.load?.('16px Vazirmatn','\u06cc');
  if(new URL(url).protocol!=='https:')throw Error('HTTPS');
  const f=new FontFace('MaksCustom','url('+JSON.stringify(url)+')');
  await f.load();for(const old of document.fonts)if(old.family==='MaksCustom')document.fonts.delete(old);
@@ -513,7 +520,10 @@ document.addEventListener('keydown',e=>{
  try{await Promise.all([...uploads]);await q.drain();await win.destroy()}
  catch(err){closing=false;document.body.inert=false;alert(tr('save.failed',{e:String(err)}))}
  });
- document.body.inert=false;draw();window.yadVoice?.init();window.yadFiles?.init().catch(e=>alert(e));font(state.cdn).then(resize).catch(()=>{$('info').textContent=tr('font.offline')})
+ document.body.inert=false;
+ // The stroke is drawn once, when the app opens on an empty note.
+ document.body.classList.add('arriving');setTimeout(()=>document.body.classList.remove('arriving'),1200);
+ draw();window.yadVoice?.init();window.yadFiles?.init().catch(e=>alert(e));font(state.cdn).then(resize).catch(()=>{$('info').textContent=tr('font.offline')})
 }
 function showStorageError(s,e){
  wake();$('status').hidden=false;$('status').classList.toggle('error',true);

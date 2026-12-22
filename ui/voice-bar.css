@@ -19,9 +19,10 @@ body.dictating.quiet footer {
   max-width: calc(50cqw - 220px);
   padding: 0 7px 0 7px;
   padding-inline-start: 16px;
-  border: 1px solid var(--line-strong);
-  border-radius: 30px;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
   background: var(--surface);
+  box-shadow: var(--lift-tray);
   color: var(--dim);
   font-size: 13px;
   line-height: 1.35;
@@ -82,7 +83,7 @@ body.dictating.quiet footer {
   width: auto;
   height: 34px;
   padding: 0 14px;
-  border-radius: 17px;
+  border-radius: 11px;
   background: var(--soft);
   color: var(--fg);
   transition:

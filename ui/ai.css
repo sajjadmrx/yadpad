@@ -1,7 +1,7 @@
 /* ---------- assistant panel ---------- */
 :root{--aiw:clamp(320px,32vw,440px)}
-aside{width:var(--aiw);padding:0;gap:0;background:var(--panel);border:0;border-right:1px solid var(--edge);direction:inherit}
-.ai main,.ai footer{left:var(--aiw)}
+aside{width:var(--aiw);padding:0;gap:0;background:var(--panel);border:0;border-radius:12px;box-shadow:var(--lift-sheet);direction:inherit}
+.ai main,.ai footer{left:calc(var(--aiw) + 16px)}
 aside .space,.aicard .space{flex:1}
 aside .ph{display:flex;align-items:center;gap:4px;padding:8px 10px;border-bottom:1px solid var(--edge);direction:ltr}
 aside .ph button[data-icon]{min-width:30px;width:30px;height:30px;padding:0;color:var(--faint);border-radius:9px}
@@ -39,10 +39,10 @@ aside .ph button[data-icon]:hover{background:var(--soft);color:var(--fg)}
 #thread .empty .primary:hover{background:var(--accent-hover);color:var(--accent-ink,var(--on-accent))}
 #thread .err{padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--danger) 8%,transparent);color:var(--danger);font-size:13.5px;display:flex;gap:10px;align-items:center;line-height:1.7}
 #thread .err button{margin-inline-start:auto;flex:none;padding:2px 10px;border:1px solid color-mix(in srgb,var(--danger) 33%,transparent);color:var(--danger);font-size:12.5px}
-aside .comp{margin:0 12px 12px;border:1px solid color-mix(in srgb,var(--ink) 11%,transparent);border-radius:16px;background:var(--panel);transition:border-color .15s}
+aside .comp{margin:0 12px 12px;border:1px solid color-mix(in srgb,var(--ink) 11%,transparent);border-radius:14px;background:var(--bg);transition:border-color .15s}
 aside .comp:focus-within{border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
 .comp .ctx{display:flex;align-items:center;gap:6px;padding:8px 10px 0}
-.seg{display:flex;gap:2px;padding:2px;background:var(--panel);border-radius:9px;font-size:12.5px}
+.seg{display:flex;gap:2px;padding:2px;background:var(--sunk);border-radius:9px;font-size:12.5px}
 .seg button{padding:0 10px;margin:0;color:var(--faint);border-radius:7px;line-height:1.7}
 .seg button[aria-pressed=true]{background:var(--accent-fill);color:var(--accent)}
 .comp .ctx small{margin-inline-start:auto;color:var(--faint);font-size:12px}
@@ -70,7 +70,7 @@ aside .comp textarea{display:block;width:100%;resize:none;padding:8px 12px;min-h
 .aimenu{width:300px;padding:6px}
 .aimenu .ask{display:flex;padding:2px 10px;border-bottom:1px solid var(--edge);margin-bottom:4px}
 .aimenu .ask input{flex:1;padding:9px 0;margin:0;background:none;border:0;font-size:14px;outline:0}
-.aicard{position:fixed;z-index:15;border:1px solid color-mix(in srgb,var(--accent) 27%,transparent);border-radius:14px;background:var(--panel);box-shadow:0 18px 60px #000b;overflow:hidden;outline:0}
+.aicard{position:fixed;z-index:15;border:1px solid color-mix(in srgb,var(--accent) 27%,transparent);border-radius:14px;background:var(--panel);box-shadow:var(--lift-pop);overflow:hidden;outline:0}
 .aicard .body{padding:10px 14px;font-size:18px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow:auto;min-height:44px}
 .aicard .body.bad{color:var(--danger);font-size:14px}
 .aicard .bar{display:flex;align-items:center;gap:6px;padding:6px 8px;border-top:1px solid color-mix(in srgb,var(--accent) 13%,transparent);background:var(--sunk)}

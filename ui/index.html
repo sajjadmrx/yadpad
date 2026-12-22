@@ -15,7 +15,7 @@
 <div class="popmenu" id="mainpop" role="menu">
 <button id="openfile" role="menuitem" data-icon="upload"><span data-i18n="menu.open"></span><kbd>Ctrl+O</kbd></button>
 <button id="savefile" role="menuitem" data-icon="note"><span data-i18n="menu.save"></span><kbd>Ctrl+S</kbd></button>
-<button id="findmenu" role="menuitem"><span data-i18n="menu.find"></span><kbd>Ctrl+F</kbd></button>
+<button id="findmenu" role="menuitem" data-icon="search"><span data-i18n="menu.find"></span><kbd>Ctrl+F</kbd></button>
 <hr>
 <button id="library" role="menuitem" data-icon="panel"><span data-i18n="menu.library"></span><kbd>Ctrl+K</kbd></button>
 <button id="split" role="menuitem" data-icon="split"><span data-i18n="menu.split"></span><kbd>Ctrl+\</kbd></button>
@@ -41,7 +41,7 @@
 <div id="tools" role="toolbar" data-i18n-label="tools">
 <button id="focus" data-icon="focus" data-i18n-title="tools.focus"></button><i></i>
 <button id="dir"></button>
-<button id="align" data-icon="auto" data-i18n-title="tools.center"></button>
+<button id="align" data-icon="center" data-i18n-title="tools.center"></button>
 <button id="type" data-icon="type" data-i18n-title="tools.font"></button>
 <button id="blocks" data-icon="list" data-i18n-title="blk.menu" aria-haspopup="menu"></button>
 <button id="emoji" data-icon="smile" data-i18n-title="tools.emoji" aria-haspopup="true" aria-expanded="false"></button>
@@ -50,7 +50,7 @@
 <div id="voicebar" hidden><span class="vmeter" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><p id="voicetext" role="status"></p><button id="voicestop" type="button"></button></div>
 </div></footer>
 <div id="findbar" role="search" hidden>
-<div class="row"><button id="findtoggle" type="button" data-i18n-title="find.toggle" aria-expanded="false">⇅</button><input id="findtext" dir="auto" autocomplete="off" spellcheck="false" data-i18n-placeholder="find.label" data-i18n-label="find.label"><span id="findcount" role="status"></span><button id="findprev" type="button" data-i18n-title="find.prev">↑</button><button id="findnext" type="button" data-i18n-title="find.next">↓</button><button id="findclose" type="button" data-i18n-title="close">✕</button></div>
+<div class="row"><button id="findtoggle" type="button" data-icon="chevron" data-i18n-title="find.toggle" aria-expanded="false"></button><input id="findtext" dir="auto" autocomplete="off" spellcheck="false" data-i18n-placeholder="find.label" data-i18n-label="find.label"><span id="findcount" role="status"></span><button id="findprev" type="button" data-icon="up" data-i18n-title="find.prev"></button><button id="findnext" type="button" data-icon="down" data-i18n-title="find.next"></button><button id="findclose" type="button" data-icon="x" data-i18n-title="close"></button></div>
 <div class="row" id="replacerow" hidden><input id="replacetext" dir="auto" autocomplete="off" spellcheck="false" data-i18n-placeholder="find.with" data-i18n-label="find.with"><button id="replaceone" type="button" data-i18n="find.one"></button><button id="replaceall" type="button" data-i18n="find.all"></button></div>
 </div>
 <input id="upload" type="file" accept="image/*,audio/*,video/*" hidden>
@@ -118,7 +118,7 @@
 <section class="page" id="shortcuts" hidden></section>
 <small id="info" role="status"></small>
 </div></div></dialog>
-<link rel="stylesheet" href="selection.css"><link rel="stylesheet" href="ai.css">
+<link rel="stylesheet" href="selection.css"><link rel="stylesheet" href="ai.css"><link rel="stylesheet" href="paper.css">
 <div id="emojipop" hidden role="dialog" data-i18n-label="emoji">
 <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14ZM20 20l-4-4"/></svg><input id="emojiq" type="search" dir="ltr" data-i18n-placeholder="emoji.search" autocomplete="off" data-i18n-label="emoji.searchLabel"></label>
 <div id="emojigrid"></div>
