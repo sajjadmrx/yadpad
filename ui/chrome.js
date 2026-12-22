@@ -63,7 +63,7 @@ const pages={
  shortcuts:['page.shortcuts','page.shortcuts.lead']
 };
 let shownPage='writing';
-const baseFonts=['Vazirmatn','Segoe UI','Tahoma','Arial','Georgia'];
+const baseFonts=['Vazirmatn','Dastkhat','Estedad','Sahel','Segoe UI','Tahoma','Arial','Georgia'];
 const fa=n=>yadNumber(n,{maximumFractionDigits:2});
 const fill=el=>el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%');
 const fontCss=()=>state.cdn?'MaksCustom, Tahoma':fontStack(state.font);

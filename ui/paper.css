@@ -6,6 +6,25 @@
   font-weight: 100 900;
 }
 
+/* Fonts to choose for notes, all under the SIL Open Font License (see fonts/). */
+@font-face {
+  font-family: Dastkhat;
+  src: url(fonts/dastkhat.woff2);
+  font-weight: 100 900;
+}
+
+@font-face {
+  font-family: Estedad;
+  src: url(fonts/estedad.woff2);
+  font-weight: 100 900;
+}
+
+@font-face {
+  font-family: Sahel;
+  src: url(fonts/sahel.woff2);
+  font-weight: 300 900;
+}
+
 /* The same file for Persian and Arabic letters only, so Latin labels keep the system font. */
 @font-face {
   font-family: YadUI;
