@@ -8,7 +8,7 @@
 .centered .ink-layer{text-align:center}
 .writing-block.has-ink .ink-layer{visibility:visible}
 article .has-ink textarea{color:transparent;caret-color:var(--accent)}
-article .has-ink textarea::selection{background:#43776c;color:transparent}
+article .has-ink textarea::selection{background:var(--selection);color:transparent}
 .ink-strong{text-shadow:.03em 0 currentColor,-.03em 0 currentColor}
 .ink-under{text-decoration:underline;text-underline-offset:.16em}
 .ink-strike{text-decoration:line-through}
@@ -17,16 +17,16 @@ article .has-ink textarea::selection{background:#43776c;color:transparent}
 .ink-accent{color:var(--accent)}
 #selection-tools{
  display:flex;align-items:center;gap:3px;position:fixed;z-index:10;
- background:#202326;color:#e1e5e8;border:1px solid #ffffff20;
+ background:var(--surface);color:var(--fg);border:1px solid color-mix(in srgb,var(--ink) 13%,transparent);
  border-radius:15px;padding:5px;box-shadow:0 8px 24px #0006,0 2px 5px #0003;
  direction:ltr;max-width:calc(100vw - 16px);overflow:auto
 }
 #selection-tools[hidden]{display:none}
 #selection-tools button{width:34px;height:32px;padding:0;flex:none;border-radius:9px}
-#selection-tools button:hover{background:#ffffff12}
-#selection-tools button[aria-pressed=true]{background:#8de8c51f;color:var(--accent)}
+#selection-tools button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+#selection-tools button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
 #selection-tools button.aa{width:38px;font-size:13px;margin-right:5px}
 #selection-tools button:nth-child(5),#selection-tools button:last-child{margin-left:5px}
-#selection-tools button[data-bit="8"]{color:#f4cf7a}
+#selection-tools button[data-bit="8"]{color:var(--gold)}
 #selection-tools button[data-bit="16"]{color:var(--accent)}
 #selection-tools svg{width:18px;height:18px}

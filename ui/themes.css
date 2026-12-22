@@ -1,0 +1,109 @@
+/* Every colour the app uses. A theme only needs to override the first group. */
+:root,
+.swatch[data-theme="dark"] {
+  --bg: #101112;
+  --panel: #17181a;
+  --surface: #1b1d20;
+  --sunk: #121416;
+  --fg: #ebeff2;
+  --dim: #9ca3aa;
+  --faint: #6b7178;
+  --ink: #ffffff;
+  --accent: #8de8c5;
+  --on-accent: #08231b;
+  --danger: #ff9a9a;
+  --gold: #f4cf7a;
+  --j-key: #9ecbff;
+  --j-string: var(--accent);
+  --j-number: #f0c674;
+  --j-bool: #c9a0ff;
+  color-scheme: dark;
+
+  --soft: color-mix(in srgb, var(--ink) 4%, transparent);
+  --edge: color-mix(in srgb, var(--ink) 8%, transparent);
+  --line: var(--edge);
+  --line-strong: color-mix(in srgb, var(--ink) 15%, transparent);
+  --tint: color-mix(in srgb, var(--accent) 8%, transparent);
+  --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+  --accent-ink: var(--on-accent);
+  --accent-hover: color-mix(in srgb, var(--accent) 75%, var(--fg));
+  --accent-fill: color-mix(in srgb, var(--accent) 20%, var(--panel));
+  --selection: color-mix(in srgb, var(--accent) 35%, var(--bg));
+}
+
+:root[data-theme="light"],
+.swatch[data-theme="light"] {
+  --bg: #ffffff;
+  --panel: #f6f7f8;
+  --surface: #ffffff;
+  --sunk: #eef0f2;
+  --fg: #1c2126;
+  --dim: #545c64;
+  --faint: #767e86;
+  --ink: #000000;
+  --accent: #0d6e51;
+  --on-accent: #ffffff;
+  --danger: #c0262d;
+  --gold: #8a5d00;
+  --j-key: #0550ae;
+  --j-number: #8a4b00;
+  --j-bool: #6f3fc4;
+  color-scheme: light;
+}
+
+:root[data-theme="snow"],
+.swatch[data-theme="snow"] {
+  --bg: #eef5fb;
+  --panel: #e3eef8;
+  --surface: #f8fbfe;
+  --sunk: #d9e7f4;
+  --fg: #14283d;
+  --dim: #46607a;
+  --faint: #657d95;
+  --ink: #0b3a66;
+  --accent: #0f5fae;
+  --on-accent: #ffffff;
+  --danger: #b4232a;
+  --gold: #805600;
+  --j-key: #0b4f8a;
+  --j-number: #8a4b00;
+  --j-bool: #5b3fb5;
+  color-scheme: light;
+}
+
+:root[data-theme="batman"],
+.swatch[data-theme="batman"] {
+  --bg: #07080a;
+  --panel: #0f1115;
+  --surface: #15181d;
+  --sunk: #0b0d10;
+  --fg: #e8e6df;
+  --dim: #a3a29a;
+  --faint: #74736c;
+  --accent: #f5c518;
+  --on-accent: #141000;
+  --danger: #ff8a80;
+  --gold: #f5c518;
+  --j-key: #d9d4c2;
+  --j-number: #ffa657;
+  --j-bool: #9bb4d4;
+}
+
+:root[data-theme="github"],
+.swatch[data-theme="github"] {
+  --bg: #0d1117;
+  --panel: #161b22;
+  --surface: #1c2128;
+  --sunk: #010409;
+  --fg: #e6edf3;
+  --dim: #9198a1;
+  --faint: #6e7681;
+  --accent: #58a6ff;
+  --on-accent: #04121f;
+  --danger: #ff7b72;
+  --gold: #d29922;
+  --j-key: #7ee787;
+  --j-string: #a5d6ff;
+  --j-number: #79c0ff;
+  --j-bool: #ff7b72;
+}

@@ -64,7 +64,7 @@ function plain(text){
 }
 const words=s=>(String(s||'').trim().match(/\S+/g)||[]).length;
 function noteText(n){
-  return (n?.blocks||[]).map(b=>typeof b==='string'?b:b?.table?b.table.map(r=>r.join(' | ')).join('\n'):'')
+  return (n?.blocks||[]).map(b=>typeof b==='string'?b:b?.table?b.table.map(r=>r.join(' | ')).join('\n'):b?.json??'')
     .join('\n').replace(/[\uE000-\uE3FF]/g,'').replace(/\n{3,}/g,'\n\n').trim();
 }
 const REMEMBER='If the user states a lasting preference, or a lasting fact about themselves or how they write, add one last line to your reply in the form [[remember: short statement]]. Use it rarely and only for things worth keeping.';
@@ -88,6 +88,8 @@ function editRequest(instruction,text,who){
 }
 // Puts a reply after block `at`. An empty plain paragraph is replaced instead of left behind.
 function insertAfter(n,at,text){
+  // A file tab holds plain text only.
+  if(n.file)return -1;
   const add=toBlocks(text);
   if(!add.blocks.length)return -1;
   n.marks??=n.blocks.map(()=>null);
@@ -122,7 +124,7 @@ function takeInsert(text){
 // What the thread shows while and after a reply streams.
 const shown=text=>takeInsert(takeRemember(text).text).text.replace(/\s+$/,'');
 function sampleNotes(notes,now=Date.now()){
-  return Object.values(notes||{}).filter(n=>!n.deletedAt).sort((a,b)=>(b.updated||0)-(a.updated||0))
+  return Object.values(notes||{}).filter(n=>!n.deletedAt&&!n.file).sort((a,b)=>(b.updated||0)-(a.updated||0))
     .map(noteText0).filter(t=>t.length>=80).slice(0,6).map(t=>t.slice(0,1200));
 }
 function noteText0(n){return noteText(n)}

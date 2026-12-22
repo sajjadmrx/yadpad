@@ -81,14 +81,19 @@ function enter(n, i, pos) {
   }
   return { index: cut(n, i, pos, nextKind(kind)), offset: 0 };
 }
-// Put a table where the caret is: text before it, the table, then the text after it.
-function insertTable(n, i, pos, rows = 3, cols = 3) {
+// Put a block where the caret is: text before it, the block, then the text after it.
+function insertBlock(n, i, pos, block) {
   sel().split(n, i, pos);
   const s = n.blocks[i];
   if (n.kinds) n.kinds.splice(i, 1, n.kinds[i] ?? null, null, null);
-  n.blocks.splice(i, 1, s.slice(0, pos), { table: Array.from({ length: rows }, () => Array(cols).fill('')) }, s.slice(pos));
+  n.blocks.splice(i, 1, s.slice(0, pos), block, s.slice(pos));
   return i + 1;
 }
+
+const insertTable = (n, i, pos, rows = 3, cols = 3) =>
+  insertBlock(n, i, pos, { table: Array.from({ length: rows }, () => Array(cols).fill('')) });
+
+const insertJson = (n, i, pos) => insertBlock(n, i, pos, { json: '' });
 // Row and column edits. Returns the cell that should keep focus.
 function tableOp(grid, op, r, c) {
   const width = grid[0].length;
@@ -110,7 +115,7 @@ function dirOf(setting, text, fallback = 'ltr') {
 }
 const tableText = grid => grid.map(row => row.join(' ')).join('\n');
 
-const api = { KINDS, kindOf, setKind, nextKind, shortcut, numberFor, remove, cut, convertLine, enter, insertTable, tableOp, tableText, dirOf };
+const api = { KINDS, kindOf, setKind, nextKind, shortcut, numberFor, remove, cut, convertLine, enter, insertTable, insertJson, tableOp, tableText, dirOf };
 if (typeof document === 'undefined') {
   module.exports = api;
   return;
@@ -127,7 +132,8 @@ const ITEMS = [
   ['todo', '☐', 'blk.todo', '[]'],
   ['quote', '”', 'blk.quote', '>'],
   null,
-  ['table', '▦', 'blk.table', '']
+  ['table', '▦', 'blk.table', ''],
+  ['json', '{}', 'blk.json', '']
 ];
 let host, choose = () => {};
 function menu() {

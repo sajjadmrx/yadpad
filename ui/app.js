@@ -4,7 +4,7 @@ let state,q,active,timer,closing=false,uploads=new Set(),urls=[],token=0;
 yadSetLanguage('auto');
 const note=()=>state.notes[state.tabs[state.current]];
 const blank=()=>({blocks:[''],focus:true,dir:'auto',cursor:[0,0],created:Date.now(),updated:Date.now()});
-const title=n=>(n.blocks.filter(x=>typeof x==='string').join('\n').replace(/[\uE000-\uE3FF]/g,'').split('\n').map(l=>l.trim()).find(Boolean)||'').slice(0,25)||tr('untitled');
+const title=n=>n.file?window.yadFiles.label(n):(n.blocks.filter(x=>typeof x==='string').join('\n').replace(/[\uE000-\uE3FF]/g,'').split('\n').map(l=>l.trim()).find(Boolean)||'').slice(0,25)||tr('untitled');
 function button(parent,label,fn,on=false){
  const b=document.createElement('button');b.textContent=label;b.onclick=fn;b.classList.toggle('on',on);parent.append(b);return b
 }
@@ -39,11 +39,26 @@ function add(){
  const id=crypto.randomUUID();state.notes[id]={...blank(),id};openNote(id)
 }
 function closeTab(i){
+ const closing=state.notes[state.tabs[i]];
+ // A file lives on disk, so its tab does not stay behind in the library.
+ if(closing?.file){if(!window.yadFiles.mayClose(closing))return;delete state.notes[closing.id]}
  state.tabs.splice(i,1);state.other=null;
  if(!state.tabs.length)return add();
  state.current=Math.max(0,Math.min(state.current-(i<state.current?1:0),state.tabs.length-1));draw()
 }
+function closeOtherTabs(i){
+ const keep=state.tabs[i];
+ state.tabs=state.tabs.filter(id=>{
+   const n=state.notes[id];
+   if(id===keep)return true;
+   if(!n.file)return false;
+   if(!window.yadFiles.mayClose(n))return true;
+   delete state.notes[id];return false
+ });
+ state.current=state.tabs.indexOf(keep);state.other=null;draw()
+}
 function tools(){
+ document.body.classList?.toggle('file',!!note().file);
  $('align').classList.toggle('on',!!note().centered);
  $('align').ariaPressed=String(!!note().centered);
  $('align').title=$('align').ariaLabel=note().centered?tr('tools.uncenter'):tr('tools.center');
@@ -167,11 +182,49 @@ function renderTable(a,n,i,els){
  wrap.append(bar);a.append(wrap);
  els[i]={cells,wrap}
 }
+// A JSON block draws itself (json.js); here it is only tied to its note.
+function renderJson(a,n,i,els){
+ const view=window.yadJson.render(n.blocks[i],{
+   focused:()=>{const was=state.current;claim(n);active=null;if(state.current!==was){tabs();tools();save()}},
+   changed:()=>{n.updated=Date.now();save()},
+   remove:()=>dropBlock(n,i),
+   leave:dir=>jump(n,els,i,dir)
+ });
+
+ a.append(view.element);els[i]=view
+}
+// Pasted JSON becomes a JSON block by itself. Ctrl+Z straight after turns it back into plain text.
+let autoJson=null;
+function pasteJson(t,n,i,text){
+ const B=window.yadBlocks,json=window.yadJson?.detect(text);
+ if(!json||!B||B.kindOf(n,i))return false;
+
+ const start=t.selectionStart;n.blocks[i]=t.value;B.remove(n,i,start,t.selectionEnd);
+
+ const plain=structuredClone({blocks:n.blocks,kinds:n.kinds,marks:n.marks}),s=n.blocks[i];
+ plain.blocks[i]=s.slice(0,start)+json+s.slice(start);
+ if(plain.marks?.[i])plain.marks[i]=window.maksSelection.replace(plain.marks[i],start,start,json.length);
+
+ const at=B.insertJson(n,i,start);
+ n.blocks[at].json=json;n.cursor=[at+1,0];n.updated=Date.now();
+ autoJson={n,at,json,plain,cursor:[i,start+json.length],stamp:n.updated};
+ cellFocus={i:at};active=null;draw();
+ return true
+}
+document.addEventListener('keydown',e=>{
+ const last=autoJson;
+ if(!last||!(e.ctrlKey||e.metaKey)||e.shiftKey||e.altKey||e.code!=='KeyZ')return;
+ // Any later edit hands Ctrl+Z back to the text field.
+ if(note()!==last.n||last.n.updated!==last.stamp||last.n.blocks[last.at]?.json!==last.json)return;
+ e.preventDefault();autoJson=null;
+ Object.assign(last.n,last.plain,{cursor:last.cursor,updated:Date.now()});active=null;draw()
+},true);
 // Move the caret to the nearest focusable block above (-1) or below (1) block i.
 function jump(n,els,i,dir){
  for(let j=i+dir;j>=0&&j<n.blocks.length;j+=dir){
    const el=els[j];if(!el)continue;
    if(el.cells){const row=el.cells[dir>0?0:el.cells.length-1];row[0].focus()}
+   else if(el.enter)el.enter(dir);
    else{el.focus();const at=dir>0?0:el.value.length;el.setSelectionRange(at,at)}
    return true
  }
@@ -192,9 +245,11 @@ function render(p,n){
    const editor=a.contains(active)?active:target;
    editor?.focus({preventScroll:true})
  };
+ if(n.file){window.yadFiles.render(a,n,n===note());return}
  const els=[];
  n.blocks.forEach((x,i)=>{
  if(x.table){renderTable(a,n,i,els);return}
+ if(typeof x.json==='string'){renderJson(a,n,i,els);return}
  if(typeof x!=='string'){
  const fig=document.createElement('figure');a.append(fig);
  button(fig,'×',()=>{
@@ -244,13 +299,18 @@ function render(p,n){
  t.onkeyup=e=>{if(/^(Arrow|Home|End|Page)/.test(e.key)){t.onclick();center(t,true)}};
  t.onpointerdown=e=>{if(e.button===0){dragEditor=t;scrollTargets.delete(p)}};
  t.onselect=()=>{p.classList.toggle('selecting',t.selectionStart!==t.selectionEnd)};
- t.onpaste=e=>{if(e.clipboardData.files.length){e.preventDefault();upload(e.clipboardData.files[0])}};
+ t.onpaste=e=>{if(e.clipboardData.files.length){e.preventDefault();upload(e.clipboardData.files[0])}else if(pasteJson(t,n,i,e.clipboardData.getData('text/plain')))e.preventDefault()};
+ t.yadPasteJson=text=>pasteJson(t,n,i,text);
  t.ondragover=e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault()};
  t.ondrop=e=>{if(e.dataTransfer.files.length){e.preventDefault();t.focus();upload(e.dataTransfer.files[0])}}
  });
  target=target||a.querySelector('.writing-block textarea');
  target.setSelectionRange(n.cursor[1],n.cursor[1]);if(n===note()){active=target;target.focus({preventScroll:true})}
- if(cellFocus&&n===note()){const f=els[cellFocus.i]?.cells?.[cellFocus.r]?.[cellFocus.c];cellFocus=null;if(f){f.focus();return}}
+ if(cellFocus&&n===note()){
+   const el=els[cellFocus.i],f=el?.cells?.[cellFocus.r]?.[cellFocus.c];cellFocus=null;
+   if(f){f.focus();return}
+   if(el?.enter){el.enter(1);return}
+ }
  center(target)
 }
 function draw(){
@@ -286,7 +346,7 @@ window.addEventListener?.('blur',finishDrag);
 $('align').onmousedown=e=>e.preventDefault();
 $('align').onclick=()=>{
  const n=note();n.centered=!n.centered;
- active.closest('article').classList.toggle('centered',n.centered);
+ active?.closest('article').classList.toggle('centered',n.centered);
  tools();resumeEditing();save()
 };
 function resumeEditing(){
@@ -322,9 +382,10 @@ $('library').onclick=()=>window.yadLibrary?.open();
 // Text styles, lists, checklists and tables: one menu, opened from the footer or the selection bar.
 function applyBlock(kind){
  const n=note(),B=window.yadBlocks,t=active;
- if(!n||!B||!t?.isConnected)return;
+ if(!n||n.file||!B||!t?.isConnected)return;
  const i=n.cursor[0],pos=t.selectionStart;n.blocks[i]=t.value;
  if(kind==='table'){const at=B.insertTable(n,i,pos);cellFocus={i:at,r:0,c:0}}
+ else if(kind==='json')cellFocus={i:B.insertJson(n,i,pos)};
  else{
    const now=B.kindOf(n,i),want=kind===now?'':kind;
    if(now||!want){B.setKind(n,i,want);n.cursor=[i,pos]}
@@ -332,7 +393,7 @@ function applyBlock(kind){
  }
  n.updated=Date.now();active=null;draw()
 }
-window.yadBlocksOpen=(anchor,byKeyboard)=>{const n=note();if(n&&active)window.yadBlocks?.openMenu(anchor,window.yadBlocks.kindOf(n,n.cursor[0]),applyBlock,byKeyboard)};
+window.yadBlocksOpen=(anchor,byKeyboard)=>{const n=note();if(n&&!n.file&&active)window.yadBlocks?.openMenu(anchor,window.yadBlocks.kindOf(n,n.cursor[0]),applyBlock,byKeyboard)};
 // Styles from the keyboard: Ctrl+Alt+0/1/2 text, heading, subheading; Ctrl+Shift+7/8/9/Q numbered, bullets, checklist, quote;
 // Ctrl+Alt+T table; Ctrl+/ opens the whole menu. Formatting marks (Ctrl+B and friends) live in selection.js.
 const BLOCK_KEYS={alt:{Digit0:'',Digit1:'h1',Digit2:'h2',KeyT:'table'},shift:{Digit7:'number',Digit8:'bullet',Digit9:'todo',KeyQ:'quote'}};
@@ -364,7 +425,7 @@ $('dir').onclick=()=>{note().dir={auto:'rtl',rtl:'ltr',ltr:'auto'}[note().dir];d
 $('add').onclick=()=>$('upload').click();
 $('upload').onchange=e=>{if(e.target.files.length)upload(e.target.files[0]);e.target.value=''};
 function upload(file){
- if(closing)return;
+ if(closing||note().file)return;
  const n=note(),[index,pos]=n.cursor;
  const task=(async()=>{
  if(file.size>20*1024*1024)throw Error(tr('attach.tooBig'));
@@ -408,6 +469,7 @@ document.addEventListener('keydown',e=>{
  state.current=Math.max(0,Math.min(state.current||0,state.tabs.length-1));
  if(state.other!==null&&state.other!==undefined&&(state.other>=state.tabs.length||state.other===state.current))state.other=null;
  yadSetLanguage(state.lang||'auto');
+ window.yadTheme?.apply(state.theme);
  window.maksUI?.initChrome();q=writer(rev,(rev,body)=>invoke('save',{rev,body}),(s,e)=>{if(e)showStorageError(s,e);else if(!s)$('status').hidden=true});
  window.yadSoundsInit?.();
  window.yadLibrary?.init({state:()=>state,openNote,remove:deleteNote,restore:restoreNote,purge:purgeNote,create:createNote,save});
@@ -420,7 +482,7 @@ document.addEventListener('keydown',e=>{
  try{await Promise.all([...uploads]);await q.drain();await win.destroy()}
  catch(err){closing=false;document.body.inert=false;alert(tr('save.failed',{e:String(err)}))}
  });
- document.body.inert=false;draw();font(state.cdn).then(resize).catch(()=>{$('info').textContent=tr('font.offline')})
+ document.body.inert=false;draw();window.yadFiles?.init().catch(e=>alert(e));font(state.cdn).then(resize).catch(()=>{$('info').textContent=tr('font.offline')})
 }
 function showStorageError(s,e){
  wake();$('status').hidden=false;$('status').classList.toggle('error',true);

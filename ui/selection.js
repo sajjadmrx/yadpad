@@ -263,5 +263,7 @@ function context(){
   const {n,i}=entries.get(t),a=t.selectionStart,b=t.selectionEnd;
   return {t,n,i,a,b,text:t.value.slice(a,b)};
 }
-window.maksSelection={attach,edit,hide,split,merge,cut,replace,context,rect:selectionRect};
+// Formatting asked for from outside the bar, such as the right-click menu.
+function mark(t,bit){current=t;apply(bit)}
+window.maksSelection={mark,attach,edit,hide,split,merge,cut,replace,context,rect:selectionRect};
 })();

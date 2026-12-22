@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" dir="ltr">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Yad</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chrome.css"><link rel="stylesheet" href="blocks.css"></head>
+<title>Yad</title><script src="theme.js"></script><link rel="stylesheet" href="themes.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chrome.css"><link rel="stylesheet" href="blocks.css"><link rel="stylesheet" href="json.css"></head>
 <body>
 <header data-tauri-drag-region>
 <div class="lead"><button id="mainmenu" data-icon="menu" data-i18n-title="menu" aria-haspopup="menu" aria-expanded="false"></button>
@@ -13,6 +13,9 @@
 <div id="win" dir="ltr"><button id="wmin" data-icon="min" data-i18n-title="win.min"></button><button id="wmax" data-icon="max" data-i18n-title="win.max"></button><button id="wclose" data-icon="x" data-i18n-title="win.close"></button></div>
 </header>
 <div class="popmenu" id="mainpop" role="menu">
+<button id="openfile" role="menuitem" data-icon="upload"><span data-i18n="menu.open"></span><kbd>Ctrl+O</kbd></button>
+<button id="savefile" role="menuitem" data-icon="note"><span data-i18n="menu.save"></span><kbd>Ctrl+S</kbd></button>
+<hr>
 <button id="library" role="menuitem" data-icon="panel"><span data-i18n="menu.library"></span><kbd>Ctrl+K</kbd></button>
 <button id="split" role="menuitem" data-icon="split"><span data-i18n="menu.split"></span><kbd>Ctrl+\</kbd></button>
 <hr>
@@ -20,6 +23,7 @@
 </div>
 <div class="popmenu" id="overflow" role="menu"></div>
 <div class="popmenu blockmenu" id="blockpop" role="menu"></div>
+<div class="popmenu" id="ctxpop" role="menu"></div>
 <div class="popmenu modelmenu" id="modelpop" role="dialog" data-i18n-label="ai.model"><input id="mq" dir="ltr" autocomplete="off" data-i18n-placeholder="ai.models.filter" data-i18n-label="ai.models.filter"><div id="mlist" role="listbox" data-i18n-label="ai.model"></div><hr><button id="mmanage" type="button" data-i18n="ai.models.manage"></button></div>
 <div class="popmenu aimenu" id="aipop" role="menu" data-i18n-label="act.menu"><div class="ask"><input id="aiq" autocomplete="off" dir="auto" data-i18n-placeholder="act.custom" data-i18n-label="act.custom"></div><div id="aiitems"></div></div>
 <main><section id="a"></section><div id="grip"></div><section id="b"></section></main>
@@ -61,7 +65,9 @@
 <div class="top"><div><h2 id="heading"></h2><p id="lead"></p></div><div class="space"></div><button id="closePrefs" data-icon="x" data-i18n-title="close"></button></div>
 <section class="page" id="general" hidden>
 <div class="col">
+<div class="line stack"><label id="themeLabel" data-i18n="theme"></label><div id="themes" role="group" aria-labelledby="themeLabel"></div></div>
 <div class="line stack"><label id="langLabel" data-i18n="lang"></label><div id="langs" role="group" aria-labelledby="langLabel"></div><small class="hint" data-i18n="lang.hint"></small></div>
+<div class="line stack"><label for="defaultapp" data-i18n="default.label"></label><div class="btns"><button id="defaultapp" type="button" data-i18n="default.button"></button></div><small class="hint" data-i18n="default.hint"></small></div>
 </div>
 </section>
 <section class="page" id="writing">
@@ -106,4 +112,4 @@
 <div id="emojisug" role="listbox" data-i18n-label="emoji.suggest" hidden></div>
 <script src="i18n.js"></script><script src="lang/en.js"></script><script src="lang/fa.js"></script><script src="lang/ar.js"></script><script src="lang/tr.js"></script><script src="lang/es.js"></script>
 <script src="sounds.js"></script>
-<script src="queue.js"></script><script src="chrome.js"></script><script src="selection.js"></script><script src="blocks.js"></script><script src="emoji.js"></script><script src="ai.js"></script><script src="library.js"></script><script src="app.js"></script></body></html>
+<script src="queue.js"></script><script src="chrome.js"></script><script src="selection.js"></script><script src="blocks.js"></script><script src="json.js"></script><script src="emoji.js"></script><script src="ai.js"></script><script src="library.js"></script><script src="menu.js"></script><script src="files.js"></script><script src="app.js"></script></body></html>

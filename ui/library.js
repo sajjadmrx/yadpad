@@ -12,7 +12,7 @@ function norm(s) {
     .replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-0x0660))
     .toLowerCase();
 }
-const lines=n=>n.blocks.map(x=>typeof x==='string'?x:x.table?x.table.map(r=>r.join(' ')).join('\n'):null).filter(x=>x!==null).join('\n').split('\n');
+const lines=n=>n.blocks.map(x=>typeof x==='string'?x:x.table?x.table.map(r=>r.join(' ')).join('\n'):x.json??null).filter(x=>x!==null).join('\n').split('\n');
 function heading(n) {
   const first=lines(n).map(l=>l.replace(/[\uE000-\uE3FF]/g,'').trim()).find(Boolean);
   return first ? first.slice(0,80) : (typeof tr==='function' ? tr('untitled') : 'Untitled');
@@ -86,7 +86,8 @@ if (typeof document === 'undefined') {
 
 let api,dialog,input,box,trashBtn,trash=false,sel=0,ids=[];
 const state=()=>api.state();
-const all=()=>Object.values(state().notes);
+// Open files are not notes of the library.
+const all=()=>Object.values(state().notes).filter(n=>!n.file);
 
 function svg(path) {
   const ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path');

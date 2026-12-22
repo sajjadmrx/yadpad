@@ -1,10 +1,11 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-use tauri::{Manager, State};
+use tauri::{Emitter, Manager, State};
 mod db;
+mod files;
 use base64::{engine::general_purpose::STANDARD, Engine};
 use db::Connection;
-use serde_json::{json, Value};
 use serde::Deserialize;
+use serde_json::{json, Value};
 use std::{
     collections::HashMap,
     io::{BufRead, BufReader, Read, Write},
@@ -21,7 +22,8 @@ fn init(c: &Connection) -> ResultS<()> {
     for stmt in "PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;
  CREATE TABLE IF NOT EXISTS workspace(id INTEGER PRIMARY KEY, rev INTEGER, body TEXT);
  INSERT OR IGNORE INTO workspace VALUES(1,0,'null');
- CREATE TABLE IF NOT EXISTS media(id INTEGER PRIMARY KEY, kind TEXT, data TEXT);"
+ CREATE TABLE IF NOT EXISTS media(id INTEGER PRIMARY KEY, kind TEXT, data TEXT);
+ CREATE TABLE IF NOT EXISTS files(path TEXT PRIMARY KEY);"
         .split_terminator(';')
     {
         c.run(stmt, &[])?;
@@ -260,7 +262,11 @@ async fn chat(
     let url = format!(
         "{}/{}",
         root(&service, &base)?,
-        if claude { "messages" } else { "chat/completions" }
+        if claude {
+            "messages"
+        } else {
+            "chat/completions"
+        }
     );
     let mut messages: Vec<Value> = Vec::new();
     if !claude && !system.trim().is_empty() {
@@ -308,7 +314,10 @@ async fn chat(
                         break;
                     }
                 }
-            } else if !line.trim().is_empty() && !line.starts_with("event:") && !line.starts_with(':') {
+            } else if !line.trim().is_empty()
+                && !line.starts_with("event:")
+                && !line.starts_with(':')
+            {
                 other.push_str(&line);
             }
         }
@@ -347,11 +356,22 @@ fn chat_stop(chats: State<Chats>, id: u64) {
 }
 fn main() {
     tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
+        .plugin(tauri_plugin_single_instance::init(|app, args, cwd| {
+            // A second launch hands its files to the window that is already open.
+            if let (Some(db), Some(pending)) =
+                (app.try_state::<Db>(), app.try_state::<files::Pending>())
+            {
+                let args = args.into_iter().skip(1);
+                files::queue(&db, &pending, args, std::path::Path::new(&cwd));
+                let _ = app.emit("open-files", ());
+            }
+
             if let Some(w) = app.get_webview_window("main") {
+                let _ = w.unminimize();
                 let _ = w.set_focus();
             }
         }))
+        .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let portable = std::env::current_exe()?.with_file_name("maks.data");
             let p = if portable.is_dir() {
@@ -366,16 +386,40 @@ fn main() {
             std::fs::create_dir_all(&p)?;
             let c = Connection::open(p.join("maks.sqlite3"))?;
             init(&c)?;
-            app.manage(Mutex::new(c));
+            let db: Db = Mutex::new(c);
+            let pending = files::Pending::default();
+            let args = std::env::args_os()
+                .skip(1)
+                .map(|a| a.to_string_lossy().into_owned());
+            files::queue(&db, &pending, args, &std::env::current_dir()?);
+            app.manage(db);
+            app.manage(pending);
             app.manage(Chats::default());
             let config = &app.config().app.windows[0];
             tauri::WebviewWindowBuilder::from_config(app, config)?
                 .data_directory(p.join("webview"))
+                // The right-click menu's Paste reads the clipboard without a browser prompt.
+                .enable_clipboard_access()
                 .build()?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            restore, save, attach, media, key_set, key_has, key_clear, models, chat, chat_stop
+            restore,
+            save,
+            attach,
+            media,
+            key_set,
+            key_has,
+            key_clear,
+            models,
+            chat,
+            chat_stop,
+            files::launch_files,
+            files::pick_open,
+            files::pick_save,
+            files::read_file,
+            files::write_file,
+            files::open_default_apps
         ])
         .run(tauri::generate_context!())
         .expect("Yad startup");

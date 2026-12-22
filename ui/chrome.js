@@ -126,7 +126,7 @@ function providers(){window.yadAI?.paintSettings()}
 const faNum=n=>yadNumber(n);
 let lastTabs=null;
 function closeMenus(){
- for(const id of ['mainpop','overflow','blockpop','modelpop','aipop'])$(id).classList.remove('open');
+ for(const id of ['mainpop','overflow','blockpop','modelpop','aipop','ctxpop'])$(id).classList.remove('open');
  $('modelBtn').setAttribute('aria-expanded','false');
  $('mainmenu').setAttribute('aria-expanded','false');$('more').setAttribute('aria-expanded','false')
 }
@@ -142,7 +142,7 @@ function drawTabs(titles,current,go,close){
  bar.replaceChildren();
  for(const i of shown){
   const b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');b.title=titles[i];
-  b.setAttribute('aria-selected',String(i===current));
+  b.setAttribute('aria-selected',String(i===current));b.dataset.i=i;
   if(i<9){const n=document.createElement('span');n.className='num';n.textContent=faNum(i+1);b.append(n)}
   const t=document.createElement('bdi');t.textContent=titles[i];b.append(t);
   const x=document.createElement('span');x.className='x';x.setAttribute('role','button');x.title=tr('tab.close')+'  Ctrl+W';x.setAttribute('aria-label',tr('tab.close'));
@@ -226,9 +226,12 @@ function languages(){
    b.onclick=()=>setLanguage(code);box.append(b)
  }
 }
+function themes(){
+ window.yadTheme?.picker($('themes'),state.theme,id=>{state.theme=id;window.yadTheme.apply(id);themes();save()})
+}
 // Everything built from script (not from data-i18n attributes) is rebuilt after a language change.
 function relocalize(){
- page(shownPage);paint();providers();ticks();shortcutList();languages();wmaxIcon();
+ page(shownPage);paint();providers();ticks();shortcutList();languages();themes();wmaxIcon();
  if(!$('pop').hidden)drawFonts();
  window.yadLibrary?.relocalize();window.yadEmoji?.relocalize();window.yadAI?.relocalize()
 }
@@ -265,7 +268,7 @@ function initChrome(){
      $('info').textContent=tr('font.loadFail');$('cdn').value=state.cdn||''
    }
  };
- shortcutList();languages();
+ shortcutList();languages();themes();
  $('tabs').onwheel=e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX))$('tabs').scrollLeft-=e.deltaY}
 }
 window.maksUI={closeMenus,relocalize,drawTabs,tabAppearance,directionIcon,initChrome,providers,preferences,decorate};
