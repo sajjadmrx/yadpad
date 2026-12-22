@@ -1,82 +1,152 @@
-# Yadpad · یادپد
+<p align="center"><img src="brand/yad/yad-desktop-dark.svg" width="96" alt="Yadpad logo"></p>
 
-A quiet place to write, on Windows, macOS, Linux and Android. It can replace Notepad, and it speaks
-Persian as well as it speaks English.
+<h1 align="center">Yadpad</h1>
 
-یادپد یه دفتر یادداشت ساده و بی‌سروصدا برای ویندوز، مک، لینوکس و اندرویده که می‌تونه جای Notepad بشینه
+<p align="center"><b>A quiet place to write that never asks you to save.</b><br>
+A free Notepad replacement for Windows, Mac, Linux and Android, at home in English and Persian.</p>
 
-## Download
+<p align="center">
+  <a href="https://github.com/sajjadmrx/yadpad/releases"><img src="https://img.shields.io/github/v/release/sajjadmrx/yadpad?label=version&color=0c7a5b" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/Windows-supported-0c7a5b" alt="Windows">
+  <img src="https://img.shields.io/badge/Android-7%2B-0c7a5b" alt="Android 7 or newer">
+  <img src="https://img.shields.io/badge/Linux-x64-0c7a5b" alt="Linux x64">
+  <img src="https://img.shields.io/badge/macOS-early-0c7a5b" alt="macOS, early version">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0c7a5b" alt="MIT license"></a>
+</p>
 
-Get the latest version from the [releases page](https://github.com/sajjadmrx/yadpad/releases).
+<p align="center"><b>English</b> · <a href="README.fa.md">فارسی</a></p>
 
-| Your device | File |
-|---|---|
-| Windows | `windows-setup.exe` |
-| Mac with an Apple chip (M1 or newer) | `mac-apple-silicon.dmg` |
-| Linux | `.AppImage`, `.deb` or `.rpm` |
-| Android phone (64-bit, Android 7 or newer) | `android-arm64.apk` |
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.webp"><img src=".github/assets/hero.webp" alt="Yadpad with an English and a Persian note side by side, and its notes on a phone"></picture>
 
-The Windows and Mac files don't have a paid certificate yet, so your system may warn you the first
-time. The release notes explain how to open them.
+<div align="center">
+
+### Download
+
+| Windows | Mac | Linux | Android |
+| --- | --- | --- | --- |
+| [windows-setup.exe](https://github.com/sajjadmrx/yadpad/releases/latest) | [mac-apple-silicon.dmg](https://github.com/sajjadmrx/yadpad/releases/latest) | [AppImage, deb or rpm](https://github.com/sajjadmrx/yadpad/releases/latest) | [android-arm64.apk](https://github.com/sajjadmrx/yadpad/releases/latest) |
+
+The Mac version needs an Apple chip (M1 or newer). Android needs a 64-bit phone with Android 7 or newer.
+
+</div>
+
+<table align="center">
+  <tr>
+    <td align="center" width="25%"><h3>0</h3>accounts, ads<br>or telemetry</td>
+    <td align="center" width="25%"><h3>&lt; 10 MB</h3>to download<br>on Windows</td>
+    <td align="center" width="25%"><h3>4</h3>systems: Windows, Mac,<br>Linux and Android</td>
+    <td align="center" width="25%"><h3>5</h3>interface<br>languages</td>
+  </tr>
+</table>
+
+## Why Yadpad
+
+- **It keeps everything.** Notes save themselves as you type, and a deleted note can be restored for
+  30 days.
+- **It stays out of the way.** The buttons fade while you write, and focus mode dims everything except
+  the lines you're on.
+- **It opens your files too.** Use it for `.txt`, `.md`, `.log` and `.json` files, and make it your
+  default app if you like it better than Notepad.
+- **It's built for right to left.** Persian and Arabic notes sit properly beside English ones, with
+  Persian fonts included and Jalali dates one keystroke away.
+- **It's yours.** Notes stay on your device, and speech is recognised there too.
+
+If Yadpad is useful to you, a ⭐ on GitHub helps other people find it.
+
+## See it work
+
+<p align="center"><img src=".github/assets/demo.gif" alt="Typing a note, inserting today's date from the slash menu, then pasting JSON that turns into a tree"><br><sub>Type <code>/</code> for the date, paste JSON and read it as a tree</sub></p>
 
 ## Features
 
-- **Writing:** headings, lists, checklists, quotes, tables, JSON blocks, pictures and emoji, with
-  focus mode and find and replace.
-- **Files:** open and save `.txt`, `.md`, `.log` and `.json` files, or set Yadpad as their default
-  app.
-- **Notes:** search, pin, and restore deleted notes. On a phone they are a grid of cards.
-- **Slash menu:** type `/` for Jalali and Gregorian dates, the time, your own snippets and AI
-  commands.
-- **Reminders:** a note can come back at a set time, with Jalali dates in Persian. On Windows and Android they
-  arrive with Yadpad closed. On macOS and Linux they show while it is open.
-- **Voice typing:** Persian and English, recognised on your own device, with spoken punctuation.
-- **AI, if you want it:** OpenAI, Anthropic, OpenRouter, Groq, Gemini, Ollama or any
-  OpenAI-compatible service. OpenRouter, Groq and Gemini have free models.
-- **Posts:** split a text to fit X, Threads, Bluesky or Telegram, and check its length for LinkedIn
+<table>
+  <tr>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/focus-dark.webp"><img src=".github/assets/focus.webp" alt="A note in focus mode, with only the middle lines bright"></picture><br><b>Focus mode</b><br>Everything fades except the lines you're writing. Turn it on for one note, or for every new one.</td>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/slash-dark.webp"><img src=".github/assets/slash.webp" alt="The slash menu with dates, the time and commands"></picture><br><b>Slash menu</b><br>Type <code>/</code> for dates, the time, headings, your own snippets and AI commands.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/json-dark.webp"><img src=".github/assets/json.webp" alt="A pasted JSON document shown as a tree"></picture><br><b>JSON you can read</b><br>Paste JSON and it becomes a tree you can fold, format and copy.</td>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/remind-dark.webp"><img src=".github/assets/remind.webp" alt="The reminder picker with quick times and a calendar"></picture><br><b>Reminders</b><br>A note can come back at a set time. On Windows and Android it arrives even when Yadpad is closed.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/phone-dark.webp"><img src=".github/assets/phone.webp" alt="Notes as cards on a phone, in English and in Persian"></picture><br><b>Made for phones too</b><br>On Android your notes are a grid of cards, with search and pins.</td>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/themes-dark.webp"><img src=".github/assets/themes.webp" alt="The same note in five themes"></picture><br><b>Five themes</b><br>Dark, Light, Snow, Batman and GitHub.</td>
+  </tr>
+</table>
+
+- **Writing**: headings, lists, checklists, quotes, tables, pictures and emoji, with find and replace,
+  tabs and two notes side by side.
+- **Voice typing**: English and Persian, recognised on your own device, with spoken punctuation. The
+  speech model downloads once, about 190 MB for English and 575 MB for Persian.
+- **AI, only if you want it**: OpenAI, Anthropic, OpenRouter, Groq, Gemini, Ollama or any
+  OpenAI-compatible service, with your own key.
+- **Posts**: split a long text to fit X, Threads, Bluesky or Telegram, and check its length for LinkedIn
   and Instagram.
-- **Look:** five themes, several Persian fonts, and an interface in English, Persian, Arabic,
-  Spanish and Turkish.
+- **Languages**: English, Persian, Arabic, Spanish and Turkish.
 
-## Privacy
+## Install
 
-Notes stay on your device. Your voice is never sent online: the speech model is downloaded once
-(about 575 MB for Persian, 190 MB for English) and runs locally.
+Yadpad has no paid Windows or Apple certificate yet, so your system may warn you the first time:
 
-The AI features are the exception. What you send to them goes to the service you chose. API keys
-are kept in the system keychain on desktop, and in the app's private storage on Android.
+- **Windows**: if you see "Windows protected your PC", choose **More info**, then **Run anyway**.
+- **Mac**: if macOS blocks it, open **System Settings > Privacy & Security** and choose **Open Anyway**.
+- **Linux**: make the AppImage executable before you open it.
+- **Android**: allow your browser or file manager to install apps when it asks.
 
-Phone and computer notes are separate. There is no sync.
+Every release has a `SHA256SUMS.txt` file, so you can check that your download is the original.
 
-## Building
+## FAQ
+
+<details>
+<summary><b>Do my notes sync between my phone and computer?</b></summary>
+
+No. Each device keeps its own notes, and there is no account.
+
+</details>
+
+<details>
+<summary><b>What does Yadpad send over the internet?</b></summary>
+
+Nothing on its own. It goes online when you download a speech model, use a font from the web, or use the
+AI features. What you send to the AI goes to the service you chose. API keys are kept in the system
+keychain on computers, and in the app's private storage on Android.
+
+</details>
+
+<details>
+<summary><b>How well tested is it?</b></summary>
+
+Windows and Android have been used the most. The Linux build passes an automated click-through test. The
+Mac version is new and has had very little testing. If something is off, please
+[open an issue](https://github.com/sajjadmrx/yadpad/issues).
+
+</details>
+
+<details>
+<summary><b>Do reminders work when Yadpad is closed?</b></summary>
+
+On Windows and Android, yes. On Mac and Linux they show only while Yadpad is open.
+
+</details>
+
+<details>
+<summary><b>Is there a version for iPhone or Intel Macs?</b></summary>
+
+Not at the moment.
+
+</details>
+
+## Building from source
 
 Yadpad is a [Tauri 2](https://tauri.app) app: Rust in `src-tauri/`, plain JavaScript in `ui/`.
 
-You need [Rust](https://rustup.rs), [Bun](https://bun.sh) and the
-[Tauri prerequisites](https://tauri.app/start/prerequisites/). The speech engine also needs LLVM
-(`libclang`), and on Windows the Vulkan SDK 1.4.321.1. `.cargo/config.toml` expects it in
-`C:\VulkanSDK\1.4.321.1` unless `VULKAN_SDK` is already set.
-
 ```sh
 bun install
-bun run dev                       # run while developing
-bun run build --bundles nsis      # Windows installer
-bun run test                      # JavaScript and Rust tests
+bun run dev     # run it
+bun run test    # tests
 ```
 
-For Android you also need the Android SDK, NDK and JDK 21.
-
-```sh
-bun run build:android             # arm64 APK
-```
-
-Without a release key the APK is signed with the local debug key, which is fine for your own phone but
-not for sharing. To sign it properly, set `ANDROID_KEYSTORE` to the keystore file and
-`ANDROID_KEYSTORE_PASSWORD` to its password. On GitHub, the Android workflow reads the repository
-secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD`.
-
-Windows and Android have been used the most. The Linux build passes an automated click-through test.
-The macOS build is new, supports Apple chips only and has had very little testing.
+[The build guide](docs/building.md) lists what you need to install first, and covers Android.
 
 ## Credits
 
@@ -86,6 +156,11 @@ The macOS build is new, supports Apple chips only and has had very little testin
   [Sahel](https://github.com/rastikerdar/sahel-font),
   [Estedad](https://github.com/aminabedi68/Estedad) and
   [Dastkhat](https://github.com/dastyar-io/dastkhat-font).
+
+## The name
+
+*Yad* (یاد) is Persian for memory, and a *yaddasht* (یادداشت) is a note. Yadpad is a pad for the things
+you want to remember.
 
 ## License
 
