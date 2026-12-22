@@ -7,7 +7,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-22.04]
+        # macos-latest builds for Apple chips, macos-26-intel for Intel.
+        os: [windows-latest, macos-latest, macos-26-intel, ubuntu-22.04]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -28,6 +29,7 @@ jobs:
           hdiutil attach src-tauri/target/release/bundle/dmg/*.dmg -nobrowse -mountpoint /tmp/yadpad
           codesign --verify --deep --strict --verbose=2 /tmp/yadpad/Yadpad.app
           codesign -dv --entitlements - /tmp/yadpad/Yadpad.app
+          test "$(lipo -archs /tmp/yadpad/Yadpad.app/Contents/MacOS/yad)" = "$(uname -m)"
           open /tmp/yadpad/Yadpad.app
           sleep 8
           pgrep -x yad
