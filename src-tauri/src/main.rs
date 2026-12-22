@@ -437,7 +437,7 @@ fn main() {
             voice::voice_transcribe
         ])
         .build(tauri::generate_context!())
-        .expect("Yad startup")
+        .expect("Yadpad startup")
         .run(|app, event| {
             if let tauri::RunEvent::Exit = event {
                 if let Some(voice) = app.try_state::<Arc<voice::Voice>>() {

@@ -3,6 +3,6 @@
 <plist version="1.0">
 <dict>
   <key>NSMicrophoneUsageDescription</key>
-  <string>Yad uses the microphone to type what you say.</string>
+  <string>Yadpad uses the microphone to type what you say.</string>
 </dict>
 </plist>
