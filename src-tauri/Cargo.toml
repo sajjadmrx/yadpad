@@ -10,11 +10,15 @@ tauri-build= { version = "2", features = [] }
 tauri= { version = "2", features = [] }
 tauri-plugin-single-instance="2"
 tauri-plugin-dialog="2"
+whisper-rs="0.16"
+sha2="0.10"
 serde_json="1"
 base64="0.22"
 serde= { version = "1", features = ["derive"] }
 
 [target.'cfg(windows)'.dependencies]
+# Recognition runs on the graphics card. Building this needs the Vulkan SDK.
+whisper-rs= { version = "0.16", features = ["vulkan"] }
 keyring= { version = "3", features = ["windows-native"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
@@ -26,3 +30,12 @@ keyring= { version = "3", features = ["linux-native"] }
 
 [features]
 custom-protocol= ["tauri/custom-protocol"]
+
+
+# Speech recognition is unusably slow without optimisation, even in development.
+[profile.dev.package.whisper-rs-sys]
+opt-level=3
+
+# Checking a half-gigabyte download takes minutes without optimisation.
+[profile.dev.package.sha2]
+opt-level=3

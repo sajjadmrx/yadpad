@@ -1,0 +1,2 @@
+vulkan-1.dll is the Vulkan Loader by The Khronos Group and LunarG, under the Apache License 2.0.
+https://github.com/KhronosGroup/Vulkan-Loader

@@ -244,9 +244,9 @@ body.quiet header:not(:hover) .tab[aria-selected=true]:after{opacity:0}
 .lfoot button{margin:0;padding:3px 8px;color:var(--dim);background:none;font-size:12.5px}
 .lfoot button[hidden]{display:none}
 
-#langs{display:flex;flex-wrap:wrap;gap:6px}
-#langs button{margin:0;padding:8px 14px;color:var(--dim);font-size:13.5px;background:var(--sunk);border:1px solid var(--line);border-radius:11px}
-#langs button.on{background:var(--accent-fill);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 27%,transparent)}
+#langs,#voiceLang{display:flex;flex-wrap:wrap;gap:6px}
+#langs button,#voiceLang button{margin:0;padding:8px 14px;color:var(--dim);font-size:13.5px;background:var(--sunk);border:1px solid var(--line);border-radius:11px}
+#langs button.on,#voiceLang button.on{background:var(--accent-fill);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 27%,transparent)}
 #prefs small.hint{color:var(--faint);font-size:12.5px;line-height:1.8}
 
 #prefs #shortcuts{gap:6px 18px}
@@ -278,3 +278,33 @@ article textarea.filetext{tab-size:4}
 /* dialog is listed because the browser makes modal dialogs selectable again. */
 body,dialog{user-select:none;-webkit-user-select:none}
 input,textarea,#thread,.aicard .body,.jtree,.jerror{user-select:text;-webkit-user-select:text}
+
+/* voice typing */
+#mic.on{color:var(--danger)}
+#mic.busy:not(.on){color:var(--accent);animation:listening .8s ease-in-out infinite}
+@keyframes listening{50%{opacity:.45}}
+#voiceLang+.hint{display:block;margin-top:8px}
+#prefs #voice .col>.hint{display:block;margin-top:14px;color:var(--dim)}
+#prefs .vmodel{grid-template-columns:96px minmax(0,1fr) auto;gap:4px 12px;min-height:70px}
+.vinfo{padding-inline-end:12px}
+#prefs .vmodel:last-child{border-bottom:1px solid var(--line)}
+.vname{font-size:14px;font-weight:600;color:var(--dim)}
+.vmodel.current .vname{color:var(--fg)}
+.vnote{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:13px;line-height:1.7;font-variant-numeric:tabular-nums}
+.vnote svg{flex:none;width:17px;height:17px;color:var(--accent)}
+.vmodel:not(.current) .vnote svg{display:none}
+.vnote output{margin-inline-start:auto}
+.vbar{height:4px;margin:7px 0 5px;border-radius:4px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}
+.vbar i{width:0;height:100%;margin:0;border-radius:inherit;background:var(--accent);transition:width .5s linear}
+.vbar.paused i{opacity:.45}
+.vbar.waiting{animation:listening 1.6s ease-in-out infinite}
+#prefs .vbtn{margin:0;padding:8px 14px;color:var(--fg);font-size:13.5px;white-space:nowrap;background:var(--soft);border:1px solid var(--line);border-radius:11px;transition:background-color .15s,color .15s,transform .12s ease-out}
+#prefs .vbtn:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+#prefs .vbtn:active{transform:scale(.97)}
+#prefs .current .vbtn.get{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
+#prefs .current .vbtn.get:hover{background:var(--accent-hover)}
+#prefs .vbtn.quiet{padding-inline:0;color:var(--dim);background:none;border-color:transparent}
+#prefs .vbtn.quiet:hover{color:var(--fg)}
+#prefs .vbtn.quiet.delete:hover{color:var(--danger)}
+@media(max-width:700px){#prefs .vmodel{grid-template-columns:minmax(0,1fr) auto}.vinfo{grid-row:2;grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){#prefs .vbtn,.vbar i{transition:none}}

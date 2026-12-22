@@ -16,6 +16,13 @@ const FILES = [
   'menu.test.cjs',
   'ui/files.js',
   'files.test.cjs',
+  'ui/voice.js',
+  'ui/voice-worklet.js',
+  'voice.test.cjs',
+  'ui/voice-mic.js',
+  'mic.test.cjs',
+  'ui/voice-ghost.js',
+  'ghost.test.cjs',
   'scripts/style/cli.cjs',
 ];
 

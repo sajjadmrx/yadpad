@@ -1,0 +1,54 @@
+.micpick {
+  display: flex;
+  grid-column: 2 / 4;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.micpick select,
+.micpick button {
+  margin: 0;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--sunk);
+  color: var(--fg);
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.micpick select {
+  flex: 1;
+  min-width: 200px;
+  padding: 0 12px;
+  padding-inline-end: 34px;
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--dim) 50% 72%, transparent 72%),
+    linear-gradient(-45deg, transparent 50%, var(--dim) 50% 72%, transparent 72%);
+  background-position:
+    right 19px center,
+    right 13px center;
+  background-repeat: no-repeat;
+  background-size: 6px 6px;
+}
+
+:root[dir="rtl"] .micpick select {
+  background-position:
+    left 13px center,
+    left 19px center;
+}
+
+.micpick button {
+  padding: 0 14px;
+}
+
+.micpick button[hidden] {
+  display: none;
+}
+
+:is(.micpick select, .micpick button):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

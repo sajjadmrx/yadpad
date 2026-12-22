@@ -1,0 +1,15 @@
+# Speech engine (whisper.cpp). Building it needs LLVM for libclang.
+[env]
+# Where the required Vulkan SDK installs itself, for terminals that do not have the variable yet.
+# A VULKAN_SDK that is already set wins.
+VULKAN_SDK = 'C:\VulkanSDK\1.4.321.1'
+# Build for ordinary x64 processors, not only the one doing the build.
+GGML_NATIVE = "OFF"
+# Avoids a dependency on the OpenMP runtime, which other computers may not have.
+GGML_OPENMP = "OFF"
+# Restores compiler optimisation on Windows.
+CMAKE_PROJECT_INCLUDE = { value = ".cargo/whisper.cmake", relative = true }
+
+# The C++ runtime is built in, so people need no redistributable installed.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

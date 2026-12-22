@@ -3,6 +3,7 @@ const paths={
  split:'M4 4h16q1 0 1 1v14q0 1-1 1H4q-1 0-1-1V5q0-1 1-1ZM12 4v16',
  plus:'M5 12h14M12 5v14',x:'M6 6l12 12M18 6 6 18',
  spark:'M10 4Q9 12 2 13q7 1 8 9 1-8 8-9-7-1-8-9ZM19 2v6m-3-3h6',
+ mic:'M12 3q3 0 3 3v5q0 3-3 3t-3-3V6q0-3 3-3ZM6 11q0 6 6 6t6-6M12 17v4M8 21h8',
  globe:'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18ZM3 12h18M12 3q4.5 4.5 0 18M12 3q-4.5 4.5 0 18',
  gear:'M10 2.5h4l.7 2.3 2 .9 2.1-1.1 2.3 3.7-1.8 1.8v3.8l1.8 1.8-2.3 3.7-2.1-1.1-2 .9-.7 2.3h-4l-.7-2.3-2-.9-2.1 1.1-2.3-3.7 1.8-1.8v-3.8L2.9 8.3l2.3-3.7 2.1 1.1 2-.9ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Z',
  clip:'M20 11 11 20a6 6 0 0 1-8-9l9-9a4 4 0 0 1 6 6l-9 9a2 2 0 0 1-3-3l8-8',
@@ -43,6 +44,7 @@ function directionIcon(dir){
 const pages={
  general:['page.general','page.general.lead'],
  writing:['page.writing','page.writing.lead'],
+ voice:['page.voice','page.voice.lead'],
  intelligence:['page.ai','page.ai.lead'],
  memory:['page.memory','page.memory.lead'],
  shortcuts:['page.shortcuts','page.shortcuts.lead']
@@ -81,6 +83,7 @@ function page(id){
    if(on){shownPage=id;$('heading').textContent=tr(pages[id][0]);$('lead').textContent=tr(pages[id][1])}
  }
  closeFonts();$('info').textContent=''
+ if(id==='voice'){window.yadVoice?.paintSettings();window.yadMic?.paintSettings()}
 }
 let systemFonts=null;
 async function loadSystemFonts(){

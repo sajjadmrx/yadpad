@@ -76,12 +76,13 @@ function fit(t){
  if(t.style.height!==height)t.style.height=height
 }
 const scrollTargets=new WeakMap();
-function center(t,smooth=false){
+// `at` centres on that height in the pane instead of the caret's.
+function center(t,smooth=false,at){
  if(!t?.isConnected)return;
  if(t.selectionStart!==t.selectionEnd||t===dragEditor)return;
  const pane=t.closest('section');
  const line=parseFloat(getComputedStyle(t).lineHeight);
- const y=t.getBoundingClientRect().top-pane.getBoundingClientRect().top+measure(t,t.value.slice(0,t.selectionEnd))-line/2;
+ const y=at??t.getBoundingClientRect().top-pane.getBoundingClientRect().top+measure(t,t.value.slice(0,t.selectionEnd))-line/2;
  if(!pane.classList.contains('focus')&&y>=line/2&&y<=pane.clientHeight-line/2)return;
  const delta=y-pane.clientHeight/2;
  if(!(Math.abs(delta)>3)){scrollTargets.delete(pane);return}
@@ -482,7 +483,7 @@ document.addEventListener('keydown',e=>{
  try{await Promise.all([...uploads]);await q.drain();await win.destroy()}
  catch(err){closing=false;document.body.inert=false;alert(tr('save.failed',{e:String(err)}))}
  });
- document.body.inert=false;draw();window.yadFiles?.init().catch(e=>alert(e));font(state.cdn).then(resize).catch(()=>{$('info').textContent=tr('font.offline')})
+ document.body.inert=false;draw();window.yadVoice?.init();window.yadFiles?.init().catch(e=>alert(e));font(state.cdn).then(resize).catch(()=>{$('info').textContent=tr('font.offline')})
 }
 function showStorageError(s,e){
  wake();$('status').hidden=false;$('status').classList.toggle('error',true);

@@ -1,0 +1,8 @@
+{
+  "bundle": {
+    "resources": {
+      "redist/vulkan-1.dll": "redist/vulkan-1.dll",
+      "redist/NOTICE.txt": "redist/NOTICE.txt"
+    }
+  }
+}

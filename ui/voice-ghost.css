@@ -1,0 +1,90 @@
+/* Words on their way into the note, drawn over it where they will land. */
+article:has(> .filetext) {
+  position: relative;
+}
+
+.voice-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  pointer-events: none;
+}
+
+article textarea.dictating,
+article .has-ink textarea.dictating {
+  color: transparent;
+  caret-color: transparent;
+}
+
+article textarea.dictating::selection {
+  color: transparent;
+}
+
+article textarea.dictating::placeholder {
+  color: transparent;
+}
+
+article textarea.dictating.away {
+  caret-color: var(--accent);
+}
+
+.writing-block.has-ink textarea.dictating ~ .ink-layer {
+  visibility: hidden;
+}
+
+/* Still open to change; a word both readings agree on takes the note's own colour. */
+.voice-words {
+  color: var(--dim);
+}
+
+.voice-words span {
+  transition: color 0.2s ease;
+}
+
+.voice-words .firm {
+  color: var(--fg);
+}
+
+/* Takes no room, so the text around it stays exactly where the field has it. */
+.voice-caret {
+  position: relative;
+}
+
+.voice-caret b {
+  position: absolute;
+  top: 8%;
+  left: -1px;
+  width: 3px;
+  height: 84%;
+  border-radius: 3px;
+  background: var(--accent);
+  box-shadow: 0 0 0 calc(var(--level, 0) * 5px) color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+.voice-extra {
+  margin-inline: 0.3em;
+  unicode-bidi: isolate;
+  color: var(--faint);
+}
+
+.voice-extra:empty:not(.dots) {
+  display: none;
+}
+
+/* Waits a moment, so a quick answer never flashes them. */
+.voice-extra.dots::before {
+  content: "•••";
+  font-size: 0.6em;
+  letter-spacing: 0.15em;
+  vertical-align: 0.2em;
+  animation:
+    voice-dots-in 0.2s 0.35s ease-out backwards,
+    listening 1.4s 0.55s ease-in-out infinite;
+}
+
+@keyframes voice-dots-in {
+  from {
+    opacity: 0;
+  }
+}

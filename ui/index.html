@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" dir="ltr">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Yad</title><script src="theme.js"></script><link rel="stylesheet" href="themes.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chrome.css"><link rel="stylesheet" href="blocks.css"><link rel="stylesheet" href="json.css"></head>
+<title>Yad</title><script src="theme.js"></script><link rel="stylesheet" href="themes.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chrome.css"><link rel="stylesheet" href="blocks.css"><link rel="stylesheet" href="voice-mic.css"><link rel="stylesheet" href="voice-bar.css"><link rel="stylesheet" href="voice-ghost.css"><link rel="stylesheet" href="json.css"></head>
 <body>
 <header data-tauri-drag-region>
 <div class="lead"><button id="mainmenu" data-icon="menu" data-i18n-title="menu" aria-haspopup="menu" aria-expanded="false"></button>
@@ -44,7 +44,9 @@
 <button id="type" data-icon="type" data-i18n-title="tools.font"></button>
 <button id="blocks" data-icon="list" data-i18n-title="blk.menu" aria-haspopup="menu"></button>
 <button id="emoji" data-icon="smile" data-i18n-title="tools.emoji" aria-haspopup="true" aria-expanded="false"></button>
+<button id="mic" data-icon="mic" data-i18n-title="tools.voice" aria-pressed="false"></button>
 <i></i><button id="add" data-icon="clip" data-i18n-title="tools.attach"></button>
+<div id="voicebar" hidden><span class="vmeter" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><p id="voicetext" role="status"></p><button id="voicestop" type="button"></button></div>
 </div></footer>
 <input id="upload" type="file" accept="image/*,audio/*,video/*" hidden>
 <dialog id="list" data-i18n-label="lib.title">
@@ -57,6 +59,7 @@
 <nav role="tablist" data-i18n-label="prefs.sections">
 <button role="tab" data-page="general" data-icon="globe"><span data-i18n="page.general"></span></button>
 <button role="tab" data-page="writing" data-icon="type"><span data-i18n="page.writing"></span></button>
+<button role="tab" data-page="voice" data-icon="mic"><span data-i18n="page.voice"></span></button>
 <button role="tab" data-page="intelligence" data-icon="chat"><span data-i18n="page.ai"></span></button>
 <button role="tab" data-page="memory" data-icon="note"><span data-i18n="page.memory"></span></button>
 <button role="tab" data-page="shortcuts" data-icon="keyboard"><span data-i18n="page.shortcuts"></span></button>
@@ -83,6 +86,14 @@
 </div>
 <div class="paper-wrap"><small data-i18n="preview"></small>
 <div class="paper" id="paper" aria-hidden="true"><p data-i18n="sample.1"></p><p class="second"><span data-i18n="sample.2"></span><span class="caret"></span></p></div></div>
+</section>
+<section class="page" id="voice" hidden>
+<div class="col">
+<div class="line stack"><label id="voiceLangLabel" data-i18n="voice.lang"></label><div id="voiceLang" role="group" aria-labelledby="voiceLangLabel"></div><small class="hint" id="voiceHint"></small></div>
+<div id="voiceModels"></div>
+<div class="line"><label for="voiceMic" data-i18n="voice.mic"></label><div class="micpick"><select id="voiceMic"></select><button id="voiceMicNames" type="button" data-i18n="voice.mic.names" hidden></button></div></div>
+<small class="hint" data-i18n="voice.private"></small>
+</div>
 </section>
 <section class="page" id="intelligence" hidden>
 <div class="col">
@@ -112,4 +123,4 @@
 <div id="emojisug" role="listbox" data-i18n-label="emoji.suggest" hidden></div>
 <script src="i18n.js"></script><script src="lang/en.js"></script><script src="lang/fa.js"></script><script src="lang/ar.js"></script><script src="lang/tr.js"></script><script src="lang/es.js"></script>
 <script src="sounds.js"></script>
-<script src="queue.js"></script><script src="chrome.js"></script><script src="selection.js"></script><script src="blocks.js"></script><script src="json.js"></script><script src="emoji.js"></script><script src="ai.js"></script><script src="library.js"></script><script src="menu.js"></script><script src="files.js"></script><script src="app.js"></script></body></html>
+<script src="queue.js"></script><script src="chrome.js"></script><script src="selection.js"></script><script src="blocks.js"></script><script src="json.js"></script><script src="emoji.js"></script><script src="ai.js"></script><script src="library.js"></script><script src="menu.js"></script><script src="files.js"></script><script src="voice-mic.js"></script><script src="voice-ghost.js"></script><script src="voice.js"></script><script src="app.js"></script></body></html>

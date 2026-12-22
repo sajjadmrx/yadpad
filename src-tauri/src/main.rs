@@ -2,6 +2,7 @@
 use tauri::{Emitter, Manager, State};
 mod db;
 mod files;
+mod voice;
 use base64::{engine::general_purpose::STANDARD, Engine};
 use db::Connection;
 use serde::Deserialize;
@@ -159,22 +160,30 @@ fn key_clear(service: String) -> ResultS<()> {
     }
 }
 
-/// Starts curl with the secrets on stdin, so they never show up in the process list.
-fn curl(service: &str, url: &str, body: Option<String>, stream: bool) -> ResultS<Child> {
-    let key = stored_key(service);
-    clean_key(&key)?;
+/// The system's curl, without a console window.
+fn curl_program() -> ResultS<Command> {
     #[cfg(windows)]
     let mut cmd = Command::new(
         std::path::PathBuf::from(std::env::var_os("SystemRoot").ok_or("Windows")?)
             .join("System32/curl.exe"),
     );
     #[cfg(not(windows))]
-    let mut cmd = Command::new("curl");
+    let cmd = Command::new("curl");
+
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
         cmd.creation_flags(0x08000000);
     }
+
+    Ok(cmd)
+}
+
+/// Starts curl with the secrets on stdin, so they never show up in the process list.
+fn curl(service: &str, url: &str, body: Option<String>, stream: bool) -> ResultS<Child> {
+    let key = stored_key(service);
+    clean_key(&key)?;
+    let mut cmd = curl_program()?;
     let mut config = String::new();
     if service == "Anthropic" {
         config.push_str(&format!(
@@ -395,6 +404,7 @@ fn main() {
             app.manage(db);
             app.manage(pending);
             app.manage(Chats::default());
+            app.manage(Arc::new(voice::Voice::new(p.join("models"))));
             let config = &app.config().app.windows[0];
             tauri::WebviewWindowBuilder::from_config(app, config)?
                 .data_directory(p.join("webview"))
@@ -419,10 +429,22 @@ fn main() {
             files::pick_save,
             files::read_file,
             files::write_file,
-            files::open_default_apps
+            files::open_default_apps,
+            voice::voice_models,
+            voice::voice_download,
+            voice::voice_cancel,
+            voice::voice_delete,
+            voice::voice_transcribe
         ])
-        .run(tauri::generate_context!())
-        .expect("Yad startup");
+        .build(tauri::generate_context!())
+        .expect("Yad startup")
+        .run(|app, event| {
+            if let tauri::RunEvent::Exit = event {
+                if let Some(voice) = app.try_state::<Arc<voice::Voice>>() {
+                    voice.stop_all();
+                }
+            }
+        });
 }
 #[test]
 fn stale_snapshot_cannot_overwrite() {
