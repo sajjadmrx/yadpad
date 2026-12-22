@@ -25,12 +25,12 @@ aside .ph button[data-icon]:hover{background:var(--soft);color:var(--fg)}
 #thread .md pre{margin:6px 0;padding:10px 12px;background:var(--bg);border-radius:10px;overflow:auto;direction:ltr;font:13px/1.6 ui-monospace,Consolas,monospace}
 #thread .md code{font:13px ui-monospace,Consolas,monospace;padding:1px 5px;background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:5px}
 #thread .md pre code{padding:0;background:none}
-.acts{display:flex;gap:2px;margin-top:6px;opacity:0;transition:opacity .15s}
-.ai:hover .acts,.ai:focus-within .acts,#thread .ai:last-child .acts{opacity:1}
-.acts button{gap:6px;padding:3px 9px;color:var(--faint);font-size:12.5px;border-radius:8px}
-.acts button svg{width:15px;height:15px}
-.acts button:hover{background:var(--soft);color:var(--fg)}
-.acts button.main{color:var(--accent);background:var(--tint)}
+#thread .acts{display:flex;gap:2px;margin-top:6px;opacity:0;transition:opacity .15s}
+#thread .ai:hover .acts,#thread .ai:focus-within .acts,#thread .ai:last-child .acts{opacity:1}
+#thread .acts button{gap:6px;padding:3px 9px;color:var(--faint);font-size:12.5px;border-radius:8px}
+#thread .acts button svg{width:15px;height:15px}
+#thread .acts button:hover{background:var(--soft);color:var(--fg)}
+#thread .acts button.main{color:var(--accent);background:var(--tint)}
 .caret{display:inline-block;width:7px;height:1.1em;margin-inline-start:3px;vertical-align:-.2em;background:var(--accent);border-radius:2px;animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.caret{animation:none}}
