@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" dir="ltr">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Yadpad</title><script src="theme.js"></script><script src="phone.js"></script><script src="android.js"></script><link rel="stylesheet" href="themes.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chrome.css"><link rel="stylesheet" href="blocks.css"><link rel="stylesheet" href="voice-mic.css"><link rel="stylesheet" href="voice-bar.css"><link rel="stylesheet" href="voice-ghost.css"><link rel="stylesheet" href="json.css"><link rel="stylesheet" href="edit.css"><link rel="stylesheet" href="slash.css"><link rel="stylesheet" href="post.css"><link rel="stylesheet" href="phone.css"></head>
+<title>Yadpad</title><script src="theme.js"></script><script src="phone.js"></script><script src="android.js"></script><link rel="stylesheet" href="themes.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chrome.css"><link rel="stylesheet" href="library.css"><link rel="stylesheet" href="blocks.css"><link rel="stylesheet" href="voice-mic.css"><link rel="stylesheet" href="voice-bar.css"><link rel="stylesheet" href="voice-ghost.css"><link rel="stylesheet" href="json.css"><link rel="stylesheet" href="edit.css"><link rel="stylesheet" href="slash.css"><link rel="stylesheet" href="post.css"><link rel="stylesheet" href="phone.css"></head>
 <body>
 <header data-tauri-drag-region>
 <div class="lead"><button id="mainmenu" data-icon="menu" data-i18n-title="menu" aria-haspopup="menu" aria-expanded="false"></button>
@@ -58,9 +58,12 @@
 <input id="upload" type="file" accept="image/*,audio/*,video/*" hidden>
 <dialog id="closeask" aria-labelledby="closetext"><form method="dialog"><p id="closetext" dir="auto"></p><div class="choices"><button value="save" class="primary" data-i18n="file.close.save" autofocus></button><button value="discard" data-i18n="file.close.discard"></button><button value="cancel" data-i18n="file.close.cancel"></button></div></form></dialog>
 <dialog id="list" data-i18n-label="lib.title">
-<label class="lq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14ZM20 20l-4-4"/></svg><input id="lq" data-i18n-placeholder="lib.search" autocomplete="off" data-i18n-label="lib.searchLabel"><button id="lclose" type="button" data-icon="x" data-i18n-title="win.close"></button></label>
-<div id="lres"></div>
+<div class="lhead"><button id="lback" type="button" data-i18n-title="lib.back" hidden></button><h2 id="ltitle"><span></span></h2><bdi id="lcount"></bdi><span class="space"></span><button id="lbin" type="button" data-i18n-title="lib.deleted" hidden></button><button id="lset" type="button" data-icon="gear" data-i18n-title="menu.settings"></button></div>
+<label class="lq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14ZM20 20l-4-4"/></svg><input id="lq" data-i18n-placeholder="lib.search" autocomplete="off" data-i18n-label="lib.searchLabel"><button id="lclose" type="button" data-icon="x" data-i18n-title="lib.clear" hidden></button></label>
+<div class="lbody"><div id="lres"></div><div id="lview" aria-hidden="true"></div></div>
+<button id="lnew" type="button" data-icon="plus" data-i18n-title="lib.new"></button>
 <div class="lfoot"><span><kbd>↑↓</kbd> <span data-i18n="lib.select"></span></span><span><kbd>Enter</kbd> <span data-i18n="lib.open"></span></span><div class="space"></div><button id="ltrash" type="button" hidden></button></div>
+<div class="popmenu" id="lmenu" role="menu"></div>
 </dialog>
 <dialog id="post" aria-labelledby="posttitle">
 <div class="postrail"><h2 id="posttitle" data-i18n="post.title"></h2><div id="postnets" role="radiogroup" data-i18n-label="post.pick"></div><p data-i18n="post.safe"></p></div>

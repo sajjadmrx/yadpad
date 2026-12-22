@@ -31,7 +31,8 @@
 
   // What "back" closes, the one on top first.
   function layers() {
-    const found = [...document.querySelectorAll('dialog[open]')].map(dialog => () => dialog.close());
+    // The list of notes is the home screen, so it is not one of the things to close.
+    const found = [...document.querySelectorAll('dialog[open]:not(#list)')].map(dialog => () => dialog.close());
 
     for (const id of ['slashpop', 'emojisug']) {
       if ($(id) && !$(id).hidden) found.push(() => escape(document.activeElement));
@@ -52,16 +53,21 @@
     return found;
   }
 
-  // Android's back button asks here first. False means there was nothing left to close.
+  // Android's back button asks here first. It closes what is open, then goes from a note to the list.
+  // False means the list is already showing and there is nothing left to leave but the app.
   api.back = () => {
     const top = layers()[0];
-    top?.();
 
-    return Boolean(top);
+    if (top) {
+      top();
+
+      return true;
+    }
+
+    if ($('list').open) return Boolean(window.yadLibrary?.back());
+
+    window.yadLibrary?.open();
+
+    return Boolean(window.yadLibrary);
   };
-
-  // A full-screen list has no outside to tap, so it needs its own way out.
-  window.addEventListener('DOMContentLoaded', () => {
-    $('lclose').onclick = () => $('list').close();
-  });
 })();

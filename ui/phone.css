@@ -1,14 +1,6 @@
 /* Phones. Every rule here needs html.phone, which phone.js sets on narrow touch screens. */
 
 /* ----- Frame ----- */
-#lclose {
-  display: none;
-}
-
-html.phone #lclose {
-  display: inline-flex;
-}
-
 html.phone body {
   position: relative;
   height: var(--view, 100dvh);
@@ -21,12 +13,10 @@ html.phone header {
 }
 
 html.phone #win,
-html.phone #more[hidden],
 html.phone #grip,
 html.phone #split,
 html.phone .popmenu kbd,
 html.phone #dir,
-html.phone .lfoot > span,
 html.phone #focus + i {
   display: none;
 }
@@ -349,38 +339,248 @@ html.phone #prefs button:not(.sw) {
   min-height: 40px;
 }
 
-html.phone #lres {
-  max-height: calc(var(--view) - 120px);
-}
-
-html.phone .lrow {
-  min-height: 56px;
-}
-
-/* No hover on a phone, so a row's actions are always there. */
-html.phone .lrow .acts {
+/* The notes are the home screen: sheets of paper on the desk, in two columns. */
+html.phone #list[open] {
   display: flex;
+  flex-direction: column;
+  background: var(--desk);
 }
 
-html.phone .lrow time {
-  display: none;
+html.phone #list .lhead {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 64px;
+  padding-inline: 18px 8px;
 }
 
-html.phone .lrow button {
-  width: 40px;
-  min-width: 40px;
-  height: 40px;
+html.phone #list .lhead button {
+  gap: 5px;
+  min-width: 44px;
+  height: 44px;
+  margin: 0;
+  background: none;
+  color: var(--dim);
 }
 
-html.phone .lfoot kbd {
-  display: none;
+html.phone #lback {
+  margin-inline-start: -12px !important;
+}
+
+html.phone[dir="rtl"] #lback svg {
+  scale: -1 1;
+}
+
+/* The title is underlined by hand, with the stroke from the app's mark. */
+html.phone #ltitle {
+  margin: 0;
+  margin-inline-end: 6px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+html.phone #ltitle span {
+  position: relative;
+  display: block;
+}
+
+html.phone #ltitle span::after {
+  position: absolute;
+  inset: calc(100% - 3px) 0 auto;
+  height: 7px;
+  background: var(--accent);
+  mask: url(ink.svg) 0 0 / 100% 100% no-repeat;
+  content: "";
+}
+
+html.phone[dir="ltr"] #ltitle span::after {
+  scale: -1 1;
+}
+
+html.phone #lcount {
+  color: var(--faint);
+  font-size: 15px;
+}
+
+html.phone #list .lq {
+  flex: none;
+  height: 46px;
+  margin: 2px 12px 6px;
+  padding-inline: 14px 4px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: var(--dim);
+}
+
+html.phone #list .lq:focus-within {
+  box-shadow: 0 0 0 1.5px var(--accent);
+}
+
+html.phone #list .lq input {
+  padding: 0;
 }
 
 html.phone #lclose {
+  display: inline-flex;
   flex: none;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
   margin: 0;
+  background: none;
+  color: var(--dim);
+}
+
+html.phone #list .lbody,
+html.phone #list.bin .lbody {
+  display: block;
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  border: 0;
+}
+
+html.phone :is(#lview, .lfoot) {
+  display: none;
+}
+
+html.phone #lres {
+  height: 100%;
+  padding: 6px 12px 96px;
+  scrollbar-width: none;
+}
+
+html.phone #lres h4 {
+  margin: 10px 4px 8px;
+  color: var(--dim);
+  font-size: 13px;
+}
+
+/* Two-pixel rows: library.js gives each card as many as it is high, so cards pack without holes. */
+html.phone .lpart {
+  display: grid;
+  grid-auto-flow: dense;
+  grid-auto-rows: 2px;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  column-gap: 10px;
+}
+
+html.phone .lcard,
+html.phone .lcard:is(.sel, :hover) {
+  display: block;
+  align-self: start;
+  min-height: 0;
+  padding: 0;
+  border-radius: 10px;
+  background: var(--bg);
+  box-shadow: var(--lift-sheet);
+  transition: scale 0.16s var(--ease);
+  touch-action: manipulation;
+}
+
+html.phone .lcard:active:not(:has(button:active)) {
+  scale: 0.98;
+}
+
+html.phone #list:has(#lmenu.open) .lcard.held,
+html.phone[data-by="keys"] .lcard.sel {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+html.phone .lcard .lsheet {
+  max-height: 212px;
+  padding: 11px 13px 0;
+}
+
+html.phone .lcard .lsheet > b {
+  font-size: 15px;
+}
+
+/* A picture that comes first fills the top of the sheet. */
+html.phone .lcard .lpic {
+  height: 112px;
+}
+
+html.phone .lcard .lpic:first-child {
+  margin: -11px -13px 8px;
+  border-radius: 10px 10px 0 0;
+}
+
+html.phone .lcard .lpic:only-child {
+  height: 156px;
+  margin-bottom: 0;
+}
+
+html.phone .lcf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 38px;
+  padding-inline: 13px 0;
+}
+
+html.phone .lcard time {
+  display: block;
+  font-size: 12px;
+}
+
+html.phone .lcard button {
+  width: 44px;
+  min-width: 44px;
+  height: 38px;
+  color: var(--faint);
+}
+
+html.phone .lcard button[aria-haspopup] svg {
+  stroke-width: 2.6;
+}
+
+html.phone #list.bin .lrow {
+  margin-bottom: 8px;
+  padding: 8px 14px;
+  background: var(--bg);
+  box-shadow: var(--lift-sheet);
+}
+
+html.phone #list.bin .lrow button {
+  min-width: 44px;
+  height: 44px;
+}
+
+html.phone #lmenu {
+  inset: 0 auto auto 0;
+  width: 190px;
+}
+
+html.phone #lmenu button {
+  margin: 0;
+  background: none;
+}
+
+html.phone #list #lnew {
+  position: absolute;
+  inset-inline-end: 20px;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: var(--lift-pop);
+  color: var(--on-accent);
+}
+
+html.phone #list.bin #lnew {
+  display: none;
+}
+
+html.phone #lnew svg {
+  width: 26px;
+  height: 26px;
 }
 
 html.phone dialog#closeask {

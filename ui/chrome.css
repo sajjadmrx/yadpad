@@ -223,37 +223,6 @@ body.quiet header:not(:hover) .tab[aria-selected=true]{color:var(--faint)}
 #overflow{max-height:330px;overflow:auto}
 @media (max-width:640px){.tab{min-width:92px}#win button{width:38px;min-width:38px}}
 
-#list{padding:0;width:min(560px,calc(100vw - 24px));margin:56px auto auto;overflow:hidden;max-height:none;border-radius:18px}
-#list .lq{display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--edge);color:var(--faint)}
-#list .lq svg{width:18px;height:18px}
-#list .lq input{flex:1;min-width:0;padding:14px 0;margin:0;color:var(--fg);background:none;border:0;border-radius:0}
-#list .lq input[hidden]{display:none}
-#list .lq input:focus-visible{outline:none}
-#list .lq:focus-within{border-bottom-color:color-mix(in srgb,var(--accent) 40%,transparent);color:var(--accent)}
-#lres{max-height:min(340px,55vh);overflow:auto;padding:6px;scrollbar-width:thin}
-#lres h4{margin:8px 10px 4px;font-size:12px;font-weight:600;color:var(--faint)}
-.lrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer;position:relative}
-.lrow.sel,.lrow:hover{background:var(--soft)}
-.lrow .main{flex:1;min-width:0}
-.lrow b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lrow small{display:block;color:var(--faint);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lrow mark{background:#e5ba4d40;color:inherit;border-radius:3px;padding:0 1px}
-.lrow time{color:var(--faint);font-size:12px;flex:none}
-.lrow .pin{width:14px;height:14px;color:var(--gold);flex:none}
-.lrow .acts{display:none;gap:2px;flex:none}
-.lrow.sel .acts,.lrow:hover .acts{display:flex}
-.lrow.sel time,.lrow:hover time{display:none}
-.lrow button{width:28px;min-width:28px;height:28px;padding:0;margin:0;color:var(--faint);background:none}
-.lrow button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--fg)}
-.lrow button.on{color:var(--gold)}
-.lrow button svg{width:16px;height:16px}
-.lrow button.text{width:auto;padding:4px 10px;color:var(--accent);font-size:13px}
-#lres .empty{margin:0;padding:30px;text-align:center;color:var(--faint)}
-.lfoot{display:flex;align-items:center;gap:12px;padding:8px 14px;border-top:1px solid var(--edge);color:var(--faint);font-size:12.5px;background:var(--panel)}
-.lfoot kbd{font:11.5px/1 'Segoe UI',sans-serif;direction:ltr}
-.lfoot button{margin:0;padding:3px 8px;color:var(--dim);background:none;font-size:12.5px}
-.lfoot button[hidden]{display:none}
-
 #langs,#voiceLang{display:flex;flex-wrap:wrap;gap:6px}
 #langs button,#voiceLang button{margin:0;padding:8px 14px;color:var(--dim);font-size:13.5px;background:var(--sunk);border:1px solid var(--line);border-radius:11px}
 #langs button.on,#voiceLang button.on{background:var(--accent-fill);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 27%,transparent)}
@@ -275,7 +244,7 @@ body.quiet header:not(:hover) .tab[aria-selected=true]{color:var(--faint)}
 .swatch:after{content:'';position:absolute;top:33px;left:24%;width:50%;height:8px;background:var(--accent);mask:url(ink.svg) 0 0/100% 100% no-repeat}
 
 /* Persian and Arabic letters reach below a normal line box, which these labels clip. */
-.tab bdi,.popmenu bdi,.lrow b,.lrow small{line-height:1.9}
+.tab bdi,.popmenu bdi{line-height:1.9}
 
 /* right-click menu */
 #ctxpop{position:fixed;width:240px;scale:1;transition:opacity .12s}

@@ -1,6 +1,7 @@
 const paths={
  panel:'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM15 4v16M18 8h.1M18 11h.1',
  split:'M4 4h16q1 0 1 1v14q0 1-1 1H4q-1 0-1-1V5q0-1 1-1ZM12 4v16',
+ grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
  plus:'M5 12h14M12 5v14',x:'M6 6l12 12M18 6 6 18',
  spark:'M10 4Q9 12 2 13q7 1 8 9 1-8 8-9-7-1-8-9ZM19 2v6m-3-3h6',
  mic:'M12 3q3 0 3 3v5q0 3-3 3t-3-3V6q0-3 3-3ZM6 11q0 6 6 6t6-6M12 17v4M8 21h8',
@@ -144,7 +145,7 @@ function providers(){window.yadAI?.paintSettings()}
 const faNum=n=>yadNumber(n);
 let lastTabs=null;
 function closeMenus(){
- for(const id of ['mainpop','overflow','blockpop','modelpop','aipop','ctxpop'])$(id).classList.remove('open');
+ for(const id of ['mainpop','overflow','blockpop','modelpop','aipop','ctxpop','lmenu'])$(id).classList.remove('open');
  $('modelBtn').setAttribute('aria-expanded','false');
  $('mainmenu').setAttribute('aria-expanded','false');$('more').setAttribute('aria-expanded','false')
 }
@@ -167,7 +168,8 @@ function drawTabs(titles,current,go,close){
   const t=document.createElement('bdi');t.textContent=titles[i];b.append(t);
   const x=document.createElement('span');x.className='x';x.setAttribute('role','button');x.title=tr('tab.close')+'  Ctrl+W';x.setAttribute('aria-label',tr('tab.close'));
   decorate(x,'x');b.append(x);
-  b.onclick=e=>{if(e.target.closest('.x'))close(i);else go(i)};
+  // On a phone, tapping the note you are on lists the others.
+  b.onclick=e=>{if(e.target.closest('.x'))close(i);else if(i===current&&window.yadPhone?.on)window.yadLibrary?.open();else go(i)};
   b.onauxclick=e=>{if(e.button===1)close(i)};
   bar.append(b);
   if(i===current)b.scrollIntoView?.({block:'nearest',inline:'nearest'})
@@ -176,6 +178,9 @@ function drawTabs(titles,current,go,close){
  const more=$('more');more.hidden=!hidden.length;more.replaceChildren();
  const count=document.createElement('bdi');count.dir='ltr';count.textContent='+'+faNum(hidden.length);more.append(count);
  more.title=tr('tab.more',{n:faNum(hidden.length)});
+ // A phone always has this button instead: the way back to all the notes.
+ if(window.yadPhone?.on){more.hidden=false;count.remove();more.title=tr('lib.title');decorate(more,'grid')}
+ more.setAttribute('aria-label',more.title);
  $('overflow').replaceChildren();
  for(const i of hidden){
   const b=document.createElement('button');b.setAttribute('role','menuitem');
@@ -195,6 +200,7 @@ function menus(){
  };
  $('mainpop').onclick=()=>closeMenus();
  $('more').onclick=e=>{
+  if(window.yadPhone?.on){closeMenus();window.yadLibrary?.open();return}
   e.stopPropagation();const open=!$('overflow').classList.contains('open');closeMenus();
   const r=$('more').getBoundingClientRect();$('overflow').style.left=Math.max(8,Math.min(innerWidth-238,r.right-230))+'px';
   $('overflow').classList.toggle('open',open);$('more').setAttribute('aria-expanded',String(open))

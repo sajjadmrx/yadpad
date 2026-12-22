@@ -249,6 +249,22 @@ test('block direction follows the note setting, then the first strong letter, th
  assert.equal(B.dirOf('rtl','hello','ltr'),'rtl');
  assert.equal(B.dirOf('ltr','سلام','rtl'),'ltr');
 });
+test('library preview: a short first line is the title, lists keep their marks, and a search skips to its hit',()=>{
+ const L=require('./ui/library.js');
+ const list={blocks:['Shopping','bread','milk'],kinds:['h1','todo-done','todo']};
+ assert.deepEqual(L.preview(list),{title:'Shopping',lead:0,items:[{kind:'todo-done',text:'bread',count:0},{kind:'todo',text:'milk',count:0}]});
+ // A note that starts with a list has no title, and nothing of a long first line is lost.
+ assert.equal(L.preview({blocks:['bread'],kinds:['todo']}).title,'');
+ const long='word '.repeat(40).trim();
+ assert.deepEqual(L.preview({blocks:[long]}),{title:'',lead:0,items:[{kind:'',text:long,count:0}]});
+ // A picture above the title stays above it.
+ const pic=L.preview({blocks:['',{id:7},'Cover']});
+ assert.deepEqual(pic,{title:'Cover',lead:1,items:[{media:7}]});
+ assert.deepEqual(L.preview({blocks:['',{json:'{}'},{table:[['a']]}]}).items,[{json:'{}'},{table:[['a']]}]);
+ const far={blocks:['Title\n'+Array.from({length:30},(_,i)=>'line '+i).join('\n')+'\nneedle']};
+ assert.ok(L.preview(far,'needle').items.some(x=>x.text==='needle'));
+ assert.ok(L.preview({blocks:['Title\n'+'x '.repeat(400)+'needle']},'needle').items[0].text.includes('needle'));
+});
 test('library search finds text inside tables',()=>{
  const L=require('./ui/library.js');
  const n={id:'t',updated:1,blocks:['Budget',{table:[['rent','800'],['tea','12']]}]};

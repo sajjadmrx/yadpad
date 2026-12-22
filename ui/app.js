@@ -34,6 +34,8 @@ function tabs(){
  })
 }
 function openNote(id){
+ // A phone's list of notes is a whole screen, so whatever opens a note leaves it.
+ if(window.yadPhone?.on&&$('list').open)$('list').close();
  if(!state.tabs.includes(id))state.tabs.push(id);
  if(state.other!==null&&state.tabs[state.other]===id) state.other=state.current;
  state.current=state.tabs.indexOf(id);draw()
@@ -510,7 +512,7 @@ document.addEventListener('keydown',e=>{
  window.yadTheme?.apply(state.theme);
  window.maksUI?.initChrome();q=writer(rev,(rev,body)=>invoke('save',{rev,body}),(s,e)=>{if(e)showStorageError(s,e);else if(!s)$('status').hidden=true});
  window.yadSoundsInit?.();
- window.yadLibrary?.init({state:()=>state,openNote,remove:deleteNote,restore:restoreNote,purge:purgeNote,create:createNote,save});
+ window.yadLibrary?.init({state:()=>state,openNote,remove:deleteNote,restore:restoreNote,purge:purgeNote,create:createNote,save,closeTab:id=>closeTab(state.tabs.indexOf(id))});
  window.yadEmoji?.init({state:()=>state,save,invoke,active:()=>active});
  $('status').onclick=()=>{resumeEditing();q.drain().catch(e=>alert(e))};
  $('size').value=state.size;$('cdn').value=state.cdn;
@@ -523,7 +525,10 @@ document.addEventListener('keydown',e=>{
  document.body.inert=false;
  // The stroke is drawn once, when the app opens on an empty note.
  document.body.classList.add('arriving');setTimeout(()=>document.body.classList.remove('arriving'),1200);
- draw();window.yadVoice?.init();window.yadFiles?.init().catch(e=>alert(e));font(state.cdn).then(resize).catch(()=>{$('info').textContent=tr('font.offline')})
+ draw();window.yadVoice?.init();
+ // A phone starts on its notes, unless there are none yet. A shared text or a file then opens over them.
+ if(window.yadPhone?.on&&Object.values(state.notes).some(window.yadLibrary?.written||(()=>false)))window.yadLibrary.open();
+ window.yadFiles?.init().catch(e=>alert(e));font(state.cdn).then(resize).catch(()=>{$('info').textContent=tr('font.offline')})
 }
 function showStorageError(s,e){
  wake();$('status').hidden=false;$('status').classList.toggle('error',true);

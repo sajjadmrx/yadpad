@@ -1,0 +1,438 @@
+/* The list of notes. On a computer: the list, with the chosen note lying on the desk beside it. phone.css makes it a home screen. */
+#list {
+  width: min(860px, calc(100vw - 24px));
+  max-height: none;
+  margin: 56px auto auto;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 18px;
+}
+
+#list :where(.lhead, #lnew, #lclose) {
+  display: none;
+}
+
+#list .lq {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px;
+  color: var(--faint);
+}
+
+#list.bin .lq {
+  display: none;
+}
+
+#list .lq svg {
+  width: 18px;
+  height: 18px;
+}
+
+#list .lq input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 15px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--fg);
+  font-size: 15px;
+}
+
+#list .lq input:focus-visible {
+  outline: none;
+}
+
+#list .lq:focus-within > svg {
+  color: var(--accent);
+}
+
+#list .lbody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.82fr);
+  height: min(460px, 100vh - 200px);
+  border-top: 1px solid var(--edge);
+}
+
+/* The deleted notes have no search box, so the list takes its room and the window keeps its size. */
+#list.bin .lbody {
+  height: calc(min(460px, 100vh - 200px) + 52px);
+  border-top: 0;
+}
+
+/* Nothing found, nothing to lay on the desk. */
+#list .lbody:has(#lres .empty) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#list .lbody:has(#lres .empty) #lview {
+  display: none;
+}
+
+#lres {
+  padding: 6px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--line-strong) transparent;
+  scrollbar-width: thin;
+}
+
+#lres h4 {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 10px 12px 4px;
+  color: var(--faint);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+#lres h4 svg {
+  width: 13px;
+  height: 13px;
+  color: var(--gold);
+}
+
+#lres .empty {
+  margin: 0;
+  padding: 56px 30px;
+  color: var(--dim);
+  line-height: 1.9;
+  text-align: center;
+}
+
+.lrow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.lrow:is(.sel, :hover) {
+  background: var(--soft);
+}
+
+/* What Enter opens carries the accent. */
+.lrow.sel {
+  background: var(--tint);
+}
+
+.lrow .main {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Persian and Arabic letters reach below a normal line box, which these labels clip. */
+.lrow :is(.main b, .main small) {
+  display: block;
+  overflow: hidden;
+  line-height: 1.9;
+  text-align: left;
+  text-overflow: ellipsis;
+  unicode-bidi: plaintext;
+  white-space: nowrap;
+}
+
+:root[dir="rtl"] .lrow :is(.main b, .main small) {
+  text-align: right;
+}
+
+.lrow .main b {
+  font-weight: 500;
+}
+
+.lrow .main small {
+  color: var(--faint);
+  font-size: 12.5px;
+}
+
+.lrow small:empty {
+  display: none;
+}
+
+#list mark {
+  padding: 0 1px;
+  border-radius: 3px;
+  background: #e5ba4d40;
+  color: inherit;
+}
+
+.lrow time {
+  flex: none;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.lrow > .pin {
+  display: none;
+}
+
+.lrow .acts {
+  display: none;
+  flex: none;
+  gap: 2px;
+}
+
+.lrow:is(.sel, :hover) .acts {
+  display: flex;
+}
+
+.lrow:is(.sel, :hover) time {
+  display: none;
+}
+
+.lrow button {
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: var(--dim);
+}
+
+.lrow button:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--fg);
+}
+
+.lrow button.on {
+  color: var(--gold);
+}
+
+.lrow button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.lrow button.text {
+  width: auto;
+  padding: 4px 10px;
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.lfoot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 40px;
+  padding: 5px 18px;
+  border-top: 1px solid var(--edge);
+  background: var(--panel);
+  color: var(--faint);
+  font-size: 12.5px;
+}
+
+.lfoot kbd {
+  direction: ltr;
+  font:
+    11.5px / 1 "Segoe UI",
+    sans-serif;
+}
+
+.lfoot button {
+  margin: 0;
+  margin-inline-end: -8px;
+  padding: 4px 8px;
+  background: none;
+  color: var(--dim);
+  font-size: 12.5px;
+}
+
+/* ----- A small copy of a note ----- */
+#lview {
+  padding: 18px 18px 0;
+  overflow: hidden;
+  border-inline-start: 1px solid var(--edge);
+  background: var(--desk);
+}
+
+#lview .lsheet {
+  height: 100%;
+  padding: 18px 20px;
+  border-radius: 10px 10px 0 0;
+  background: var(--bg);
+  box-shadow: var(--lift-sheet);
+}
+
+.lsheet {
+  overflow: hidden;
+  font-family: var(--hand);
+  font-size: 13.5px;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+
+/* Like the page itself, a long note fades out at the bottom instead of being cut off. */
+.lsheet.long {
+  mask-image: linear-gradient(black calc(100% - 48px), transparent);
+}
+
+.lsheet > * {
+  margin: 0;
+  text-align: start;
+}
+
+.lsheet > b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 15.5px;
+  font-weight: 650;
+  line-height: 1.7;
+}
+
+.lsheet p {
+  color: var(--dim);
+}
+
+.lsheet p:is([data-kind="h1"], [data-kind="h2"]) {
+  margin-top: 4px;
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.lsheet p:is([data-kind="bullet"], [data-kind="number"], [data-kind="todo"], [data-kind="todo-done"]) {
+  position: relative;
+  padding-inline-start: 21px;
+}
+
+.lsheet p:is([data-kind="bullet"], [data-kind="number"])::before {
+  position: absolute;
+  inset-inline-start: 3px;
+  color: var(--accent);
+  content: "•";
+}
+
+.lsheet p[data-kind="number"]::before {
+  content: attr(data-n) ".";
+}
+
+.lsheet p:is([data-kind="todo"], [data-kind="todo-done"])::before {
+  position: absolute;
+  top: 0.4em;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--faint);
+  border-radius: 50%;
+  content: "";
+}
+
+.lsheet p[data-kind="todo-done"] {
+  color: var(--faint);
+  text-decoration: line-through;
+}
+
+.lsheet p[data-kind="todo-done"]::before {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.lsheet p[data-kind="todo-done"]::after {
+  position: absolute;
+  top: calc(0.4em + 3px);
+  inset-inline-start: 5px;
+  width: 3px;
+  height: 5px;
+  border: solid var(--on-accent);
+  border-width: 0 1.5px 1.5px 0;
+  content: "";
+  rotate: 45deg;
+}
+
+.lsheet p[data-kind="quote"] {
+  padding-inline-start: 9px;
+  border-inline-start: 2px solid color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.lsheet .lpic {
+  display: grid;
+  place-items: center;
+  height: 150px;
+  margin-block: 6px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: var(--soft);
+  color: var(--faint);
+}
+
+.lsheet .lpic:first-child {
+  margin-top: 0;
+}
+
+.lsheet .lpic img {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  border-radius: 0;
+  object-fit: cover;
+}
+
+.lsheet .ltable {
+  margin-block: 4px;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+  color: var(--dim);
+  font-size: 12.5px;
+}
+
+.lsheet .ltable div {
+  display: flex;
+}
+
+.lsheet .ltable div + div {
+  border-top: 1px solid var(--edge);
+}
+
+.lsheet .ltable div:first-child {
+  background: var(--soft);
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.lsheet .ltable span {
+  flex: 1;
+  min-width: 0;
+  min-height: 1.85em;
+  padding: 1px 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lsheet .ltable span + span {
+  border-inline-start: 1px solid var(--edge);
+}
+
+.lsheet pre {
+  overflow: hidden;
+  color: var(--dim);
+  font:
+    12px / 1.65 ui-monospace,
+    Consolas,
+    monospace;
+}
+
+/* No room beside the list. */
+@media (max-width: 720px) {
+  #list {
+    width: min(560px, calc(100vw - 24px));
+  }
+
+  #list .lbody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #lview {
+    display: none;
+  }
+}

@@ -34,6 +34,7 @@
       "ui/phone.js",
       "ui/android.js",
       "ui/phone.css",
+      "ui/library.css",
       "ui/snippets.js",
       "ui/slash.css",
       "ui/voice-marks.js",
