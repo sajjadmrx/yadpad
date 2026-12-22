@@ -7,8 +7,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macos-latest builds for Apple chips, macos-26-intel for Intel.
-        os: [windows-latest, macos-latest, macos-26-intel, ubuntu-22.04]
+        include:
+          - { name: windows, os: windows-latest }
+          - { name: linux, os: ubuntu-22.04 }
+          - { name: mac-intel, os: macos-26-intel, arch: x86_64 }
+          # GitHub has too few Apple chip machines, so an Intel one builds this too. It cannot run the
+          # result: the tests and the start check happen in mac-intel.
+          - { name: mac-apple, os: macos-26-intel, arch: arm64, target: aarch64-apple-darwin }
+    name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -16,24 +22,32 @@ jobs:
         with:
           node-version: 22
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev webkit2gtk-driver xvfb xauth librsvg2-dev patchelf
       - if: runner.os == 'Windows'
         shell: pwsh
         run: ./scripts/vulkan.ps1
       - run: npm install
-      - run: npm test
-      - run: npm run build
+      - if: "!matrix.target"
+        run: npm test
+      - if: "!matrix.target"
+        run: npm run build
+      - if: matrix.target
+        run: npm run build -- --target ${{ matrix.target }}
       - if: runner.os == 'macOS'
         run: |
-          hdiutil attach src-tauri/target/release/bundle/dmg/*.dmg -nobrowse -mountpoint /tmp/yadpad
+          hdiutil attach src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg -nobrowse -mountpoint /tmp/yadpad
           codesign --verify --deep --strict --verbose=2 /tmp/yadpad/Yadpad.app
           codesign -dv --entitlements - /tmp/yadpad/Yadpad.app
-          test "$(lipo -archs /tmp/yadpad/Yadpad.app/Contents/MacOS/yad)" = "$(uname -m)"
-          open /tmp/yadpad/Yadpad.app
-          sleep 8
-          pgrep -x yad
-          pkill -x yad
+          test "$(lipo -archs /tmp/yadpad/Yadpad.app/Contents/MacOS/yad)" = "${{ matrix.arch }}"
+          if [ "$(uname -m)" = "${{ matrix.arch }}" ]; then
+            open /tmp/yadpad/Yadpad.app
+            sleep 8
+            pgrep -x yad
+            pkill -x yad
+          fi
           hdiutil detach /tmp/yadpad -force
       - if: runner.os == 'Linux'
         timeout-minutes: 15
@@ -42,6 +56,6 @@ jobs:
           xvfb-run -a npm run e2e
       - uses: actions/upload-artifact@v4
         with:
-          name: yad-${{ matrix.os }}
-          path: src-tauri/target/release/bundle/
-
+          name: yad-${{ matrix.name }}
+          path: src-tauri/target/${{ matrix.target }}/release/bundle/
+          if-no-files-found: error
