@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const M = require('./ui/voice-marks.js');
+const M = require('../ui/voice-marks.js');
 
 const fa = (said, written) => assert.equal(M.spoken(said, 'fa'), written, said);
 

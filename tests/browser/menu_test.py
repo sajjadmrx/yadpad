@@ -5,7 +5,7 @@ with sync_playwright() as pw:
     p=b.new_page(viewport={'width':1190,'height':790})
     p.set_default_timeout(3000)
     p.add_init_script("""window.__TAURI__={core:{invoke:async(name,x)=>name==='restore'?[0,'null']:x.rev+1},window:{getCurrentWindow:()=>({onCloseRequested:async()=>{}})}}""")
-    p.goto((Path(__file__).parent/'ui/index.html').resolve().as_uri())
+    p.goto((Path(__file__).parents[2]/'ui/index.html').resolve().as_uri())
     t=p.locator('#a textarea')
     t.fill('سلام Rust')
     for menu,method in [('settings','button'),('library','escape'),('type','outside'),('settings','apply'),('library','button'),('type','escape')]:

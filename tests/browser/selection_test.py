@@ -8,7 +8,7 @@ with sync_playwright() as pw:
     if(name==='restore')return [0,sessionStorage.getItem('notes')||'null'];
     if(window.failSave)throw Error('disk error');
     sessionStorage.setItem('notes',x.body);return x.rev+1}},window:{getCurrentWindow:()=>({onCloseRequested:async()=>{}})}}""")
-    p.goto((Path(__file__).parent/'ui/index.html').resolve().as_uri())
+    p.goto((Path(__file__).parents[2]/'ui/index.html').resolve().as_uri())
     t=p.locator('#a textarea')
     t.fill('این یک یادداشت فارسی برای انتخاب با ماوس است\nمتن سطر دوم برای آزمایش')
     p.wait_for_timeout(320)

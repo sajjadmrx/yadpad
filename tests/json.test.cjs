@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const J = require('./ui/json.js');
-const B = require('./ui/blocks.js');
+const J = require('../ui/json.js');
+const B = require('../ui/blocks.js');
 
 const format = text => J.format(J.parse(text).node);
 
@@ -55,8 +55,8 @@ test('a JSON block sits between text and keeps kinds and marks in step', () => {
 });
 
 test('library search and the assistant see the JSON text', () => {
-  const L = require('./ui/library.js');
-  const A = require('./ui/ai.js');
+  const L = require('../ui/library.js');
+  const A = require('../ui/ai.js');
   const n = { id: 'j', updated: 1, blocks: ['Config', { json: '{"retries":3}' }, ''] };
 
   assert.equal(L.search([n], 'retries').length, 1);
@@ -64,7 +64,7 @@ test('library search and the assistant see the JSON text', () => {
 });
 
 test('the formatted files keep their blank lines', () => {
-  const style = require('./scripts/style/cli.cjs');
+  const style = require('../scripts/style/cli.cjs');
 
   assert.deepEqual(style.violations(), []);
 });

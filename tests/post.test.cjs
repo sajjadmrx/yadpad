@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const P = require('./ui/post.js');
+const P = require('../ui/post.js');
 
 const x = P.NETWORKS.x;
 
@@ -61,9 +61,24 @@ test('the part that does not fit is found where the person typed it', () => {
 
 test('a long note is split fast enough to follow typing', () => {
   const text = 'این یک جمله است که چند کلمه دارد؟ '.repeat(1000);
-  const start = Date.now();
   const parts = P.split(text, x, { number: true, limit: 25000 });
 
   assert.ok(parts.every(p => P.count(p, x) <= 25000));
-  assert.ok(Date.now() - start < 1000);
+
+  // Compared with counting the text once, so a slow computer does not fail it. An exact count for every
+  // word would take over 500 times as long.
+  const fastest = run =>
+    Math.min(
+      ...[1, 2, 3].map(() => {
+        const start = performance.now();
+        run();
+
+        return performance.now() - start;
+      }),
+    );
+
+  const once = fastest(() => P.count(text, x));
+  const split = fastest(() => P.split(text, x, { number: true, limit: 25000 }));
+
+  assert.ok(split < once * 100, `${split.toFixed()} ms, against ${once.toFixed(1)} ms for one count`);
 });

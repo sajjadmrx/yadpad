@@ -1,6 +1,6 @@
 import subprocess,os,time,tempfile,pathlib,socket,sqlite3,json
 from playwright.sync_api import sync_playwright
-root=pathlib.Path(__file__).resolve().parent
+root=pathlib.Path(__file__).resolve().parents[2]
 profile=pathlib.Path(tempfile.mkdtemp(prefix="yad-smoke-"))
 print("Profile",profile,flush=True)
 proc=None

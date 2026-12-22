@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const V = require('./ui/voice.js');
+const V = require('../ui/voice.js');
 
 const tone = (seconds, level) => new Float32Array(Math.round(seconds * 16000)).fill(level);
 

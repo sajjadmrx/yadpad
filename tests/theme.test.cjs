@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const T = require('./ui/theme.js');
+const T = require('../ui/theme.js');
 
 const css = file => fs.readFileSync(`ui/${file}`, 'utf8');
 

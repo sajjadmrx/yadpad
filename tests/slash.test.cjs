@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const S = require('./ui/slash.js');
+const S = require('../ui/slash.js');
 
 const day = new Date(2026, 11, 22, 9, 5);
 const value = (id, lang) => S.hooks(day, lang).find(h => h.id === id).text;

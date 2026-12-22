@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const R = require('./ui/remind.js');
+const R = require('../ui/remind.js');
 
 const at = (...parts) => new Date(...parts).getTime();
 const noon = new Date(2026, 11, 22, 12, 30, 20);

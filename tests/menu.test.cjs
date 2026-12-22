@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const M = require('./ui/menu.js');
+const M = require('../ui/menu.js');
 
 const ids = context => M.items(context).map(item => item && item.id);
 

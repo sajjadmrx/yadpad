@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const F = require('./ui/files.js');
+const F = require('../ui/files.js');
 
 const data = { path: 'C:\\docs\\config.JSON', text: '{}', encoding: 'utf-8', eol: 'crlf', stamp: '1-2' };
 

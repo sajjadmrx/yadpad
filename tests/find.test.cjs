@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const F = require('./ui/find.js');
+const F = require('../ui/find.js');
 
 test('finds every match, whatever the case or the Arabic form of a letter', () => {
   assert.deepEqual(F.matches('Note, note, NOTE', 'note'), [

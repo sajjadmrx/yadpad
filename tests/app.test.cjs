@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),writer=require('./ui/queue');
+const test=require('node:test'),assert=require('node:assert/strict'),writer=require('../ui/queue');
 test("coalesce without reversing revisions",async()=>{
  let writes=[],release;
  const q=writer(0,async(r,s)=>{writes.push([r,s]);if(!r)await new Promise(done=>release=done);return r+1},()=>{});
@@ -79,7 +79,7 @@ test('closing a tab preserves its note',async()=>{
  assert.equal(s.notes.first.blocks[0],'unfiled');assert.equal(s.tabs.includes('first'),false)
 });
 test('format overlapping selections, clear a subrange, rebase after typing and media',()=>{
- const {toggle,replace,split}=require('./ui/selection.js');
+ const {toggle,replace,split}=require('../ui/selection.js');
  const runs=toggle(toggle([],1,7,1),3,5,8);
  assert.deepEqual(runs,[[1,3,1],[3,5,9],[5,7,1]]);
  assert.deepEqual(toggle(runs,3,5,8),[[1,7,1]]);
@@ -91,7 +91,7 @@ test('format overlapping selections, clear a subrange, rebase after typing and m
  assert.deepEqual(note.marks,[[[1,3,1],[3,4,9]],null,[[0,1,9],[1,3,1]]]);
 });
 test('sound cues track note edits without playing paste, undo or composition',()=>{
- const {tapKind}=require('./ui/sounds.js');
+ const {tapKind}=require('../ui/sounds.js');
  for(const [inputType,data,expected] of [
  ['insertText','ی','type'],['insertText',' ','space'],['insertLineBreak',null,'enter'],
  ['deleteContentBackward',null,'erase'],['deleteContentForward',null,'erase'],
@@ -100,7 +100,7 @@ test('sound cues track note edits without playing paste, undo or composition',()
  assert.equal(tapKind({inputType:'insertText',isComposing:true}),undefined);
 });
 test('all typing samples have finite levels and fade at both ends',()=>{
- const {renderTap}=require('./ui/sounds.js');
+ const {renderTap}=require('../ui/sounds.js');
  const variants=new Set();
  for(const kind of ['type','space','enter','erase'])for(let i=0;i<7;i++){
    const data=renderTap(kind,1729+i*7919);
@@ -112,7 +112,7 @@ test('all typing samples have finite levels and fade at both ends',()=>{
  assert.equal(variants.size,28);
 });
 test('joining text blocks keeps formatting on both sides',()=>{
- const {merge}=require('./ui/selection.js');
+ const {merge}=require('../ui/selection.js');
  const note={blocks:['ab','cd','x'],marks:[[[0,2,16]],[[0,2,1]],null]};
  assert.equal(merge(note,0),2);
  assert.deepEqual(note.blocks,['abcd','x']);
@@ -122,7 +122,7 @@ test('joining text blocks keeps formatting on both sides',()=>{
  assert.deepEqual(plain.blocks,['one']);
 });
 test('custom emoji helpers name, suggest and flatten to text',()=>{
- const E=require('./ui/emoji.js');
+ const E=require('../ui/emoji.js');
  assert.equal(E.slug('Party Parrot.GIF'),'party_parrot');
  assert.equal(E.slug('!!!.png'),'emoji');
  const list=[{id:1,name:'smile',cp:0xE100},{id:2,name:'smirk',cp:0xE101},{id:3,name:'big_smile',cp:0xE102}];
@@ -138,7 +138,7 @@ test('custom emoji helpers name, suggest and flatten to text',()=>{
  assert.equal(E.plain('hi \uE100 and \uE109',list),'hi :smile: and ');
 });
 test('library search folds Persian letters, orders pinned first, and keeps deleted notes out',()=>{
- const L=require('./ui/library.js');
+ const L=require('../ui/library.js');
  const mk=(id,text,x={})=>({id,blocks:[text],updated:1,...x});
  const notes=[mk('a','فهرست خرید\nشیر و نان',{updated:5}),mk('b','سفر شمال\nچای كنار جاده',{updated:9}),mk('c','نامه\nخرید كتاب',{updated:7,pinned:true}),mk('d','خرید قدیمی',{deletedAt:1})];
  assert.deepEqual(L.search(notes,'').map(n=>n.id),['c','b','a']);
@@ -203,7 +203,7 @@ test('every language has exactly the English keys and the same placeholders',()=
 });
 
 test('typing shortcuts turn a line into a heading, list item or checklist item, splitting the block around it',()=>{
- const B=require('./ui/blocks.js');
+ const B=require('../ui/blocks.js');
  assert.deepEqual(B.shortcut('# ',2),{kind:'h1',start:0,length:2});
  assert.equal(B.shortcut('a\n## ',5).kind,'h2');
  assert.equal(B.shortcut('12. ',4).kind,'number');
@@ -223,7 +223,7 @@ test('typing shortcuts turn a line into a heading, list item or checklist item, 
  assert.deepEqual(one.blocks,['item']);assert.deepEqual(one.kinds,['todo']);
 });
 test('Enter continues a list, ends it on an empty item, and headings fall back to text',()=>{
- const B=require('./ui/blocks.js');
+ const B=require('../ui/blocks.js');
  const n={blocks:['milk','eggs'],kinds:['todo-done','h1']};
  assert.deepEqual(B.enter(n,0,2),{index:1,offset:0});
  assert.deepEqual(n.blocks,['mi','lk','eggs']);assert.deepEqual(n.kinds,['todo-done','todo','h1']);
@@ -236,7 +236,7 @@ test('Enter continues a list, ends it on an empty item, and headings fall back t
  assert.equal(B.numberFor({blocks:['a','b','c','d'],kinds:['number','number',null,'number']},3),1);
 });
 test('joining text blocks keeps the first block kind, tables sit between text, and table edits keep a valid grid',()=>{
- const S=require('./ui/selection.js'),B=require('./ui/blocks.js');
+ const S=require('../ui/selection.js'),B=require('../ui/blocks.js');
  const j={blocks:['ab','cd'],kinds:['quote',null],marks:[[[0,2,1]],[[0,1,2]]]};
  assert.equal(S.merge(j,0),2);
  assert.deepEqual(j.blocks,['abcd']);assert.deepEqual(j.kinds,['quote']);assert.deepEqual(j.marks,[[[0,2,1],[2,3,2]]]);
@@ -255,7 +255,7 @@ test('joining text blocks keeps the first block kind, tables sit between text, a
  assert.equal(B.tableText([['a','b'],['c','d']]),'a b\nc d');
 });
 test('block direction follows the note setting, then the first strong letter, then the app',()=>{
- const B=require('./ui/blocks.js');
+ const B=require('../ui/blocks.js');
  assert.equal(B.dirOf('auto','سلام world','ltr'),'rtl');
  assert.equal(B.dirOf('auto','12 - hello سلام','rtl'),'ltr');
  assert.equal(B.dirOf('auto','123 ...','rtl'),'rtl');
@@ -264,7 +264,7 @@ test('block direction follows the note setting, then the first strong letter, th
  assert.equal(B.dirOf('ltr','سلام','rtl'),'ltr');
 });
 test('library preview: a short first line is the title, lists keep their marks, and a search skips to its hit',()=>{
- const L=require('./ui/library.js');
+ const L=require('../ui/library.js');
  const list={blocks:['Shopping','bread','milk'],kinds:['h1','todo-done','todo']};
  assert.deepEqual(L.preview(list),{title:'Shopping',lead:0,items:[{kind:'todo-done',text:'bread',count:0},{kind:'todo',text:'milk',count:0}]});
  // A note that starts with a list has no title, and nothing of a long first line is lost.
@@ -280,13 +280,13 @@ test('library preview: a short first line is the title, lists keep their marks, 
  assert.ok(L.preview({blocks:['Title\n'+'x '.repeat(400)+'needle']},'needle').items[0].text.includes('needle'));
 });
 test('library search finds text inside tables',()=>{
- const L=require('./ui/library.js');
+ const L=require('../ui/library.js');
  const n={id:'t',updated:1,blocks:['Budget',{table:[['rent','800'],['tea','12']]}]};
  assert.deepEqual(L.search([n],'rent').map(x=>x.id),['t']);
 });
 
 test('ai: replies become note blocks with bold marks and list kinds',()=>{
- const A=require('./ui/ai.js');
+ const A=require('../ui/ai.js');
  const r=A.toBlocks('# Plan\nGo **early** today\n- tea\n- road\n1. wake up\n2. leave\n> note');
  assert.deepEqual(r.blocks,['Plan','Go early today','tea','road','wake up','leave','note']);
  assert.deepEqual(r.kinds,['h1',null,'bullet','bullet','number','number','quote']);
@@ -296,7 +296,7 @@ test('ai: replies become note blocks with bold marks and list kinds',()=>{
  assert.deepEqual(A.parse('```\nlet a=1\n```').map(b=>b.type),['code']);
 });
 test('ai: inserting a reply keeps blocks, kinds and marks in step',()=>{
- const A=require('./ui/ai.js');
+ const A=require('../ui/ai.js');
  const n={blocks:['one','','two'],cursor:[1,0]};
  assert.equal(A.insertAfter(n,1,'- a\n- b'),1,'an empty paragraph is replaced');
  assert.deepEqual(n.blocks,['one','a','b','two']);
@@ -309,7 +309,7 @@ test('ai: inserting a reply keeps blocks, kinds and marks in step',()=>{
  assert.equal(A.insertAfter(m,0,'   '),-1);
 });
 test('ai: system prompt carries only the chosen context',()=>{
- const A=require('./ui/ai.js');
+ const A=require('../ui/ai.js');
  assert.ok(A.systemFor({rules:[{text:'Be brief',on:true}],mode:'selection',selection:'abc'}).includes('<selection>\nabc'));
  assert.ok(!A.systemFor({mode:'none',selection:'abc',note:'whole'}).includes('abc'));
  assert.ok(A.systemFor({mode:'note',note:'whole'}).includes('<note>\nwhole'));
@@ -321,7 +321,7 @@ test('ai: system prompt carries only the chosen context',()=>{
 });
 
 test('ai: rules and memory reach the prompt only when switched on',()=>{
- const A=require('./ui/ai.js');
+ const A=require('../ui/ai.js');
  const p=A.systemFor({rules:[{text:'No emoji'},{text:'Hidden',on:false}],memory:[{text:'Writes casual Persian',on:true},{text:'  '}],mode:'none'});
  assert.ok(p.includes('- No emoji')&&p.includes('- Writes casual Persian'));
  assert.ok(!p.includes('Hidden'));
@@ -329,14 +329,14 @@ test('ai: rules and memory reach the prompt only when switched on',()=>{
  assert.ok(!A.editRequest('x','y',{}).system.includes('Rules from'));
 });
 test('ai: remember lines are taken out of replies, even half-streamed ones',()=>{
- const A=require('./ui/ai.js');
+ const A=require('../ui/ai.js');
  const r=A.takeRemember('Done.\n[[remember: Prefers short answers]]');
  assert.equal(r.text,'Done.');assert.deepEqual(r.items,['Prefers short answers']);
  assert.equal(A.takeRemember('Done.\n[[remember: Prefers sh').text,'Done.');
  assert.equal(A.takeRemember('A [[link]] b').text,'A [[link]] b');
 });
 test('ai: memory items are deduplicated and samples skip deleted or tiny notes',()=>{
- const A=require('./ui/ai.js');
+ const A=require('../ui/ai.js');
  const list=[];
  assert.ok(A.addItem(list,' Likes tea ',{kind:'fact'}));
  assert.equal(A.addItem(list,'likes TEA'),null);
@@ -349,7 +349,7 @@ test('ai: memory items are deduplicated and samples skip deleted or tiny notes',
 });
 
 test('ai: only text the model marks with insert tags can go into the note',()=>{
- const A=require('./ui/ai.js');
+ const A=require('../ui/ai.js');
  const r=A.takeInsert('Here you go:\n<insert>Shorter text</insert>\nWant it shorter?');
  assert.deepEqual(r.parts,['Shorter text']);
  assert.equal(r.text,'Here you go:\nShorter text\nWant it shorter?');

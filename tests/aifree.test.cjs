@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const AI = require('./ui/ai.js');
+const AI = require('../ui/ai.js');
 
 const at = (text, caret) => {
   const range = AI.paragraphAt(text, caret);

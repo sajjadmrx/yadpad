@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const M = require('./ui/voice-mic.js');
+const M = require('../ui/voice-mic.js');
 
 const device = (deviceId, label, kind = 'audioinput') => ({ deviceId, label, kind });
 

@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const G = require('./ui/voice-ghost.js');
+const G = require('../ui/voice-ghost.js');
 
 const written = (before, spoken, after = '') => {
   const { text, caret } = G.fitted(before, spoken, after);
@@ -40,6 +40,6 @@ test('words two readings agree on count as settled', () => {
 
 test('a punctuation mark or a new line joins without a space before it', () => {
   for (const mark of ['.', '، بعد', '؟', '!', ':', '\n']) {
-    assert.equal(require('./ui/voice-ghost.js').fitted('سلام', mark).text, mark);
+    assert.equal(require('../ui/voice-ghost.js').fitted('سلام', mark).text, mark);
   }
 });

@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const H = require('./ui/history.js');
+const H = require('../ui/history.js');
 
 function setup() {
   let now = 0;

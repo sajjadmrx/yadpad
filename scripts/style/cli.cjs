@@ -9,37 +9,27 @@ const root = path.join(__dirname, '..', '..');
 // The files the formatter covers. Older files join this list, and biome.json, when they are reformatted.
 const FILES = [
   'ui/json.js',
-  'json.test.cjs',
   'ui/history.js',
-  'history.test.cjs',
   'ui/find.js',
   'ui/slash.js',
-  'slash.test.cjs',
-  'aifree.test.cjs',
-  'post.test.cjs',
-  'remind.test.cjs',
   'ui/remind.js',
   'ui/post.js',
   'ui/phone.js',
   'ui/android.js',
   'ui/snippets.js',
   'ui/voice-marks.js',
-  'marks.test.cjs',
-  'find.test.cjs',
   'ui/theme.js',
-  'theme.test.cjs',
   'ui/menu.js',
-  'menu.test.cjs',
   'ui/files.js',
-  'files.test.cjs',
   'ui/voice.js',
   'ui/voice-worklet.js',
-  'voice.test.cjs',
   'ui/voice-mic.js',
-  'mic.test.cjs',
   'ui/voice-ghost.js',
-  'ghost.test.cjs',
   'scripts/style/cli.cjs',
+  ...fs
+    .readdirSync(path.join(root, 'tests'))
+    .filter(name => name.endsWith('.test.cjs') && name !== 'app.test.cjs')
+    .map(name => `tests/${name}`),
 ];
 
 // Offsets where a blank line is missing.
