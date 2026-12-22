@@ -299,7 +299,7 @@ function render(p,n){
  urls.push(src);tag.controls=true;tag.onload=tag.onloadedmetadata=()=>center(target);tag.src=src;fig.prepend(tag)
  }).catch(()=>fig.append(tr('attach.failed')));return
  }
- const t=document.createElement('textarea');t.rows=1;t.dir=n.dir;t.value=x;t.spellcheck=false;
+ const t=document.createElement('textarea');t.rows=1;t.dir=n.dir;t.value=x;t.spellcheck=false;t.blockIndex=i;
  t.placeholder=n.blocks.length===1?tr('editor.placeholder'):'';a.append(t);fit(t);
  if(i===n.cursor[0])target=t;
  t.onfocus=()=>{if(!closing)current(n,t,i)};

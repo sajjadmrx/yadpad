@@ -677,7 +677,7 @@
   };
 
   const OVERLAYS =
-    'dialog[open], .popmenu.open, #selection-tools:not([hidden]), #emojipop:not([hidden]), #emojisug:not([hidden])';
+    'dialog[open], .popmenu.open, #selection-tools:not([hidden]), #emojipop:not([hidden]), #emojisug:not([hidden]), #slashpop:not([hidden])';
 
   function shortcut(e) {
     if (e.isComposing || document.querySelector(OVERLAYS)) return;

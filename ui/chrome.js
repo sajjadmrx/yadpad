@@ -50,6 +50,7 @@ const pages={
  general:['page.general','page.general.lead'],
  writing:['page.writing','page.writing.lead'],
  voice:['page.voice','page.voice.lead'],
+ snippets:['page.snippets','page.snippets.lead'],
  intelligence:['page.ai','page.ai.lead'],
  memory:['page.memory','page.memory.lead'],
  shortcuts:['page.shortcuts','page.shortcuts.lead']
@@ -89,6 +90,7 @@ function page(id){
  }
  closeFonts();$('info').textContent=''
  if(id==='voice'){window.yadVoice?.paintSettings();window.yadMic?.paintSettings()}
+if(id==='snippets')window.yadSnippets?.paint();
 }
 let systemFonts=null;
 async function loadSystemFonts(){
@@ -215,7 +217,7 @@ function shortcutList(){
  $('shortcuts').replaceChildren();
  const mac=navigator.platform.includes('Mac'),mod=mac?'⌘':'Ctrl',alt=mac?'⌥':'Alt',shift=mac?'⇧':'Shift';
  const rows=[
-  ['note.new',[mod,'N']],['sc.close',[mod,'W']],['menu.library',[mod,'K']],['menu.find',[mod,'F']],['find.all',[mod,'H']],['sc.undo',[mod,'Z']],['sc.redo',[mod,'Y']],['sc.split',[mod,'\\']],['sc.chat',[mod,'J']],
+  ['note.new',[mod,'N']],['sc.close',[mod,'W']],['menu.library',[mod,'K']],['menu.find',[mod,'F']],['find.all',[mod,'H']],['sc.undo',[mod,'Z']],['sc.redo',[mod,'Y']],['slash.title',['/']],['sc.split',[mod,'\\']],['sc.chat',[mod,'J']],
   ['blk.menu',[mod,'/']],['sc.ai',[mod,shift,'A']],
   ['sel.bold',[mod,'B']],['sel.underline',[mod,'U']],['sel.strike',[mod,shift,'X']],['sel.highlight',[mod,shift,'H']],['sel.accent',[mod,shift,'E']],['sel.clear',[mod,'Space']],
   ['blk.text',[mod,alt,'0']],['blk.h1',[mod,alt,'1']],['blk.h2',[mod,alt,'2']],['blk.bullet',[mod,shift,'8']],['blk.number',[mod,shift,'7']],['blk.todo',[mod,shift,'9']],['blk.quote',[mod,shift,'Q']],['blk.table',[mod,alt,'T']]

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" dir="ltr">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Yadpad</title><script src="theme.js"></script><link rel="stylesheet" href="themes.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chrome.css"><link rel="stylesheet" href="blocks.css"><link rel="stylesheet" href="voice-mic.css"><link rel="stylesheet" href="voice-bar.css"><link rel="stylesheet" href="voice-ghost.css"><link rel="stylesheet" href="json.css"><link rel="stylesheet" href="edit.css"></head>
+<title>Yadpad</title><script src="theme.js"></script><link rel="stylesheet" href="themes.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chrome.css"><link rel="stylesheet" href="blocks.css"><link rel="stylesheet" href="voice-mic.css"><link rel="stylesheet" href="voice-bar.css"><link rel="stylesheet" href="voice-ghost.css"><link rel="stylesheet" href="json.css"><link rel="stylesheet" href="edit.css"><link rel="stylesheet" href="slash.css"></head>
 <body>
 <header data-tauri-drag-region>
 <div class="lead"><button id="mainmenu" data-icon="menu" data-i18n-title="menu" aria-haspopup="menu" aria-expanded="false"></button>
@@ -66,6 +66,7 @@
 <button role="tab" data-page="general" data-icon="globe"><span data-i18n="page.general"></span></button>
 <button role="tab" data-page="writing" data-icon="type"><span data-i18n="page.writing"></span></button>
 <button role="tab" data-page="voice" data-icon="mic"><span data-i18n="page.voice"></span></button>
+<button role="tab" data-page="snippets" data-icon="list"><span data-i18n="page.snippets"></span></button>
 <button role="tab" data-page="intelligence" data-icon="chat"><span data-i18n="page.ai"></span></button>
 <button role="tab" data-page="memory" data-icon="note"><span data-i18n="page.memory"></span></button>
 <button role="tab" data-page="shortcuts" data-icon="keyboard"><span data-i18n="page.shortcuts"></span></button>
@@ -102,11 +103,19 @@
 <small class="hint" data-i18n="voice.private"></small>
 </div>
 </section>
+<section class="page" id="snippets" hidden>
+<div class="col">
+<small class="hint" data-i18n="snippet.hint"></small>
+<div id="snippetlist"></div>
+<div class="btns"><button id="snippetadd" type="button" data-i18n="snippet.add"></button></div>
+</div>
+</section>
 <section class="page" id="intelligence" hidden>
 <div class="col">
 <div class="line stack"><label id="serviceLabel" data-i18n="service"></label><div id="providers" dir="ltr" role="group" aria-labelledby="serviceLabel"></div></div>
 <div class="line stack" id="baseRow"><label for="base" data-i18n="base"></label><input dir="ltr" id="base" placeholder="https://…/v1"></div>
 <div class="line stack" id="keyRow"><label for="key"><span data-i18n="key"></span> <small data-i18n="key.note"></small></label><div class="keybox"><input type="password" dir="ltr" autocomplete="off" id="key" placeholder="API Key"><span id="keytag" hidden data-i18n="key.saved"></span><button type="button" id="keyclear" hidden data-i18n="key.remove"></button><button type="button" id="eye" data-icon="eye" data-i18n-title="key.show"></button></div></div>
+<div class="line stack" id="freeRow" hidden><small class="hint" data-i18n="svc.free.hint"></small><div class="btns"><button id="getkey" type="button" data-i18n="svc.getkey"></button></div></div>
 <div class="line stack"><label for="modelPick"><span data-i18n="ai.model"></span> <small id="modelHint"></small></label><div class="pickrow"><input id="modelPick" list="modelList" dir="ltr" autocomplete="off"><datalist id="modelList"></datalist><button id="fetch" type="button" data-icon="sync"><span data-i18n="ai.refresh"></span></button></div></div>
 </div>
 </section>
@@ -130,4 +139,4 @@
 <div id="emojisug" role="listbox" data-i18n-label="emoji.suggest" hidden></div>
 <script src="i18n.js"></script><script src="lang/en.js"></script><script src="lang/fa.js"></script><script src="lang/ar.js"></script><script src="lang/tr.js"></script><script src="lang/es.js"></script>
 <script src="sounds.js"></script>
-<script src="queue.js"></script><script src="chrome.js"></script><script src="selection.js"></script><script src="blocks.js"></script><script src="json.js"></script><script src="emoji.js"></script><script src="ai.js"></script><script src="library.js"></script><script src="menu.js"></script><script src="history.js"></script><script src="files.js"></script><script src="voice-mic.js"></script><script src="voice-ghost.js"></script><script src="voice-marks.js"></script><script src="voice.js"></script><script src="app.js"></script><script src="find.js"></script></body></html>
+<script src="queue.js"></script><script src="chrome.js"></script><script src="selection.js"></script><script src="blocks.js"></script><script src="json.js"></script><script src="emoji.js"></script><script src="ai.js"></script><script src="library.js"></script><script src="menu.js"></script><script src="history.js"></script><script src="files.js"></script><script src="voice-mic.js"></script><script src="voice-ghost.js"></script><script src="voice-marks.js"></script><script src="voice.js"></script><script src="app.js"></script><script src="find.js"></script><script src="slash.js"></script><script src="snippets.js"></script></body></html>

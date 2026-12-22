@@ -120,6 +120,9 @@ fn root(service: &str, base: &str) -> ResultS<String> {
     let root = match service {
         "OpenAI" => "https://api.openai.com/v1",
         "Anthropic" => "https://api.anthropic.com/v1",
+        "OpenRouter" => "https://openrouter.ai/api/v1",
+        "Groq" => "https://api.groq.com/openai/v1",
+        "Gemini" => "https://generativelanguage.googleapis.com/v1beta/openai",
         "Ollama" => "http://127.0.0.1:11434/v1",
         "Custom" => base.trim_end_matches('/'),
         _ => return Err("Provider".into()),
@@ -158,6 +161,26 @@ fn key_clear(service: String) -> ResultS<()> {
         Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
         Err(e) => Err(err(e)),
     }
+}
+
+/// Opens the page where a free service hands out keys. Only these three addresses.
+#[tauri::command]
+fn key_page(service: String) -> ResultS<()> {
+    let url = match service.as_str() {
+        "OpenRouter" => "https://openrouter.ai/keys",
+        "Groq" => "https://console.groq.com/keys",
+        "Gemini" => "https://aistudio.google.com/apikey",
+        _ => return Err("Provider".into()),
+    };
+    let program = if cfg!(windows) {
+        "explorer"
+    } else if cfg!(target_os = "macos") {
+        "open"
+    } else {
+        "xdg-open"
+    };
+    Command::new(program).arg(url).spawn().map_err(err)?;
+    Ok(())
 }
 
 /// The system's curl, without a console window.
@@ -221,6 +244,8 @@ fn curl(service: &str, url: &str, body: Option<String>, stream: bool) -> ResultS
 
 fn failure(text: &str) -> String {
     let message = serde_json::from_str::<Value>(text).ok().and_then(|v| {
+        // Gemini wraps its error in a list.
+        let v = if v.is_array() { v[0].clone() } else { v };
         v["error"]["message"]
             .as_str()
             .or(v["error"].as_str())
@@ -419,6 +444,7 @@ fn main() {
             attach,
             media,
             key_set,
+            key_page,
             key_has,
             key_clear,
             models,

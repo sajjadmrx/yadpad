@@ -138,12 +138,39 @@ function addItem(list,text,extra){
   const item={id:Math.random().toString(36).slice(2,9),text,on:true,...extra};
   list.push(item);return item;
 }
-const api={takeInsert,shown,takeRemember,sampleNotes,styleRequest,addItem,enabled,personal,REMEMBER,ACTIONS,CHAT_SYSTEM,EDIT_SYSTEM,parse,inline,toBlocks,plain,words,noteText,systemFor,editRequest,insertAfter};
+// The paragraph at the caret, or the one before it when the caret sits on an empty line.
+function paragraphAt(text,caret){
+  const found=[...String(text).matchAll(/[^\n]*\S[^\n]*(\n[^\n]*\S[^\n]*)*/g)];
+  const hit=found.findLast(m=>m.index<=caret)??found[0];
+  return hit?{a:hit.index,b:hit.index+hit[0].trimEnd().length}:null;
+}
+// What the free services list, with a sensible first choice.
+function usableModels(service,ids){
+  if(service==='OpenRouter')return ['openrouter/free',...ids.filter(id=>id.endsWith(':free'))];
+  if(service==='Gemini'){
+    const chat=ids.map(id=>id.replace(/^models\//,'')).filter(id=>/^(gemini|gemma)/.test(id)&&!/embedding|tts|image|audio|live/.test(id));
+    const flash=chat.filter(id=>id.includes('flash')).sort().reverse();
+    return [...flash,...chat.filter(id=>!id.includes('flash'))];
+  }
+  if(service==='Groq'){
+    const chat=ids.filter(id=>!/whisper|tts|guard|orpheus/.test(id)),good=/llama-3\.3|gpt-oss|qwen/;
+    return [...chat.filter(id=>good.test(id)),...chat.filter(id=>!good.test(id))];
+  }
+  return ids;
+}
+function errorKey(message){
+  if(/rate.?limit|quota|too many requests|\b429\b|resource.?exhausted/i.test(message))return 'ai.err.limit';
+  if(/location is not supported|not (available|supported) in your (country|region)|unsupported_country|access denied|forbidden/i.test(message))return 'ai.err.region';
+  return null;
+}
+const api={paragraphAt,usableModels,errorKey,takeInsert,shown,takeRemember,sampleNotes,styleRequest,addItem,enabled,personal,REMEMBER,ACTIONS,CHAT_SYSTEM,EDIT_SYSTEM,parse,inline,toBlocks,plain,words,noteText,systemFor,editRequest,insertAfter};
 if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
 
 // ---------- browser part ----------
 const $=id=>document.getElementById(id);
-const SERVICES=['OpenAI','Anthropic','Ollama','Custom'];
+const FREE=['OpenRouter','Groq','Gemini'];
+const SERVICES=['OpenAI','Anthropic',...FREE,'Ollama','Custom'];
+const SUMMARY={id:'summary',key:'act.summary',append:true,ask:()=>'Summarize the text briefly, in its own language.'};
 let host,state,invoke;
 const keys={};
 let sel='',ctxMode='selection',busy=null,lastError=null,seq=0,fetchSeq=0,live=null;
@@ -157,6 +184,7 @@ function iconButton(path,label,cls,text){
   return b;
 }
 const noteNow=()=>host.note();
+const plainError=e=>{const text=String(e?.message||e),key=errorKey(text);return key?tr(key):text};
 const langName=()=>window.yadLocales?.[window.yadLang]?.name||'English';
 const chatOf=n=>n.chat??=[];
 const ready=()=>state.service==='Ollama'||keys[state.service]||(state.service==='Custom'&&!!state.base);
@@ -270,7 +298,7 @@ async function send(text,retrying){
   const run=stream(system,turns,t=>{reply.content+=t;if(!frame)frame=requestAnimationFrame(paintLive)});
   busy={reply,stop:run.stop,note:n};paintSend();renderThread();host.save();
   let failure='';
-  try{await run.done;await tick(60)}catch(e){failure=String(e)}
+  try{await run.done;await tick(60)}catch(e){failure=plainError(e)}
   cancelAnimationFrame(frame);
   busy=null;
   const kept=takeRemember(reply.content),ins=takeInsert(kept.text);
@@ -357,6 +385,8 @@ function openCard(action){
   const below=mk('button','',tr('card.below'));below.type='button';
   const replace=mk('button','main',tr('card.replace'));replace.type='button';
   if(action.append)replace.hidden=true;
+  // A file holds plain text, so nothing can be put below as blocks.
+  if(noteNow().file)below.hidden=true;
   bar.append(status,mk('span','space'),discard,again,below,replace);
   el.append(body,bar);document.body.append(el);
   let out='';
@@ -367,7 +397,7 @@ function openCard(action){
     const s=stream(req.system,req.turns,t=>{if(mine!==cardRun)return;out+=t;body.textContent=out;body.append(mk('span','caret'));schedulePlace()});
     cardStop=s.stop;
     let failure='';
-    try{await s.done;await tick(60)}catch(e){failure=String(e)}
+    try{await s.done;await tick(60)}catch(e){failure=plainError(e)}
     if(mine!==cardRun)return;
     cardStop=null;
     out=out.trim();
@@ -394,8 +424,28 @@ function openCard(action){
   el.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();discard.click()}});
   placeCard();run();
 }
-function openActions(anchor,byKeyboard){
-  const got=window.maksSelection?.context();
+// A command from the "/" list: no selecting, it takes the paragraph at the caret.
+function quick(t,id){
+  if(!state.model){host.settings();return}
+  const n=noteNow();
+  if(id==='summary'){
+    ctx={t,n,i:n.cursor?.[0]??0,a:t.selectionStart,b:t.selectionStart,text:noteText(n)};
+    if(ctx.text)openCard({...SUMMARY,label:tr(SUMMARY.key),instruction:SUMMARY.ask()});
+    return;
+  }
+  let field=t,range=paragraphAt(t.value,t.selectionStart);
+  // Nothing in this block yet: take the one above.
+  const blocks=[...(t.closest('article')?.querySelectorAll('.writing-block textarea')??[])];
+  for(let k=blocks.indexOf(t)-1;!range&&k>=0;k--){field=blocks[k];range=paragraphAt(field.value,field.value.length)}
+  if(!range)return;
+  const got={t:field,n,i:Number(field.blockIndex??n.cursor?.[0]??0),...range,text:field.value.slice(range.a,range.b)};
+  if(id==='ai'){openActions(field,true,got);return}
+  const action=ACTIONS.find(a=>a.id===id);
+  ctx=got;
+  openCard({...action,label:tr(action.key),instruction:action.ask(langName())});
+}
+function openActions(anchor,byKeyboard,given){
+  const got=given??window.maksSelection?.context();
   if(!got)return;
   ctx=got;
   window.maksUI.closeMenus();
@@ -453,6 +503,7 @@ function paintSettings(){
   }
   $('baseRow').hidden=state.service!=='Custom';
   $('keyRow').hidden=state.service==='Ollama';
+  $('freeRow').hidden=!FREE.includes(state.service);
   if(document.activeElement!==$('base'))$('base').value=state.base||'';
   const saved=!!keys[state.service];
   $('key').placeholder=saved?'••••••••••••':'API Key';
@@ -479,12 +530,13 @@ async function fetchModels(){
   try{
     const ids=await invoke('models',{service,base:state.base||''});
     if(mine!==fetchSeq||service!==state.service)return;
-    if(!ids.length)throw Error(tr('ai.noModels'));
-    state.models=ids;
-    if(!state.model)state.model=ids[0];
-    $('info').textContent=tr('ai.ready',{n:yadNumber(ids.length)});
+    const usable=usableModels(service,ids);
+    if(!usable.length)throw Error(tr('ai.noModels'));
+    state.models=usable;
+    if(!state.model)state.model=usable[0];
+    $('info').textContent=tr('ai.ready',{n:yadNumber(usable.length)});
     host.save();paintHead();paintSettings();renderThread();
-  }catch(e){if(mine===fetchSeq)$('info').textContent=String(e.message||e)}
+  }catch(e){if(mine===fetchSeq)$('info').textContent=plainError(e)}
 }
 async function saveKey(){
   const value=$('key').value.trim();if(!value)return;
@@ -601,6 +653,7 @@ function init(h){
   $('base').onchange=()=>{state.base=$('base').value.trim();host.save();paintSettings();if(ready())fetchModels()};
   $('modelPick').onchange=()=>{state.model=$('modelPick').value.trim();host.save();paintHead();paintSettings()};
   $('fetch').onclick=fetchModels;
+  $('getkey').onclick=()=>invoke('key_page',{service:state.service}).catch(e=>{$('info').textContent=String(e)});
   for(const [input,btn,list,extra] of [['ruleNew','ruleAdd',()=>state.rules,{}],['memNew','memAdd',()=>state.memory,{kind:'fact'}]]){
     $(btn).onclick=()=>addFrom($(input),list(),extra);
     $(input).onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();addFrom($(input),list(),extra)}};
@@ -631,5 +684,5 @@ async function punctuate(text){
   await s.done;await tick(60);
   return out.trim();
 }
-root.yadAI={...api,punctuate,init,relocalize,noteChanged,paintSettings,send,loadKeys,busy:()=>!!busy};
+root.yadAI={...api,quick,punctuate,init,relocalize,noteChanged,paintSettings,send,loadKeys,busy:()=>!!busy};
 })(typeof window!=='undefined'?window:globalThis);

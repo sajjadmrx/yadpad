@@ -157,6 +157,8 @@ function edit(t) {
   paint(t);
 }
 function selectionRect(t,a,b) {
+  // A file's field has no formatting layer to measure.
+  if(!entries.has(t))return null;
   const {layer,n,i}=entries.get(t);
   if (!n.marks?.[i]?.length && layer.textContent!==t.value) layer.textContent=t.value;
   const walker=document.createTreeWalker(layer,NodeFilter.SHOW_TEXT);
