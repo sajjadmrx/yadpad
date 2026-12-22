@@ -24,9 +24,9 @@ A free replacement for Windows Notepad, Mac TextEdit, the plain text editor on L
 
 | Windows | Mac | Linux | Android |
 | --- | --- | --- | --- |
-| [windows-setup.exe](https://github.com/sajjadmrx/yadpad/releases/latest) | [mac-apple-silicon.dmg](https://github.com/sajjadmrx/yadpad/releases/latest) | [AppImage, deb or rpm](https://github.com/sajjadmrx/yadpad/releases/latest) | [android-arm64.apk](https://github.com/sajjadmrx/yadpad/releases/latest) |
+| [windows-setup.exe](https://github.com/sajjadmrx/yadpad/releases/latest) | [Apple chip](https://github.com/sajjadmrx/yadpad/releases/latest)<br>[Intel](https://github.com/sajjadmrx/yadpad/releases/latest) | [AppImage, deb or rpm](https://github.com/sajjadmrx/yadpad/releases/latest) | [android-arm64.apk](https://github.com/sajjadmrx/yadpad/releases/latest) |
 
-The Mac version needs an Apple chip (M1 or newer). Android needs a 64-bit phone with Android 7 or newer.
+On a Mac with an M1 or newer, take `mac-apple-silicon.dmg`. On an older one, take `mac-intel.dmg`. Android needs a 64-bit phone with Android 7 or newer.
 
 </div>
 
@@ -149,7 +149,7 @@ On Windows and Android, yes. On Mac and Linux they show only while Yadpad is ope
 </details>
 
 <details>
-<summary><b>Is there a version for iPhone or Intel Macs?</b></summary>
+<summary><b>Is there a version for iPhone?</b></summary>
 
 Not at the moment.
 

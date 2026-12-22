@@ -24,9 +24,9 @@
 
 | ویندوز | مک | لینوکس | اندروید |
 | --- | --- | --- | --- |
-| [windows-setup.exe](https://github.com/sajjadmrx/yadpad/releases/latest) | [mac-apple-silicon.dmg](https://github.com/sajjadmrx/yadpad/releases/latest) | [AppImage, deb, rpm](https://github.com/sajjadmrx/yadpad/releases/latest) | [android-arm64.apk](https://github.com/sajjadmrx/yadpad/releases/latest) |
+| [windows-setup.exe](https://github.com/sajjadmrx/yadpad/releases/latest) | [تراشه‌ی اپل](https://github.com/sajjadmrx/yadpad/releases/latest)<br>[اینتل](https://github.com/sajjadmrx/yadpad/releases/latest) | [AppImage, deb, rpm](https://github.com/sajjadmrx/yadpad/releases/latest) | [android-arm64.apk](https://github.com/sajjadmrx/yadpad/releases/latest) |
 
-نسخه‌ی مک فقط روی تراشه‌های اپل (M1 به بعد) کار می‌کنه و نسخه‌ی اندروید گوشی ۶۴ بیتی با اندروید ۷ به بالا می‌خواد
+اگه مکت M1 یا جدیدتره، `mac-apple-silicon.dmg` رو بگیر و اگه قدیمی‌تره، `mac-intel.dmg` رو. نسخه‌ی اندروید گوشی ۶۴ بیتی با اندروید ۷ به بالا می‌خواد
 
 </div>
 
