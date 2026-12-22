@@ -21,7 +21,11 @@ async function main(){
  assert.ok(fs.existsSync(db),'isolated SQLite not found');
  };
  const get=s=>driver.findElement(By.css(s));
- const click=async s=>{await get(s).click()};
+ // The buttons hide while someone types and come back after a pause, so a click waits for them.
+ const click=async s=>{
+  await driver.wait(()=>driver.executeScript("return !document.body.classList.contains('quiet')"),5000);
+  await driver.wait(()=>get(s).click().then(()=>true,e=>{if(/NotInteractable|Intercepted/.test(e.name))return false;throw e}),5000,'cannot click '+s)
+ };
  const saved=async()=>driver.executeAsyncScript("const cb=arguments[0];q.drain().then(()=>cb(true),()=>cb(false))").then(ok=>assert.ok(ok));
  await launch();
  await get('#a textarea').sendKeys('سلام Rust');
