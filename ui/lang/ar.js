@@ -379,7 +379,7 @@ yadLocales.ar = { name: 'العربية', dir: 'rtl', strings: {
   'remind.prev': 'الشهر السابق',
   'remind.next': 'الشهر التالي',
   'remind.at': 'ذكّرني {when}',
-  'remind.past': 'اختر وقتًا لاحقًا',
+  'remind.past': 'اختر وقتًا',
   'remind.set': 'تم ضبط التذكير: {when}',
   'remind.undo': 'تراجع',
   'remind.snooze': 'بعد 10 دقائق',

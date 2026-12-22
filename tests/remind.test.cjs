@@ -107,3 +107,21 @@ test('a notification is named after the first written line', () => {
   assert.equal(R.name({ blocks: ['a'.repeat(100)] }), 'a'.repeat(79) + '…');
   assert.equal(R.name({ blocks: [{ json: '{}' }] }), '');
 });
+
+test('the picker starts later today, at a round time', () => {
+  const at = (h, m) => new Date(2026, 11, 22, h, m);
+
+  assert.equal(R.soon(at(22, 7)), at(22, 15).getTime());
+  assert.equal(R.soon(at(22, 10)), at(22, 15).getTime());
+  assert.equal(R.soon(at(23, 57)), at(23, 59).getTime());
+});
+
+test('a time that has passed today means tomorrow, and any later time stays today', () => {
+  const now = new Date(2026, 11, 31, 22, 7);
+  const tomorrow = new Date(2027, 0, 1);
+
+  assert.equal(R.moment(now, 22, 8, now), new Date(2026, 11, 31, 22, 8).getTime());
+  assert.equal(R.moment(now, 9, 0, now), new Date(2027, 0, 1, 9).getTime());
+  assert.equal(R.moment(now, 22, 7, now), new Date(2027, 0, 1, 22, 7).getTime());
+  assert.equal(R.moment(tomorrow, 9, 0, now), new Date(2027, 0, 1, 9).getTime());
+});

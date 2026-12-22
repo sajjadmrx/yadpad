@@ -379,7 +379,7 @@ yadLocales.fa = { name: 'فارسی', dir: 'rtl', strings: {
   'remind.prev': 'ماه قبل',
   'remind.next': 'ماه بعد',
   'remind.at': '{when} یادم بنداز',
-  'remind.past': 'یه زمان دیرتر انتخاب کن',
+  'remind.past': 'یه ساعت انتخاب کن',
   'remind.set': 'یادآوری برای {when} تنظیم شد',
   'remind.undo': 'برگردون',
   'remind.snooze': '۱۰ دقیقه دیگه',

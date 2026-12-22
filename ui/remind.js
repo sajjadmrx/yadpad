@@ -19,6 +19,19 @@
     ];
   }
 
+  const FIVE = 300000;
+
+  // A time to start from: a few minutes ahead, on a round number, and still today.
+  const soon = now => Math.min(Math.ceil((now.getTime() + FIVE) / FIVE) * FIVE, noonOf(now).setHours(23, 59, 0, 0));
+
+  // The moment a day and a time stand for. A time that has passed today means tomorrow, as on an alarm clock.
+  function moment(day, hours, minutes, now) {
+    const at = noonOf(day).setHours(hours, minutes, 0, 0);
+    const today = noonOf(day).getTime() === noonOf(now).getTime();
+
+    return today && at <= now.getTime() ? noonOf(now, 1).setHours(hours, minutes, 0, 0) : at;
+  }
+
   function dayOf(date, lang) {
     const parts = new Intl.DateTimeFormat(`en-u-ca-${calendar(lang)}`, { day: 'numeric' }).formatToParts(date);
 
@@ -116,7 +129,7 @@
     return changed;
   }
 
-  const api = { presets, month, shift, when, name, wanted, due, apply };
+  const api = { presets, soon, moment, month, shift, when, name, wanted, due, apply };
 
   if (typeof document === 'undefined') {
     module.exports = api;
@@ -328,14 +341,20 @@
   const chosen = () => {
     const [hours, minutes] = el('remindtime').value.split(':').map(Number);
 
-    return hours >= 0 ? new Date(day).setHours(hours, minutes, 0, 0) : 0;
+    return hours >= 0 && minutes >= 0 ? moment(day, hours, minutes, new Date()) : 0;
   };
+
+  function showTime(at) {
+    const date = new Date(at);
+    const two = n => String(n).padStart(2, '0');
+    el('remindtime').value = `${two(date.getHours())}:${two(date.getMinutes())}`;
+  }
 
   function drawSet() {
     const at = chosen();
-    const past = at <= Date.now();
-    el('remindset').disabled = past;
-    el('remindset').textContent = past ? tr('remind.past') : tr('remind.at', { when: written(at) });
+    const missing = at <= Date.now();
+    el('remindset').disabled = missing;
+    el('remindset').textContent = missing ? tr('remind.past') : tr('remind.at', { when: written(at) });
   }
 
   function drawDays() {
@@ -343,6 +362,7 @@
     const { days, lead, title } = month(page, yadLang, week);
     const today = noonOf(new Date());
     const narrow = new Intl.DateTimeFormat(yadLang, { weekday: 'narrow' });
+    const lit = noonOf(new Date(chosen() || day)).getTime();
     const long = new Intl.DateTimeFormat(locale(yadLang), { weekday: 'long', day: 'numeric', month: 'long' });
 
     el('remindmonth').textContent = title;
@@ -353,7 +373,7 @@
       ...Array.from({ length: 7 }, (_, i) => make('span', '', narrow.format(new Date(2023, 0, 1 + week + i)))),
       ...days.map((date, i) => {
         const button = make('button', '', yadNumber(i + 1));
-        const on = date.getTime() === noonOf(day).getTime();
+        const on = date.getTime() === lit;
         button.disabled = date < today;
         button.classList.toggle('today', date.getTime() === today.getTime());
         button.setAttribute('aria-pressed', String(on));
@@ -363,6 +383,10 @@
 
         button.onclick = () => {
           day = date;
+
+          // Today was tapped, so a time that has passed gives way instead of the day.
+          if (chosen() && noonOf(new Date(chosen())).getTime() !== date.getTime()) showTime(soon(new Date()));
+
           drawDays();
           el('reminddays').querySelector('[aria-pressed=true]').focus();
         };
@@ -383,13 +407,12 @@
     if (!note || note.file) return;
 
     const now = new Date();
-    const at = live(note) && note.remind > now ? new Date(note.remind) : new Date(clock(now, 1, 9));
-    const two = n => String(n).padStart(2, '0');
+    const at = live(note) && note.remind > now ? new Date(note.remind) : new Date(soon(now));
 
     target = note;
     day = noonOf(at);
     page = day;
-    el('remindtime').value = `${two(at.getHours())}:${two(at.getMinutes())}`;
+    showTime(at);
     el('remindnow').hidden = !live(note);
     el('remindwhen').textContent = live(note) ? written(note.remind) : '';
 
@@ -413,7 +436,13 @@
   el('remindmenu').onclick = () => open(note());
   el('remindprev').onclick = () => turn(-1);
   el('remindnext').onclick = () => turn(1);
-  el('remindtime').oninput = drawSet;
+
+  el('remindtime').oninput = () => {
+    // The calendar follows when the time moves the day, also into the next month.
+    page = noonOf(new Date(chosen() || day));
+    drawDays();
+  };
+
   el('remindset').onclick = () => set(target, chosen());
   el('remindclose').onclick = () => el('reminder').close();
 

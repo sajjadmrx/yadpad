@@ -379,7 +379,7 @@ yadLocales.en = { name: 'English', dir: 'ltr', strings: {
   'remind.prev': 'Previous month',
   'remind.next': 'Next month',
   'remind.at': 'Remind me {when}',
-  'remind.past': 'Pick a later time',
+  'remind.past': 'Pick a time',
   'remind.set': 'Reminder set for {when}',
   'remind.undo': 'Undo',
   'remind.snooze': 'In 10 minutes',

@@ -379,7 +379,7 @@ yadLocales.tr = { name: 'Türkçe', dir: 'ltr', strings: {
   'remind.prev': 'Önceki ay',
   'remind.next': 'Sonraki ay',
   'remind.at': 'Hatırlat: {when}',
-  'remind.past': 'Daha geç bir zaman seç',
+  'remind.past': 'Bir saat seç',
   'remind.set': 'Hatırlatıcı ayarlandı: {when}',
   'remind.undo': 'Geri al',
   'remind.snooze': '10 dakika sonra',

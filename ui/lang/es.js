@@ -379,7 +379,7 @@ yadLocales.es = { name: 'Español', dir: 'ltr', strings: {
   'remind.prev': 'Mes anterior',
   'remind.next': 'Mes siguiente',
   'remind.at': 'Recordármelo: {when}',
-  'remind.past': 'Elige una hora posterior',
+  'remind.past': 'Elige una hora',
   'remind.set': 'Recordatorio: {when}',
   'remind.undo': 'Deshacer',
   'remind.snooze': 'En 10 minutos',
