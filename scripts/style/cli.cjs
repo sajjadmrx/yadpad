@@ -17,6 +17,8 @@ const FILES = [
   'slash.test.cjs',
   'aifree.test.cjs',
   'post.test.cjs',
+  'remind.test.cjs',
+  'ui/remind.js',
   'ui/post.js',
   'ui/phone.js',
   'ui/android.js',

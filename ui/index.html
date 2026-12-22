@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" dir="ltr">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Yadpad</title><script src="theme.js"></script><script src="phone.js"></script><script src="android.js"></script><link rel="stylesheet" href="themes.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chrome.css"><link rel="stylesheet" href="library.css"><link rel="stylesheet" href="blocks.css"><link rel="stylesheet" href="voice-mic.css"><link rel="stylesheet" href="voice-bar.css"><link rel="stylesheet" href="voice-ghost.css"><link rel="stylesheet" href="json.css"><link rel="stylesheet" href="edit.css"><link rel="stylesheet" href="slash.css"><link rel="stylesheet" href="post.css"><link rel="stylesheet" href="phone.css"></head>
+<title>Yadpad</title><script src="theme.js"></script><script src="phone.js"></script><script src="android.js"></script><link rel="stylesheet" href="themes.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chrome.css"><link rel="stylesheet" href="library.css"><link rel="stylesheet" href="blocks.css"><link rel="stylesheet" href="voice-mic.css"><link rel="stylesheet" href="voice-bar.css"><link rel="stylesheet" href="voice-ghost.css"><link rel="stylesheet" href="json.css"><link rel="stylesheet" href="edit.css"><link rel="stylesheet" href="slash.css"><link rel="stylesheet" href="post.css"><link rel="stylesheet" href="remind.css"><link rel="stylesheet" href="phone.css"></head>
 <body>
 <header data-tauri-drag-region>
 <div class="lead"><button id="mainmenu" data-icon="menu" data-i18n-title="menu" aria-haspopup="menu" aria-expanded="false"></button>
@@ -16,6 +16,7 @@
 <button id="openfile" role="menuitem" data-icon="upload"><span data-i18n="menu.open"></span><kbd>Ctrl+O</kbd></button>
 <button id="savefile" role="menuitem" data-icon="note"><span data-i18n="menu.save"></span><kbd>Ctrl+S</kbd></button>
 <button id="sharenote" role="menuitem" data-icon="share" hidden><span data-i18n="menu.share"></span></button>
+<button id="remindmenu" role="menuitem" data-icon="bell"><span data-i18n="remind.title"></span><kbd></kbd></button>
 <button id="findmenu" role="menuitem" data-icon="search"><span data-i18n="menu.find"></span><kbd>Ctrl+F</kbd></button>
 <hr>
 <button id="library" role="menuitem" data-icon="panel"><span data-i18n="menu.library"></span><kbd>Ctrl+K</kbd></button>
@@ -48,6 +49,7 @@
 <button id="emoji" data-icon="smile" data-i18n-title="tools.emoji" aria-haspopup="true" aria-expanded="false"></button>
 <button id="mic" data-icon="mic" data-i18n-title="tools.voice" aria-pressed="false"></button>
 <i></i><button id="add" data-icon="clip" data-i18n-title="tools.attach"></button>
+<button id="remind" data-icon="bell" data-i18n-title="remind.title" aria-haspopup="dialog"></button>
 <button id="sharepost" data-icon="share" data-i18n-title="post.title" aria-haspopup="dialog"></button>
 <div id="voicebar" hidden><span class="vmeter" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><p id="voicetext" role="status"></p><button id="voicepunct" type="button" hidden></button><button id="voicestop" type="button"></button></div>
 </div></footer>
@@ -65,6 +67,15 @@
 <div class="lfoot"><span><kbd>↑↓</kbd> <span data-i18n="lib.select"></span></span><span><kbd>Enter</kbd> <span data-i18n="lib.open"></span></span><div class="space"></div><button id="ltrash" type="button" hidden></button></div>
 <div class="popmenu" id="lmenu" role="menu"></div>
 </dialog>
+<dialog id="reminder" aria-labelledby="remindtitle">
+<div class="rhead"><h2 id="remindtitle" data-i18n="remind.title"></h2><button id="remindclose" type="button" data-icon="x" data-i18n-title="close"></button></div>
+<div id="remindnow"><bdi id="remindwhen"></bdi><button id="remindoff" type="button" data-i18n="remind.off"></button></div>
+<div id="remindquick"></div>
+<div class="rmonth"><b id="remindmonth" aria-live="polite"></b><button id="remindprev" type="button" data-icon="chevron" data-i18n-title="remind.prev"></button><button id="remindnext" type="button" data-icon="chevron" data-i18n-title="remind.next"></button></div>
+<div id="reminddays"></div>
+<div class="rfoot"><input id="remindtime" type="time" data-i18n-label="slash.time"><button id="remindset" type="button"></button></div>
+</dialog>
+<div id="notice" role="status" hidden></div>
 <dialog id="post" aria-labelledby="posttitle">
 <div class="postrail"><h2 id="posttitle" data-i18n="post.title"></h2><div id="postnets" role="radiogroup" data-i18n-label="post.pick"></div><p data-i18n="post.safe"></p></div>
 <div class="postsheet">
@@ -108,6 +119,7 @@
 <div class="line"><label for="size" data-i18n="size"></label><div class="range"><input type="range" id="size" min="16" max="48"></div><output for="size" id="sizeOut"></output></div>
 <div class="line"><label for="leading" data-i18n="leading"></label><div class="range"><input type="range" id="leading" min="1.3" max="2.5" step=".05"></div><output for="leading" id="leadingOut"></output></div>
 <div class="line"><label for="tapOn" data-i18n="tap"></label><div class="sndrow"><input class="sw" id="tapOn" type="checkbox" role="switch"><div class="range" id="tapControls" hidden><input id="tapLevel" type="range" min="1" max="100" data-i18n-label="tap.level"></div></div><button type="button" class="mini" id="tapPreview" hidden data-i18n="tap.play"></button></div>
+<div class="line stack"><div class="sndrow"><input class="sw" id="focusNew" type="checkbox" role="switch" aria-labelledby="focusNewLabel"><span id="focusNewLabel" data-i18n="focus.new"></span></div><small class="hint" data-i18n="focus.new.hint"></small></div>
 <div class="line"><label for="cdn" data-i18n="cdn"></label><input id="cdn" type="url" dir="ltr" placeholder="https://…/font.woff2" autocomplete="off" spellcheck="false"></div>
 </div>
 <div class="paper-wrap"><small data-i18n="preview"></small>
@@ -158,4 +170,4 @@
 <div id="emojisug" role="listbox" data-i18n-label="emoji.suggest" hidden></div>
 <script src="i18n.js"></script><script src="lang/en.js"></script><script src="lang/fa.js"></script><script src="lang/ar.js"></script><script src="lang/tr.js"></script><script src="lang/es.js"></script>
 <script src="sounds.js"></script>
-<script src="queue.js"></script><script src="chrome.js"></script><script src="selection.js"></script><script src="blocks.js"></script><script src="json.js"></script><script src="emoji.js"></script><script src="ai.js"></script><script src="library.js"></script><script src="menu.js"></script><script src="history.js"></script><script src="files.js"></script><script src="voice-mic.js"></script><script src="voice-ghost.js"></script><script src="voice-marks.js"></script><script src="voice.js"></script><script src="app.js"></script><script src="find.js"></script><script src="slash.js"></script><script src="snippets.js"></script><script src="post.js"></script></body></html>
+<script src="queue.js"></script><script src="chrome.js"></script><script src="selection.js"></script><script src="blocks.js"></script><script src="json.js"></script><script src="emoji.js"></script><script src="ai.js"></script><script src="library.js"></script><script src="menu.js"></script><script src="history.js"></script><script src="files.js"></script><script src="voice-mic.js"></script><script src="voice-ghost.js"></script><script src="voice-marks.js"></script><script src="voice.js"></script><script src="remind.js"></script><script src="app.js"></script><script src="find.js"></script><script src="slash.js"></script><script src="snippets.js"></script><script src="post.js"></script></body></html>

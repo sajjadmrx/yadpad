@@ -23,6 +23,7 @@ const paths={
  search:'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14ZM20 20l-4-4',
  up:'m6 15 6-6 6 6',down:'m6 9 6 6 6-6',
  list:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+ bell:'M6 10a6 6 0 0 1 12 0q0 5 2 7H4q2-2 2-7ZM10 20q2 2 4 0',
  smile:'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18ZM8.5 14.5q3.5 3.5 7 0M9 9.5h.01M15 9.5h.01',
  check:'m5 12.5 4.5 4.5L19 7.5',
  netx:'M4.500 4 19.500 20M19 4 5 20',
@@ -80,6 +81,7 @@ function paint(){
  const weight=state.weight||400,step=Math.min(9,Math.max(1,Math.round(weight/100))),leading=state.leading||1.85;
  $('weight').value=step;$('size').value=state.size;$('leading').value=leading;
  $('weightOut').value=tr('weight.'+step)+' '+fa(step*100);
+ $('focusNew').checked=!!state.focusNew;
  $('sizeOut').value=fa(state.size);$('leadingOut').value=fa(leading);
  for(const r of [$('weight'),$('size'),$('leading')])fill(r);
  [...$('weightTicks').children].forEach((t,i)=>t.classList.toggle('on',i+1===step));
@@ -264,7 +266,7 @@ function themes(){
 function relocalize(){
  page(shownPage);paint();providers();ticks();shortcutList();languages();themes();wmaxIcon();
  if(!$('pop').hidden)drawFonts();
- window.yadLibrary?.relocalize();window.yadEmoji?.relocalize();window.yadAI?.relocalize()
+ window.yadLibrary?.relocalize();window.yadRemind?.paint();window.yadRemind?.changed();window.yadEmoji?.relocalize();window.yadAI?.relocalize()
 }
 function initChrome(){
  windowControls();menus();
@@ -276,6 +278,7 @@ function initChrome(){
  $('size').oninput=()=>{state.size=+$('size').value;look();paint()};
  $('leading').oninput=()=>{state.leading=+$('leading').value;look();paint()};
  for(const k of ['weight','size','leading'])$(k).onchange=save;
+ $('focusNew').onchange=()=>{focusNew($('focusNew').checked);draw()};
  $('fb').onclick=()=>$('pop').hidden?openFonts():closeFonts();
  $('fq').oninput=drawFonts;
  $('fq').onkeydown=e=>{

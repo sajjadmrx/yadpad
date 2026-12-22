@@ -5,6 +5,7 @@ mod db;
 mod files;
 mod keys;
 mod net;
+mod remind;
 mod voice;
 use base64::{engine::general_purpose::STANDARD, Engine};
 use db::Connection;
@@ -339,9 +340,15 @@ fn single_instance(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri:
         if let (Some(db), Some(pending)) =
             (app.try_state::<Db>(), app.try_state::<files::Pending>())
         {
-            let args = args.into_iter().skip(1);
-            files::queue(&db, &pending, args, std::path::Path::new(&cwd));
+            let args: Vec<String> = args.into_iter().skip(1).collect();
+
+            if let Some(tapped) = app.try_state::<remind::Tapped>() {
+                remind::queue(&tapped, args.iter());
+            }
+
+            files::queue(&db, &pending, args.into_iter(), std::path::Path::new(&cwd));
             let _ = app.emit("open-files", ());
+            let _ = app.emit("remind-tapped", ());
         }
 
         if let Some(w) = app.get_webview_window("main") {
@@ -358,8 +365,12 @@ fn single_instance(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri:
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    single_instance(tauri::Builder::default())
-        .plugin(tauri_plugin_dialog::init())
+    let builder = single_instance(tauri::Builder::default()).plugin(tauri_plugin_dialog::init());
+
+    #[cfg(any(target_os = "macos", target_os = "linux"))]
+    let builder = builder.plugin(tauri_plugin_notification::init());
+
+    builder
         .setup(|app| {
             let portable = std::env::current_exe()?.with_file_name("maks.data");
             let p = if portable.is_dir() {
@@ -377,10 +388,14 @@ pub fn run() {
             init(&c)?;
             let db: Db = Mutex::new(c);
             let pending = files::Pending::default();
-            let args = std::env::args_os()
+            let args: Vec<String> = std::env::args_os()
                 .skip(1)
-                .map(|a| a.to_string_lossy().into_owned());
-            files::queue(&db, &pending, args, &std::env::current_dir()?);
+                .map(|a| a.to_string_lossy().into_owned())
+                .collect();
+            let tapped = remind::Tapped::default();
+            remind::queue(&tapped, args.iter());
+            files::queue(&db, &pending, args.into_iter(), &std::env::current_dir()?);
+            app.manage(tapped);
             app.manage(db);
             app.manage(pending);
             app.manage(Chats::default());
@@ -417,6 +432,9 @@ pub fn run() {
             files::decode_file,
             files::encode_file,
             files::open_default_apps,
+            remind::remind_sync,
+            remind::remind_show,
+            remind::remind_tapped,
             voice::voice_models,
             voice::voice_download,
             voice::voice_cancel,

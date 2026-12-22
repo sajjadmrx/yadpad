@@ -139,6 +139,7 @@ function svg(path) {
 }
 const PIN='M9 3h6l-1 6 4 4H6l4-4ZM12 13v8';
 const CLOSE='M6 6l12 12M18 6 6 18';
+const BELL='M6 10a6 6 0 0 1 12 0q0 5 2 7H4q2-2 2-7ZM10 20q2 2 4 0';
 const DOTS='M12 5.5h.01M12 12h.01M12 18.5h.01';
 const BACK='m15 6-6 6 6 6';
 const CLIP='M20 11l-8.500 8.500a5 5 0 0 1-7-7L13 4a3.500 3.500 0 0 1 5 5l-8.500 8.500a2 2 0 0 1-3-3L14 7';
@@ -239,10 +240,18 @@ function sheet(n,q,max) {
 }
 
 // Pin and delete for one card, from its button or a long press.
+// The bell and its time, on a note that has a reminder.
+function bell(n) {
+  if (!window.yadRemind?.live(n)) return '';
+  const b=make('span','lbell'), t=make('bdi');
+  t.textContent=window.yadRemind.written(n.remind);
+  b.append(svg(BELL),t);
+  return b;
+}
 function openMenu(n,x,y,card) {
   window.maksUI?.closeMenus();
   menu.replaceChildren();
-  for (const [text,path,fn] of [[n.pinned?tr('lib.unpin'):tr('lib.pin'),PIN,toggle],[tr('lib.delete'),BIN,drop]]) {
+  for (const [text,path,fn] of [[n.pinned?tr('lib.unpin'):tr('lib.pin'),PIN,toggle],[tr('remind.title'),BELL,window.yadRemind.open],[tr('lib.delete'),BIN,drop]]) {
     const b=make('button'), t=make('span');
     b.type='button';b.setAttribute('role','menuitem');
     t.textContent=text;b.append(svg(path),t);
@@ -261,7 +270,7 @@ function cardFor(n,q,index,open) {
   r.setAttribute('aria-selected',String(index===sel));
   r.setAttribute('aria-label',label(n));
   time.textContent=rel(n.updated);
-  foot.append(time);
+  foot.append(bell(n) || time);
   if (open) foot.append(iconButton(tr('tab.close'),CLOSE,async()=>{await api.closeTab(n.id);draw()}));
   else {
     const more=iconButton(tr('lib.more'),DOTS,()=>{const at=more.getBoundingClientRect();openMenu(n,at.left+at.width/2,at.bottom,r)});
@@ -310,9 +319,10 @@ function rowFor(n,q,index,open=false) {
   acts.className='acts';
   acts.append(
     iconButton(n.pinned?tr('lib.unpin'):tr('lib.pin'),PIN,()=>toggle(n),!!n.pinned),
+    iconButton(tr('remind.title'),BELL,()=>window.yadRemind.open(n),!!n.remind),
     iconButton(tr('lib.delete'),BIN,()=>drop(n))
   );
-  r.append(main,time,acts);
+  r.append(main,bell(n),time,acts);
   r.onmouseenter=()=>select(index);
   r.onclick=()=>choose(n);
   return r;

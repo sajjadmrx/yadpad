@@ -1,12 +1,16 @@
 package app.maks.notes
 
+import android.Manifest
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.CalendarContract
 import android.provider.OpenableColumns
+import android.provider.Settings
 import android.util.Base64
 import android.view.View
 import android.webkit.JavascriptInterface
@@ -26,10 +30,17 @@ class MainActivity : TauriActivity() {
   private var page: WebView? = null
   private val opened = mutableListOf<String>()
   private val shared = mutableListOf<String>()
+  private val tapped = mutableListOf<String>()
   private var picking: Int? = null
+  private var asking: Int? = null
 
   private val open = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { picked(it) }
   private val create = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { picked(it) }
+
+  private val ask = registerForActivityResult(ActivityResultContracts.RequestPermission()) { _ ->
+    asking?.let { script("window.yadDroid?.done($it, [${Reminders.allowed(this)}])") }
+    asking = null
+  }
 
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
@@ -87,6 +98,17 @@ class MainActivity : TauriActivity() {
   // A file to open, or text another app shared.
   private fun queue(intent: Intent?): Boolean {
     if (intent == null) return false
+
+    val note = intent.getStringExtra(Reminders.NOTE)
+
+    if (note != null) {
+      // The same intent comes back when the app is opened again from the recent apps.
+      intent.removeExtra(Reminders.NOTE)
+      Reminders.dismiss(this, note)
+      synchronized(tapped) { tapped.add(note) }
+
+      return true
+    }
 
     val sending = intent.action == Intent.ACTION_SEND
     @Suppress("DEPRECATION")
@@ -238,6 +260,53 @@ class MainActivity : TauriActivity() {
       val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
 
       startActivity(Intent.createChooser(send, null))
+    }
+
+    @JavascriptInterface
+    fun syncReminders(items: String, words: String) =
+      Reminders.sync(applicationContext, JSONArray(items), JSONObject(words))
+
+    /** Reminders that were delivered, snoozed or finished since the last call. */
+    @JavascriptInterface
+    fun reminderEvents(): String = Reminders.events(applicationContext)
+
+    /** Notes whose notification was tapped. */
+    @JavascriptInterface
+    fun tappedReminders(): String = synchronized(tapped) { JSONArray(tapped).also { tapped.clear() } }.toString()
+
+    @JavascriptInterface
+    fun allowReminders(id: Int) = runOnUiThread {
+      if (Reminders.allowed(this@MainActivity) || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+        script("window.yadDroid?.done($id, [${Reminders.allowed(this@MainActivity)}])")
+      } else {
+        asking = id
+        ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+      }
+    }
+
+    @JavascriptInterface
+    fun notificationSettings() = runOnUiThread {
+      val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+      } else {
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+      }
+
+      startActivity(intent)
+    }
+
+    /** Opens a filled-in event in the phone's calendar. Nothing is added until the person saves it. */
+    @JavascriptInterface
+    fun addToCalendar(title: String, at: String): Boolean = try {
+      startActivity(
+        Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI)
+          .putExtra(CalendarContract.Events.TITLE, title)
+          .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, at.toLong())
+          .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, at.toLong() + 30 * 60 * 1000)
+      )
+      true
+    } catch (_: ActivityNotFoundException) {
+      false
     }
 
     /** Only the three pages where a free service hands out keys. */

@@ -145,7 +145,11 @@
 
     const post = { name: tr('post.title'), words: 'post tweet thread x توییت رشته پست', post: true };
 
-    return [...snippets, ...dates, ...ai, post, ...blocks];
+    const remind = t.closest('.writing-block')
+      ? [{ name: tr('remind.title'), words: 'remind reminder alarm یادآور یادآوری', remind: true }]
+      : [];
+
+    return [...snippets, ...dates, ...remind, ...ai, post, ...blocks];
   }
 
   // Where the caret is on screen, measured on a copy of the text before it.
@@ -190,7 +194,7 @@
 
         preview.textContent = item.ai
           ? 'AI'
-          : item.block || item.post
+          : item.block || item.post || item.remind
             ? ''
             : String(item.text).replace(/\n/g, ' ').slice(0, 40);
 
@@ -250,6 +254,14 @@
     if (item.post) {
       replace(t, t.value[from - 1] === ' ' ? from - 1 : from, to, '');
       window.yadPost.open();
+
+      return;
+    }
+
+    if (item.remind) {
+      const own = note();
+      replace(t, t.value[from - 1] === ' ' ? from - 1 : from, to, '');
+      window.yadRemind.open(own);
 
       return;
     }

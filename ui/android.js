@@ -59,6 +59,11 @@
     },
   };
 
+  commands.remind_sync = async ({ items, words }) => host.syncReminders(JSON.stringify(items), JSON.stringify(words));
+  commands.remind_tapped = async () => JSON.parse(host.tappedReminders());
+  // The phone shows its own notification.
+  commands.remind_show = async () => {};
+
   function colour() {
     const rgb = getComputedStyle(document.body).backgroundColor.match(/\d+/g);
 
@@ -78,7 +83,15 @@
       waiting.delete(id);
     },
 
-    opened: () => window.yadFiles?.launched(),
+    opened() {
+      window.yadFiles?.launched();
+      window.yadRemind?.tapped();
+    },
+
+    reminded: () => JSON.parse(host.reminderEvents()),
+    allowReminders: async () => (await pick(id => host.allowReminders(id)))[0],
+    notificationSettings: () => host.notificationSettings(),
+    addToCalendar: (name, at) => host.addToCalendar(name, String(at)),
     openKeys: service => host.openKeys(service),
     share: text => host.share(text),
   };

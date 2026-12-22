@@ -58,6 +58,20 @@ test('save failure blocks exit, retry restores panes and caret',async()=>{
  assert.equal(v.api().active.selectionEnd,'سلام first!'.length);
  await v.close()
 });
+test('focus mode is off for new notes until the setting turns it on',async()=>{
+ const old={notes:{a:{id:'a',blocks:['written'],focus:true,cursor:[0,0]},b:{id:'b',blocks:[''],focus:true,cursor:[0,0]}},tabs:['a','b'],current:0,other:null,ratio:50,size:30,cdn:''};
+ const db={body:JSON.stringify(old),rev:0},u=await session(source,db),notes=()=>u.api().state.notes;
+ const opened=x=>{const s=x.api().state;return s.notes[s.tabs[s.current]]};
+ assert.equal(notes().a.focus,true);assert.equal(notes().b.focus,false);
+ u.el('new').onclick();assert.equal(opened(u).focus,false);
+ u.api().state.focusNew=true;
+ u.el('new').onclick();assert.equal(opened(u).focus,true);
+ await u.close();
+ const v=await session(source,db);assert.equal(v.api().state.focusNew,true);
+ assert.equal(opened(v).focus,true);await v.close();
+ const w=await session(source,{body:'null',rev:0});
+ assert.equal(w.api().state.notes.first.focus,false);await w.close()
+});
 test('closing a tab preserves its note',async()=>{
  const db={body:'null',rev:0},u=await session(source,db);
  u.write('unfiled');u.el('tabs').children[0].children[1].onclick();

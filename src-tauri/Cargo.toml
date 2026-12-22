@@ -27,7 +27,13 @@ libsqlite3-sys= { version = "0.35", features = ["bundled"] }
 [target.'cfg(windows)'.dependencies]
 # Recognition runs on the graphics card. Building this needs the Vulkan SDK.
 whisper-rs= { version = "0.16", features = ["vulkan"] }
+winreg="0.56"
+windows= { version = "0.62", features = ["Data_Xml_Dom", "Foundation", "Foundation_Collections", "UI_Notifications"] }
 keyring= { version = "3", features = ["windows-native"] }
+
+# macOS and Linux show reminders while the app is open. Windows keeps them itself.
+[target.'cfg(any(target_os = "macos", target_os = "linux"))'.dependencies]
+tauri-plugin-notification="2"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 keyring= { version = "3", features = ["apple-native"] }

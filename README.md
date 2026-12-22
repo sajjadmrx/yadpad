@@ -28,6 +28,8 @@ time. The release notes explain how to open them.
 - **Notes:** search, pin, and restore deleted notes. On a phone they are a grid of cards.
 - **Slash menu:** type `/` for Jalali and Gregorian dates, the time, your own snippets and AI
   commands.
+- **Reminders:** a note can come back at a set time, with Jalali dates in Persian. On Windows and Android they
+  arrive with Yadpad closed. On macOS and Linux they show while it is open.
 - **Voice typing:** Persian and English, recognised on your own device, with spoken punctuation.
 - **AI, if you want it:** OpenAI, Anthropic, OpenRouter, Groq, Gemini, Ollama or any
   OpenAI-compatible service. OpenRouter, Groq and Gemini have free models.

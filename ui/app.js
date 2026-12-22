@@ -3,14 +3,19 @@ const win=window.__TAURI__.window.getCurrentWindow();
 let state,q,active,timer,closing=false,uploads=new Set(),urls=[],token=0;
 yadSetLanguage('auto');
 const note=()=>state.notes[state.tabs[state.current]];
-const blank=()=>({blocks:[''],focus:true,dir:'auto',cursor:[0,0],created:Date.now(),updated:Date.now()});
+const blank=()=>({blocks:[''],focus:!!state?.focusNew,dir:'auto',cursor:[0,0],created:Date.now(),updated:Date.now()});
+// Whether new notes open in focus mode. Notes with nothing in them yet follow along.
+function focusNew(on){
+ state.focusNew=on;
+ for(const n of Object.values(state.notes))if(!n.file&&n.blocks.every(b=>b===''))n.focus=on
+}
 const title=n=>n.file?window.yadFiles.label(n):(n.blocks.filter(x=>typeof x==='string').join('\n').replace(/[\uE000-\uE3FF]/g,'').split('\n').map(l=>l.trim()).find(Boolean)||'').slice(0,25)||tr('untitled');
 function button(parent,label,fn,on=false){
  const b=document.createElement('button');b.textContent=label;b.onclick=fn;b.classList.toggle('on',on);parent.append(b);return b
 }
 function save(){
  const H=window.yadHistory;if(H)for(const id of state.tabs)H.record(state.notes[id]);
- q.push(JSON.stringify(state))
+ q.push(JSON.stringify(state));window.yadRemind?.changed()
 }
 function current(n,t,i){
  active=t;claim(n);
@@ -75,6 +80,7 @@ function tools(){
  $('align').classList.toggle('on',!!note().centered);
  $('align').ariaPressed=String(!!note().centered);
  $('align').title=$('align').ariaLabel=note().centered?tr('tools.uncenter'):tr('tools.center');
+ window.yadRemind?.paint();
  $('focus').classList.toggle('on',note().focus);window.maksUI?.directionIcon(note().dir)
 }
 function measure(t,text){
@@ -501,6 +507,7 @@ document.addEventListener('keydown',e=>{
 },true); async function start(){
  const [rev,body]=await invoke('restore');
  state=JSON.parse(body)??{notes:{first:{...blank(),id:'first'}},tabs:['first'],current:0,other:null,ratio:50,ai:false,font:'Vazirmatn',size:30,cdn:'',service:'OpenAI',models:[],model:'',base:''};
+ if(state.focusNew===undefined)focusNew(false);
  const now=Date.now();
  for(const n of Object.values(state.notes)){n.created??=now;n.updated??=n.created}
  for(const id of window.yadLibrary?.expired(Object.values(state.notes),now)||[])delete state.notes[id];
@@ -528,7 +535,7 @@ document.addEventListener('keydown',e=>{
  draw();window.yadVoice?.init();
  // A phone starts on its notes, unless there are none yet. A shared text or a file then opens over them.
  if(window.yadPhone?.on&&Object.values(state.notes).some(window.yadLibrary?.written||(()=>false)))window.yadLibrary.open();
- window.yadFiles?.init().catch(e=>alert(e));font(state.cdn).then(resize).catch(()=>{$('info').textContent=tr('font.offline')})
+ window.yadFiles?.init().catch(e=>alert(e));window.yadRemind?.init().catch(e=>alert(e));font(state.cdn).then(resize).catch(()=>{$('info').textContent=tr('font.offline')})
 }
 function showStorageError(s,e){
  wake();$('status').hidden=false;$('status').classList.toggle('error',true);
