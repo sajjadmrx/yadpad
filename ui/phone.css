@@ -26,7 +26,6 @@ html.phone #grip,
 html.phone #split,
 html.phone .popmenu kbd,
 html.phone #dir,
-html.phone #focus,
 html.phone .lfoot > span,
 html.phone #focus + i {
   display: none;
@@ -102,13 +101,9 @@ html.phone section:not(.focus) article {
   padding-block: 16px 32px;
 }
 
-/* A new note starts near the top, where the keyboard does not cover it. */
+/* Focus mode writes in the middle of what the keyboard leaves free. */
 html.phone section.focus article {
-  padding-block: 18vh 40vh;
-}
-
-html.phone section.focus {
-  mask-image: none;
+  padding-block: calc((var(--view, 100dvh) - 104px) / 2 - 28px);
 }
 
 html.phone footer,
@@ -126,6 +121,7 @@ html.phone #tools {
   position: static;
   width: 100%;
   height: 56px;
+  gap: 2px;
   justify-content: safe center;
   overflow-x: auto;
   transform: none;
@@ -135,9 +131,10 @@ html.phone #tools {
   scrollbar-width: none;
 }
 
+/* Narrow phones squeeze the buttons a little before the bar starts to scroll. */
 html.phone #tools button {
-  flex: none;
-  width: 44px;
+  flex: 0 1 44px;
+  min-width: 40px;
   height: 44px;
 }
 
