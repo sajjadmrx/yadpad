@@ -16,6 +16,8 @@ const FILES = [
   'ui/slash.js',
   'slash.test.cjs',
   'aifree.test.cjs',
+  'post.test.cjs',
+  'ui/post.js',
   'ui/snippets.js',
   'ui/voice-marks.js',
   'marks.test.cjs',

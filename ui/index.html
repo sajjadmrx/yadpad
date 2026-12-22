@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" dir="ltr">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Yadpad</title><script src="theme.js"></script><link rel="stylesheet" href="themes.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chrome.css"><link rel="stylesheet" href="blocks.css"><link rel="stylesheet" href="voice-mic.css"><link rel="stylesheet" href="voice-bar.css"><link rel="stylesheet" href="voice-ghost.css"><link rel="stylesheet" href="json.css"><link rel="stylesheet" href="edit.css"><link rel="stylesheet" href="slash.css"></head>
+<title>Yadpad</title><script src="theme.js"></script><link rel="stylesheet" href="themes.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chrome.css"><link rel="stylesheet" href="blocks.css"><link rel="stylesheet" href="voice-mic.css"><link rel="stylesheet" href="voice-bar.css"><link rel="stylesheet" href="voice-ghost.css"><link rel="stylesheet" href="json.css"><link rel="stylesheet" href="edit.css"><link rel="stylesheet" href="slash.css"><link rel="stylesheet" href="post.css"></head>
 <body>
 <header data-tauri-drag-region>
 <div class="lead"><button id="mainmenu" data-icon="menu" data-i18n-title="menu" aria-haspopup="menu" aria-expanded="false"></button>
@@ -47,6 +47,7 @@
 <button id="emoji" data-icon="smile" data-i18n-title="tools.emoji" aria-haspopup="true" aria-expanded="false"></button>
 <button id="mic" data-icon="mic" data-i18n-title="tools.voice" aria-pressed="false"></button>
 <i></i><button id="add" data-icon="clip" data-i18n-title="tools.attach"></button>
+<button id="sharepost" data-icon="share" data-i18n-title="post.title" aria-haspopup="dialog"></button>
 <div id="voicebar" hidden><span class="vmeter" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><p id="voicetext" role="status"></p><button id="voicepunct" type="button" hidden></button><button id="voicestop" type="button"></button></div>
 </div></footer>
 <div id="findbar" role="search" hidden>
@@ -59,6 +60,20 @@
 <label class="lq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14ZM20 20l-4-4"/></svg><input id="lq" data-i18n-placeholder="lib.search" autocomplete="off" data-i18n-label="lib.searchLabel"></label>
 <div id="lres"></div>
 <div class="lfoot"><span><kbd>↑↓</kbd> <span data-i18n="lib.select"></span></span><span><kbd>Enter</kbd> <span data-i18n="lib.open"></span></span><div class="space"></div><button id="ltrash" type="button" hidden></button></div>
+</dialog>
+<dialog id="post" aria-labelledby="posttitle">
+<div class="postrail"><h2 id="posttitle" data-i18n="post.title"></h2><div id="postnets" role="radiogroup" data-i18n-label="post.pick"></div><p data-i18n="post.safe"></p></div>
+<div class="postsheet">
+<div class="posttop"><div class="postname"><b id="postname"></b><small id="postlead"></small></div>
+<label id="postnumberrow"><input id="postnumber" type="checkbox" checked><span data-i18n="post.number"></span></label>
+<label id="postpremiumrow"><input id="postpremium" type="checkbox"><span data-i18n="post.premium"></span></label>
+<button id="postclose" type="button" data-icon="x" data-i18n-title="close"></button></div>
+<div class="postpanes">
+<div class="postdraft"><textarea id="postsource" dir="auto" data-i18n-placeholder="post.source" data-i18n-label="post.source"></textarea><button id="postcut" type="button" data-i18n-tip="post.break"><kbd aria-hidden="true">---</kbd><span data-i18n="post.cut"></span></button></div>
+<div id="postlist"></div>
+</div>
+<div class="postfoot"><p id="postinfo" role="status"></p><button id="postgo" type="button"><span></span><kbd aria-hidden="true">Ctrl Enter</kbd></button></div>
+</div>
 </dialog>
 <dialog id="prefs" data-i18n-label="prefs">
 <div class="sheet">
@@ -139,4 +154,4 @@
 <div id="emojisug" role="listbox" data-i18n-label="emoji.suggest" hidden></div>
 <script src="i18n.js"></script><script src="lang/en.js"></script><script src="lang/fa.js"></script><script src="lang/ar.js"></script><script src="lang/tr.js"></script><script src="lang/es.js"></script>
 <script src="sounds.js"></script>
-<script src="queue.js"></script><script src="chrome.js"></script><script src="selection.js"></script><script src="blocks.js"></script><script src="json.js"></script><script src="emoji.js"></script><script src="ai.js"></script><script src="library.js"></script><script src="menu.js"></script><script src="history.js"></script><script src="files.js"></script><script src="voice-mic.js"></script><script src="voice-ghost.js"></script><script src="voice-marks.js"></script><script src="voice.js"></script><script src="app.js"></script><script src="find.js"></script><script src="slash.js"></script><script src="snippets.js"></script></body></html>
+<script src="queue.js"></script><script src="chrome.js"></script><script src="selection.js"></script><script src="blocks.js"></script><script src="json.js"></script><script src="emoji.js"></script><script src="ai.js"></script><script src="library.js"></script><script src="menu.js"></script><script src="history.js"></script><script src="files.js"></script><script src="voice-mic.js"></script><script src="voice-ghost.js"></script><script src="voice-marks.js"></script><script src="voice.js"></script><script src="app.js"></script><script src="find.js"></script><script src="slash.js"></script><script src="snippets.js"></script><script src="post.js"></script></body></html>

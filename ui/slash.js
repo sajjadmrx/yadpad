@@ -143,7 +143,9 @@
         ? AI.filter(a => !a.notes || t.closest('.writing-block')).map(a => ({ ...a, name: tr(a.key), ai: a.id }))
         : [];
 
-    return [...snippets, ...dates, ...ai, ...blocks];
+    const post = { name: tr('post.title'), words: 'post tweet thread x توییت رشته پست', post: true };
+
+    return [...snippets, ...dates, ...ai, post, ...blocks];
   }
 
   // Where the caret is on screen, measured on a copy of the text before it.
@@ -185,7 +187,13 @@
         row.setAttribute('aria-selected', String(i === at));
         name.textContent = item.name;
         preview.dir = 'auto';
-        preview.textContent = item.ai ? 'AI' : item.block ? '' : String(item.text).replace(/\n/g, ' ').slice(0, 40);
+
+        preview.textContent = item.ai
+          ? 'AI'
+          : item.block || item.post
+            ? ''
+            : String(item.text).replace(/\n/g, ' ').slice(0, 40);
+
         row.append(name, preview);
         row.onmousedown = e => e.preventDefault();
         row.onclick = () => accept(item);
@@ -238,6 +246,13 @@
 
     const { t, from, to } = range;
     close();
+
+    if (item.post) {
+      replace(t, t.value[from - 1] === ' ' ? from - 1 : from, to, '');
+      window.yadPost.open();
+
+      return;
+    }
 
     if (item.ai) {
       // Take the command out, with the space before it.
