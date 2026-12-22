@@ -1,9 +1,23 @@
 # Yadpad · یادپد
 
-A quiet place to write, on Windows and Android. It can replace Notepad, and it speaks Persian as
-well as it speaks English.
+A quiet place to write, on Windows, macOS, Linux and Android. It can replace Notepad, and it speaks
+Persian as well as it speaks English.
 
-یادپد یه دفتر یادداشت ساده و بی‌سروصدا برای ویندوز و اندرویده که می‌تونه جای Notepad بشینه
+یادپد یه دفتر یادداشت ساده و بی‌سروصدا برای ویندوز، مک، لینوکس و اندرویده که می‌تونه جای Notepad بشینه
+
+## Download
+
+Get the latest version from the [releases page](https://github.com/sajjadmrx/yadpad/releases).
+
+| Your device | File |
+|---|---|
+| Windows | `windows-setup.exe` |
+| Mac with an Apple chip (M1 or newer) | `mac-apple-silicon.dmg` |
+| Linux | `.AppImage`, `.deb` or `.rpm` |
+| Android phone (64-bit, Android 7 or newer) | `android-arm64.apk` |
+
+The Windows and Mac files don't have a paid certificate yet, so your system may warn you the first
+time. The release notes explain how to open them.
 
 ## Features
 
@@ -59,7 +73,8 @@ not for sharing. To sign it properly, set `ANDROID_KEYSTORE` to the keystore fil
 `ANDROID_KEYSTORE_PASSWORD` to its password. On GitHub, the Android workflow reads the repository
 secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD`.
 
-Windows and Android are the platforms that have been used. macOS and Linux are untested.
+Windows and Android have been used the most. The Linux build passes an automated click-through test.
+The macOS build is new, supports Apple chips only and has had very little testing.
 
 ## Credits
 

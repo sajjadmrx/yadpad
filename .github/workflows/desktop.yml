@@ -23,6 +23,16 @@ jobs:
       - run: npm install
       - run: npm test
       - run: npm run build
+      - if: runner.os == 'macOS'
+        run: |
+          hdiutil attach src-tauri/target/release/bundle/dmg/*.dmg -nobrowse -mountpoint /tmp/yadpad
+          codesign --verify --deep --strict --verbose=2 /tmp/yadpad/Yadpad.app
+          codesign -dv --entitlements - /tmp/yadpad/Yadpad.app
+          open /tmp/yadpad/Yadpad.app
+          sleep 8
+          pgrep -x yad
+          pkill -x yad
+          hdiutil detach /tmp/yadpad -force
       - if: runner.os == 'Linux'
         timeout-minutes: 15
         run: |
