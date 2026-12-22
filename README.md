@@ -2,8 +2,8 @@
 
 <h1 align="center">Yadpad</h1>
 
-<p align="center"><b>A quiet place to write that never asks you to save.</b><br>
-A free Notepad replacement for Windows, Mac, Linux and Android, at home in English and Persian.</p>
+<p align="center"><b>The notepad your computer should have come with.</b><br>
+A free replacement for Windows Notepad, Mac TextEdit, the plain text editor on Linux and the notes app on your Android phone.</p>
 
 <p align="center">
   <a href="https://github.com/sajjadmrx/yadpad/releases"><img src="https://img.shields.io/github/v/release/sajjadmrx/yadpad?label=version&color=0c7a5b" alt="Latest release"></a>
@@ -39,17 +39,23 @@ The Mac version needs an Apple chip (M1 or newer). Android needs a 64-bit phone 
   </tr>
 </table>
 
-## Why Yadpad
+## Why replace the notepad you have
 
-- **It keeps everything.** Notes save themselves as you type, and a deleted note can be restored for
-  30 days.
-- **It stays out of the way.** The buttons fade while you write, and focus mode dims everything except
-  the lines you're on.
-- **It opens your files too.** Use it for `.txt`, `.md`, `.log` and `.json` files, and make it your
-  default app if you like it better than Notepad.
+Every system comes with a notepad, and most of us never look for another one. Yadpad opens as simply and
+does the same job, then goes further:
+
+- **It opens the same files.** Open and save `.txt`, `.md`, `.log` and `.json` files with Ctrl+S as usual,
+  and make Yadpad your default app for them.
+- **Notes don't need a file.** Start typing and it's saved. Every note stays searchable, and a deleted one
+  can be restored for 30 days.
+- **It does more than plain text.** Checklists, tables, pictures, reminders, voice typing and readable JSON
+  are there when you need them, and out of sight when you don't.
+- **It's the same everywhere.** One app on Windows, Mac, Linux and Android, instead of a different notepad
+  on each.
 - **It's built for right to left.** Persian and Arabic notes sit properly beside English ones, with
-  Persian fonts included and Jalali dates one keystroke away.
-- **It's yours.** Notes stay on your device, and speech is recognised there too.
+  Persian fonts included and Jalali dates in the slash menu.
+- **It stays quiet.** No account and no ads. The buttons fade while you write, and your notes stay on your
+  device.
 
 If Yadpad is useful to you, a ⭐ on GitHub helps other people find it.
 
@@ -96,6 +102,19 @@ Yadpad has no paid Windows or Apple certificate yet, so your system may warn you
 Every release has a `SHA256SUMS.txt` file, so you can check that your download is the original.
 
 ## FAQ
+
+<details>
+<summary><b>How do I make it my default notepad?</b></summary>
+
+- **Windows**: in Yadpad, open **Settings > General > Open Windows default apps**, then choose Yadpad for
+  `.txt` and any other text files.
+- **Mac**: select a text file in Finder, choose **File > Get Info**, pick Yadpad under **Open with**, then
+  **Change All**.
+- **Linux**: use your file manager's **Open With** setting for a text file.
+
+Your system's own notepad stays installed, so you can switch back any time.
+
+</details>
 
 <details>
 <summary><b>Do my notes sync between my phone and computer?</b></summary>
