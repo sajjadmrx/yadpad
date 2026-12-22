@@ -243,6 +243,7 @@ yadLocales.ar = { name: 'العربية', dir: 'rtl', strings: {
   'voice.err.failed': 'تعذرت الكتابة بالصوت: {error}',
   'menu.open': 'فتح ملف…',
   'menu.save': 'حفظ',
+  'menu.share': 'مشاركة',
   'default.label': 'المحرر الافتراضي',
   'default.button': 'فتح التطبيقات الافتراضية في ويندوز',
   'default.hint': 'اختر Yadpad هناك لملفات ‎.txt والملفات النصية. يظهر Yadpad في القائمة بعد تثبيته.',

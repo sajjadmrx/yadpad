@@ -243,6 +243,7 @@ yadLocales.es = { name: 'Español', dir: 'ltr', strings: {
   'voice.err.failed': 'La escritura por voz falló: {error}',
   'menu.open': 'Abrir archivo…',
   'menu.save': 'Guardar',
+  'menu.share': 'Compartir',
   'default.label': 'Editor predeterminado',
   'default.button': 'Abrir aplicaciones predeterminadas de Windows',
   'default.hint': 'Elige Yadpad allí para .txt y otros archivos de texto. Yadpad aparece en la lista una vez instalado.',

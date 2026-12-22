@@ -285,7 +285,7 @@
 
   document.querySelector('main').addEventListener('input', e => {
     // Pasted or restored text does not open the list.
-    const typed = /^(insertText|deleteContent)/.test(e.inputType || '');
+    const typed = /^(insert(Composition)?Text|deleteContent)/.test(e.inputType || '');
 
     if (typed && e.target.matches('textarea') && e.target.isConnected) open(e.target);
     else close();

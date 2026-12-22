@@ -5,8 +5,12 @@ use std::{
 };
 type Handle = *mut c_void;
 type ResultS<T> = Result<T, String>;
+// Android links the copy compiled by this crate, everything else the system's own.
+#[cfg(target_os = "android")]
+use libsqlite3_sys as _;
+
 #[cfg_attr(windows, link(name = "winsqlite3"))]
-#[cfg_attr(not(windows), link(name = "sqlite3"))]
+#[cfg_attr(not(any(windows, target_os = "android")), link(name = "sqlite3"))]
 extern "C" {
     fn sqlite3_open(path: *const c_char, out: *mut Handle) -> c_int;
     fn sqlite3_close(db: Handle) -> c_int;

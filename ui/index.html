@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" dir="ltr">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Yadpad</title><script src="theme.js"></script><link rel="stylesheet" href="themes.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chrome.css"><link rel="stylesheet" href="blocks.css"><link rel="stylesheet" href="voice-mic.css"><link rel="stylesheet" href="voice-bar.css"><link rel="stylesheet" href="voice-ghost.css"><link rel="stylesheet" href="json.css"><link rel="stylesheet" href="edit.css"><link rel="stylesheet" href="slash.css"><link rel="stylesheet" href="post.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Yadpad</title><script src="theme.js"></script><script src="phone.js"></script><script src="android.js"></script><link rel="stylesheet" href="themes.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chrome.css"><link rel="stylesheet" href="blocks.css"><link rel="stylesheet" href="voice-mic.css"><link rel="stylesheet" href="voice-bar.css"><link rel="stylesheet" href="voice-ghost.css"><link rel="stylesheet" href="json.css"><link rel="stylesheet" href="edit.css"><link rel="stylesheet" href="slash.css"><link rel="stylesheet" href="post.css"><link rel="stylesheet" href="phone.css"></head>
 <body>
 <header data-tauri-drag-region>
 <div class="lead"><button id="mainmenu" data-icon="menu" data-i18n-title="menu" aria-haspopup="menu" aria-expanded="false"></button>
@@ -15,6 +15,7 @@
 <div class="popmenu" id="mainpop" role="menu">
 <button id="openfile" role="menuitem" data-icon="upload"><span data-i18n="menu.open"></span><kbd>Ctrl+O</kbd></button>
 <button id="savefile" role="menuitem" data-icon="note"><span data-i18n="menu.save"></span><kbd>Ctrl+S</kbd></button>
+<button id="sharenote" role="menuitem" data-icon="share" hidden><span data-i18n="menu.share"></span></button>
 <button id="findmenu" role="menuitem" data-icon="search"><span data-i18n="menu.find"></span><kbd>Ctrl+F</kbd></button>
 <hr>
 <button id="library" role="menuitem" data-icon="panel"><span data-i18n="menu.library"></span><kbd>Ctrl+K</kbd></button>
@@ -57,7 +58,7 @@
 <input id="upload" type="file" accept="image/*,audio/*,video/*" hidden>
 <dialog id="closeask" aria-labelledby="closetext"><form method="dialog"><p id="closetext" dir="auto"></p><div class="choices"><button value="save" class="primary" data-i18n="file.close.save" autofocus></button><button value="discard" data-i18n="file.close.discard"></button><button value="cancel" data-i18n="file.close.cancel"></button></div></form></dialog>
 <dialog id="list" data-i18n-label="lib.title">
-<label class="lq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14ZM20 20l-4-4"/></svg><input id="lq" data-i18n-placeholder="lib.search" autocomplete="off" data-i18n-label="lib.searchLabel"></label>
+<label class="lq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14ZM20 20l-4-4"/></svg><input id="lq" data-i18n-placeholder="lib.search" autocomplete="off" data-i18n-label="lib.searchLabel"><button id="lclose" type="button" data-icon="x" data-i18n-title="win.close"></button></label>
 <div id="lres"></div>
 <div class="lfoot"><span><kbd>↑↓</kbd> <span data-i18n="lib.select"></span></span><span><kbd>Enter</kbd> <span data-i18n="lib.open"></span></span><div class="space"></div><button id="ltrash" type="button" hidden></button></div>
 </dialog>

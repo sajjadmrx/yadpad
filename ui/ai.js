@@ -653,7 +653,10 @@ function init(h){
   $('base').onchange=()=>{state.base=$('base').value.trim();host.save();paintSettings();if(ready())fetchModels()};
   $('modelPick').onchange=()=>{state.model=$('modelPick').value.trim();host.save();paintHead();paintSettings()};
   $('fetch').onclick=fetchModels;
-  $('getkey').onclick=()=>invoke('key_page',{service:state.service}).catch(e=>{$('info').textContent=String(e)});
+  $('getkey').onclick=()=>{
+    if(window.yadDroid)return window.yadDroid.openKeys(state.service);
+    invoke('key_page',{service:state.service}).catch(e=>{$('info').textContent=String(e)})
+  };
   for(const [input,btn,list,extra] of [['ruleNew','ruleAdd',()=>state.rules,{}],['memNew','memAdd',()=>state.memory,{kind:'fact'}]]){
     $(btn).onclick=()=>addFrom($(input),list(),extra);
     $(input).onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();addFrom($(input),list(),extra)}};

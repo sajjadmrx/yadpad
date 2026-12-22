@@ -1,13 +1,14 @@
 //! Voice typing: speech models downloaded on request, and recognition on this computer.
-use crate::{curl_program, err, ResultS};
+use crate::{err, net, ResultS};
+use serde::Deserialize;
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::{
+    borrow::Cow,
     collections::HashMap,
     fs,
     io::Read,
     path::{Path, PathBuf},
-    process::{Child, Stdio},
     sync::{Arc, Mutex},
 };
 use tauri::{ipc, State};
@@ -53,7 +54,7 @@ pub struct Status {
 
 #[derive(Default)]
 struct Job {
-    child: Option<Child>,
+    stop: Option<net::Stop>,
     cancelled: bool,
 }
 
@@ -116,6 +117,17 @@ fn window(lang: &str, samples: usize) -> i32 {
         steps as i32
     } else {
         0
+    }
+}
+
+/// The raw bytes of a recording. Android cannot pass them as they are, so there Tauri sends a list
+/// of numbers.
+fn recording(body: &ipc::InvokeBody) -> ResultS<Cow<'_, [u8]>> {
+    match body {
+        ipc::InvokeBody::Raw(bytes) => Ok(Cow::Borrowed(bytes)),
+        ipc::InvokeBody::Json(list) => Vec::<u8>::deserialize(list)
+            .map(Cow::Owned)
+            .map_err(|_| "Bad audio".into()),
     }
 }
 
@@ -253,7 +265,7 @@ impl Voice {
             .collect())
     }
 
-    /// Resumes a partial file. Runs until curl ends, so call it off the main thread.
+    /// Resumes a partial file. Runs until the download ends, so call it off the main thread.
     fn fetch(&self, model: &'static Model) -> ResultS<()> {
         let dest = self.path(model);
         let part = part(&dest);
@@ -287,28 +299,15 @@ impl Voice {
         finish(&part, &dest, model.sha256)
     }
 
-    /// One curl run from where the partial file ends. The bytes pass through Yad, so if Yad dies
-    /// curl loses its pipe and stops, and can never write beside a later download.
+    /// One run from where the partial file ends. The bytes pass through Yad, so if Yad dies the
+    /// download stops with it and can never write beside a later one.
     fn transfer(&self, model: &'static Model, part: &Path) -> ResultS<bool> {
-        let mut child = curl_program()?
-            .args(["-q", "-g", "-sS", "-L", "--fail"])
-            // Give up on a connection that has stopped delivering, instead of waiting forever.
-            .args(["--connect-timeout", "20"])
-            .args(["--speed-limit", "1000", "--speed-time", "30"])
-            .args(["-C", &length(part).to_string()])
-            .args(["--url", model.url])
-            .stdin(Stdio::null())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::null())
-            .spawn()
-            .map_err(err)?;
-
-        let mut stream = child.stdout.take().ok_or("network")?;
+        let mut run = net::download(model.url, length(part))?;
 
         match self.jobs.lock().map_err(err)?.get_mut(model.lang) {
-            Some(job) if !job.cancelled => job.child = Some(child),
+            Some(job) if !job.cancelled => job.stop = Some(run.stop.clone()),
             _ => {
-                let _ = child.kill();
+                run.stop.stop();
                 return Err("cancelled".into());
             }
         }
@@ -318,23 +317,21 @@ impl Voice {
             .append(true)
             .open(part)
             .map_err(err)?;
-        let copied = std::io::copy(&mut stream, &mut file);
-        let mut jobs = self.jobs.lock().map_err(err)?;
-        let job = jobs.get_mut(model.lang).ok_or("cancelled")?;
+        let copied = std::io::copy(&mut run.body, &mut file);
 
-        if job.cancelled {
+        if copied.is_err() {
+            run.stop.stop();
+        }
+
+        let done = (run.finish)();
+        let jobs = self.jobs.lock().map_err(err)?;
+
+        if jobs.get(model.lang).ok_or("cancelled")?.cancelled {
             return Err("cancelled".into());
         }
 
-        let mut child = job.child.take().ok_or("cancelled")?;
-        drop(jobs);
-
-        if let Err(e) = copied {
-            let _ = child.kill();
-            return Err(err(e));
-        }
-
-        Ok(child.wait().map_err(err)?.success())
+        // A dropped connection is another attempt, not an error.
+        Ok(copied.is_ok() && done)
     }
 
     fn download(&self, model: &'static Model) -> ResultS<()> {
@@ -357,9 +354,8 @@ impl Voice {
     fn cancel(job: &mut Job) {
         job.cancelled = true;
 
-        if let Some(child) = job.child.as_mut() {
-            let _ = child.kill();
-            let _ = child.wait();
+        if let Some(stop) = job.stop.as_ref() {
+            stop.stop();
         }
     }
 
@@ -421,13 +417,10 @@ pub async fn voice_transcribe(
     voice: State<'_, Arc<Voice>>,
     request: ipc::Request<'_>,
 ) -> ResultS<String> {
-    let ipc::InvokeBody::Raw(bytes) = request.body() else {
-        return Err("Bad audio".into());
-    };
-
+    let bytes = recording(request.body())?;
     let lang = request.headers().get("lang").ok_or("Unknown language")?;
     let model = model(lang.to_str().map_err(err)?)?;
-    let audio = samples(bytes)?;
+    let audio = samples(&bytes)?;
     let path = voice.path(model);
     let loaded = voice.loaded.clone();
 

@@ -38,6 +38,9 @@
     return;
   }
 
+  // Android reaches documents through its own side.
+  const call = (command, args) => (window.yadDroid ? window.yadDroid.call(command, args) : invoke(command, args));
+
   const newEol = navigator.platform.startsWith('Win') ? 'crlf' : 'lf';
 
   // Stands in for a JSON block, so the viewer edits the file's text directly.
@@ -158,7 +161,7 @@
     let data;
 
     try {
-      data = await invoke('read_file', { path });
+      data = await call('read_file', { path });
     } catch (error) {
       return fail(error, path);
     }
@@ -180,7 +183,7 @@
     for (const path of paths) await openPath(path);
   }
 
-  const pickOpen = async () => openPaths(await invoke('pick_open'));
+  const pickOpen = async () => openPaths(await call('pick_open'));
 
   async function write(n, path, stamp) {
     const text = exportText(n);
@@ -188,7 +191,7 @@
     const args = { path, text, encoding, eol, stamp };
 
     try {
-      return { text, encoding, eol, stamp: await invoke('write_file', args) };
+      return { text, encoding, eol, stamp: await call('write_file', args) };
     } catch (error) {
       if (error === 'changed' && confirm(tr('file.changed', { name: name(path) }))) return write(n, path, null);
       if (error !== 'changed') fail(error, path);
@@ -204,7 +207,7 @@
 
     if (!path || asNew) {
       const suggested = path ? name(path) : title(n).replace(/[\\/:*?"<>|]/g, ' ') + '.txt';
-      path = await invoke('pick_save', { name: suggested });
+      path = await call('pick_save', { name: suggested });
       stamp = null;
 
       if (!path) return false;
@@ -262,7 +265,7 @@
       if (!n.file || n.file.dirty) continue;
 
       try {
-        const data = await invoke('read_file', { path: n.file.path });
+        const data = await call('read_file', { path: n.file.path });
 
         if (data.stamp === n.file.stamp) continue;
 
@@ -278,11 +281,14 @@
     if (changed) draw();
   }
 
-  const launched = async () => openPaths(await invoke('launch_files'));
+  const launched = async () => openPaths(await call('launch_files'));
 
   async function init() {
     document.getElementById('openfile').onclick = pickOpen;
     document.getElementById('savefile').onclick = () => saveCurrent(false);
+    const share = document.getElementById('sharenote');
+    share.hidden = !window.yadDroid;
+    share.onclick = () => window.yadDroid.share(exportText(note()));
     document.getElementById('defaultapp').onclick = () => invoke('open_default_apps');
 
     await window.__TAURI__.event?.listen('open-files', launched);
@@ -304,5 +310,5 @@
     true,
   );
 
-  window.yadFiles = Object.assign(api, { render, mayClose, init });
+  window.yadFiles = Object.assign(api, { render, mayClose, init, launched });
 })();

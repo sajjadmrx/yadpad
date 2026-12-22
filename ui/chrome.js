@@ -155,6 +155,8 @@ function drawTabs(titles,current,go,close){
  const room=bar.parentNode.clientWidth-20-34-60-16;
  let fit=Math.max(1,Math.floor(room/min));
  if(titles.length*min<=room+60)fit=titles.length;
+ // A phone shows the open note; the others are behind the count.
+ if(window.yadPhone?.on)fit=1;
  const shown=titles.map((_,i)=>i).slice(0,fit);
  if(!shown.includes(current)&&shown.length)shown[shown.length-1]=current;
  bar.replaceChildren();
@@ -209,7 +211,8 @@ function menus(){
 let maximized=false;
 const wmaxIcon=()=>decorate($('wmax'),maximized?'restore':'max',maximized?tr('win.restore'):tr('win.max'));
 function windowControls(){
- const w=window.__TAURI__?.window?.getCurrentWindow?.();if(!w)return;
+ const w=window.__TAURI__?.window?.getCurrentWindow?.();// A phone's window has no buttons of its own.
+ if(!w||window.yadDroid)return;
  const sync=async()=>{maximized=await w.isMaximized();wmaxIcon()};
  $('wmin').onclick=()=>w.minimize();
  $('wmax').onclick=()=>w.toggleMaximize();

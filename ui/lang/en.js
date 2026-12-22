@@ -243,6 +243,7 @@ yadLocales.en = { name: 'English', dir: 'ltr', strings: {
   'voice.err.failed': 'Voice typing did not work: {error}',
   'menu.open': 'Open file…',
   'menu.save': 'Save',
+  'menu.share': 'Share',
   'default.label': 'Default editor',
   'default.button': 'Open Windows default apps',
   'default.hint': 'Choose Yadpad there for .txt and other text files. Yadpad appears in the list after it is installed.',

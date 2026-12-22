@@ -172,6 +172,9 @@
   }
 
   document.addEventListener('contextmenu', e => {
+    // On a phone a long press belongs to the system's copy and paste.
+    if (window.yadPhone?.on) return;
+
     e.preventDefault();
 
     if (pop.contains(e.target)) return;

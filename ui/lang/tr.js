@@ -243,6 +243,7 @@ yadLocales.tr = { name: 'Türkçe', dir: 'ltr', strings: {
   'voice.err.failed': 'Sesle yazma çalışmadı: {error}',
   'menu.open': 'Dosya aç…',
   'menu.save': 'Kaydet',
+  'menu.share': 'Paylaş',
   'default.label': 'Varsayılan düzenleyici',
   'default.button': 'Windows varsayılan uygulamalarını aç',
   'default.hint': 'Orada .txt ve diğer metin dosyaları için Yadpad’ı seç. Yadpad, kurulduktan sonra listede görünür.',

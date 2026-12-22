@@ -8,13 +8,21 @@ tauri-build= { version = "2", features = [] }
 
 [dependencies]
 tauri= { version = "2", features = [] }
-tauri-plugin-single-instance="2"
 tauri-plugin-dialog="2"
 whisper-rs="0.16"
 sha2="0.10"
 serde_json="1"
 base64="0.22"
 serde= { version = "1", features = ["derive"] }
+
+# Phones have no second launch to catch, no system curl and no system keychain.
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-single-instance="2"
+
+[target.'cfg(target_os = "android")'.dependencies]
+ureq="3"
+# Android has no SQLite an app may link to, so it is compiled in.
+libsqlite3-sys= { version = "0.35", features = ["bundled"] }
 
 [target.'cfg(windows)'.dependencies]
 # Recognition runs on the graphics card. Building this needs the Vulkan SDK.
@@ -27,6 +35,10 @@ keyring= { version = "3", features = ["apple-native"] }
 [target.'cfg(target_os = "linux")'.dependencies]
 keyring= { version = "3", features = ["linux-native"] }
 
+
+[lib]
+name="yad_lib"
+crate-type= ["staticlib", "cdylib", "rlib"]
 
 [features]
 custom-protocol= ["tauri/custom-protocol"]

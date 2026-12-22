@@ -1,6 +1,8 @@
 //! Plain files opened from disk: reading, writing and remembering which paths the person chose.
 use crate::{err, Db, ResultS};
+use base64::{engine::general_purpose::STANDARD, Engine};
 use serde::Serialize;
+use sha2::{Digest, Sha256};
 use std::{
     fs,
     path::{Path, PathBuf},
@@ -80,6 +82,80 @@ fn encode(text: &str, encoding: &str, eol: &str) -> Vec<u8> {
     }
 }
 
+fn eol_of(text: &str) -> &'static str {
+    if text.contains("\r\n") {
+        "crlf"
+    } else if text.contains('\r') {
+        "cr"
+    } else {
+        "lf"
+    }
+}
+
+fn unix_lines(text: &str) -> String {
+    text.replace("\r\n", "\n").replace('\r', "\n")
+}
+
+/// Android hands out documents, not paths, so there the contents are the stamp.
+fn digest(bytes: &[u8]) -> String {
+    Sha256::digest(bytes)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
+}
+
+fn parse(bytes: &[u8]) -> ResultS<FileData> {
+    if bytes.len() as u64 > MAX_BYTES {
+        return Err("big".into());
+    }
+
+    let (text, encoding) = decode(bytes)?;
+
+    Ok(FileData {
+        path: String::new(),
+        eol: eol_of(&text),
+        text: unix_lines(&text),
+        encoding,
+        stamp: digest(bytes),
+    })
+}
+
+/// Turns the bytes of an Android document into what a file tab holds.
+#[tauri::command]
+pub fn decode_file(data: String) -> ResultS<FileData> {
+    parse(&STANDARD.decode(data).map_err(err)?)
+}
+
+#[derive(Serialize)]
+pub struct Encoded {
+    data: String,
+    stamp: String,
+}
+
+/// The bytes to write to an Android document. `current` is what it holds now and `expected` the
+/// stamp last seen, so a file changed by another app is left alone.
+#[tauri::command]
+pub fn encode_file(
+    text: String,
+    encoding: String,
+    eol: String,
+    current: String,
+    expected: Option<String>,
+) -> ResultS<Encoded> {
+    if let Some(expected) = expected {
+        if digest(&STANDARD.decode(current).map_err(err)?) != expected {
+            return Err("changed".into());
+        }
+    }
+
+    let bytes = encode(&text, &encoding, &eol);
+
+    Ok(Encoded {
+        stamp: digest(&bytes),
+        data: STANDARD.encode(bytes),
+    })
+}
+
 /// Changes whenever another program writes the file.
 fn stamp(path: &Path) -> ResultS<String> {
     let meta = fs::metadata(path).map_err(err)?;
@@ -96,19 +172,11 @@ fn load(path: &Path) -> ResultS<FileData> {
 
     let (text, encoding) = decode(&fs::read(path).map_err(err)?)?;
 
-    let eol = if text.contains("\r\n") {
-        "crlf"
-    } else if text.contains('\r') {
-        "cr"
-    } else {
-        "lf"
-    };
-
     Ok(FileData {
         path: path.to_string_lossy().into_owned(),
-        text: text.replace("\r\n", "\n").replace('\r', "\n"),
+        eol: eol_of(&text),
+        text: unix_lines(&text),
         encoding,
-        eol,
         stamp: stamp(path)?,
     })
 }
@@ -340,5 +408,29 @@ mod tests {
         store(&path, "mine", "utf-8", "lf", None).unwrap();
         assert_eq!(fs::read(&path).unwrap(), b"mine");
         fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn an_android_document_round_trips_and_a_changed_one_is_left_alone() {
+        let data = STANDARD.encode(b"\xEF\xBB\xBFa\r\nb");
+        let file = decode_file(data.clone()).unwrap();
+
+        assert_eq!(
+            (file.text.as_str(), file.encoding, file.eol),
+            ("a\nb", "utf-8-bom", "crlf")
+        );
+
+        let write = |current: &str| {
+            encode_file(
+                file.text.clone(),
+                file.encoding.into(),
+                file.eol.into(),
+                current.into(),
+                Some(file.stamp.clone()),
+            )
+        };
+
+        assert_eq!(write(&data).unwrap().data, data);
+        assert_eq!(write("eA==").err().unwrap(), "changed");
     }
 }

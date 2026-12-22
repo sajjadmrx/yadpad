@@ -18,6 +18,8 @@ const FILES = [
   'aifree.test.cjs',
   'post.test.cjs',
   'ui/post.js',
+  'ui/phone.js',
+  'ui/android.js',
   'ui/snippets.js',
   'ui/voice-marks.js',
   'marks.test.cjs',

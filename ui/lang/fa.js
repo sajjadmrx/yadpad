@@ -243,6 +243,7 @@ yadLocales.fa = { name: 'فارسی', dir: 'rtl', strings: {
   'voice.err.failed': 'تایپ با صدا کار نکرد: {error}',
   'menu.open': 'باز کردن فایل…',
   'menu.save': 'ذخیره',
+  'menu.share': 'اشتراک‌گذاری',
   'default.label': 'برنامه‌ی پیش‌فرض',
   'default.button': 'باز کردن برنامه‌های پیش‌فرض ویندوز',
   'default.hint': 'اونجا یادپد رو برای فایل‌های ‎.txt و متنی انتخاب کن. یادپد بعد از نصب توی لیست میاد',
