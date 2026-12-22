@@ -4,7 +4,7 @@
   "scripts": {
     "dev": "tauri dev",
     "build": "tauri build",
-    "test": "node --test tests.cjs json.test.cjs theme.test.cjs menu.test.cjs files.test.cjs voice.test.cjs ghost.test.cjs mic.test.cjs && cargo test --manifest-path src-tauri/Cargo.toml",
+    "test": "node --test tests.cjs json.test.cjs theme.test.cjs menu.test.cjs files.test.cjs voice.test.cjs ghost.test.cjs mic.test.cjs history.test.cjs find.test.cjs && cargo test --manifest-path src-tauri/Cargo.toml",
     "postinstall": "tauri icon icon.svg",
     "e2e": "node e2e.cjs",
     "format": "biome format --write",

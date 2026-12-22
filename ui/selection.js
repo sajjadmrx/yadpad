@@ -201,6 +201,7 @@ function apply(bit) {
   const a=t.selectionStart,b=t.selectionEnd,dir=t.selectionDirection;
   n.marks ??= n.blocks.map(()=>null);
   n.marks[i]=toggle(n.marks[i]||[],a,b,bit);
+  n.updated=Date.now();
   paint(t);
   t.focus({preventScroll:true});
   t.setSelectionRange(a,b,dir);

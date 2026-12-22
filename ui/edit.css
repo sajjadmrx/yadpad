@@ -1,0 +1,121 @@
+/* The unsaved-file question, the find bar and its highlights. */
+
+#closeask {
+  width: min(400px, 92vw);
+}
+
+#closeask form {
+  display: block;
+}
+
+#closetext {
+  margin: 0 0 18px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+#closeask .choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+#closeask button {
+  padding: 8px 14px;
+}
+
+#closeask .primary {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+#findbar {
+  position: fixed;
+  top: 62px;
+  inset-inline-end: 16px;
+  z-index: 4;
+  display: grid;
+  gap: 8px;
+  width: min(420px, calc(100% - 32px));
+  padding: 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: 0 8px 28px #0004;
+}
+
+#findbar[hidden],
+#replacerow[hidden] {
+  display: none;
+}
+
+#findbar .row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+#findbar input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--sunk);
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+}
+
+#findbar button {
+  flex: none;
+  min-width: 30px;
+  height: 30px;
+  margin: 0;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+#findbar button:hover {
+  background: var(--tint);
+}
+
+#findcount {
+  flex: none;
+  padding: 0 4px;
+  color: var(--dim);
+  font-size: 12px;
+}
+
+.findhost {
+  position: relative;
+}
+
+.findlayer {
+  position: absolute;
+  box-sizing: border-box;
+  color: transparent;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.findlayer mark {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: transparent;
+}
+
+.findlayer mark.now {
+  background: color-mix(in srgb, var(--accent) 48%, transparent);
+  box-shadow: 0 0 0 1.5px var(--accent);
+}

@@ -22,6 +22,11 @@
       "ui/voice-ghost.css",
       "ghost.test.cjs",
       "json.test.cjs",
+      "ui/history.js",
+      "history.test.cjs",
+      "ui/find.js",
+      "find.test.cjs",
+      "ui/edit.css",
       "scripts/**",
       "biome.json"
     ]

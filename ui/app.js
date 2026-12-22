@@ -8,7 +8,10 @@ const title=n=>n.file?window.yadFiles.label(n):(n.blocks.filter(x=>typeof x==='s
 function button(parent,label,fn,on=false){
  const b=document.createElement('button');b.textContent=label;b.onclick=fn;b.classList.toggle('on',on);parent.append(b);return b
 }
-function save(){q.push(JSON.stringify(state))}
+function save(){
+ const H=window.yadHistory;if(H)for(const id of state.tabs)H.record(state.notes[id]);
+ q.push(JSON.stringify(state))
+}
 function current(n,t,i){
  active=t;claim(n);
  n.cursor=[i,t.selectionEnd];tabs();tools();save()
@@ -38,24 +41,32 @@ function openNote(id){
 function add(){
  const id=crypto.randomUUID();state.notes[id]={...blank(),id};openNote(id)
 }
+// A file with unsaved changes asks first; everything else closes at once.
 function closeTab(i){
- const closing=state.notes[state.tabs[i]];
+ const id=state.tabs[i],n=state.notes[id];
+ const answer=n?.file?window.yadFiles.mayClose(n):true;
+ if(answer===true)return dropTab(id);
+ if(answer)return answer.then(ok=>{if(ok)dropTab(id)})
+}
+function dropTab(id){
+ const i=state.tabs.indexOf(id);if(i<0)return;
  // A file lives on disk, so its tab does not stay behind in the library.
- if(closing?.file){if(!window.yadFiles.mayClose(closing))return;delete state.notes[closing.id]}
+ if(state.notes[id]?.file){delete state.notes[id];window.yadHistory?.forget(id)}
  state.tabs.splice(i,1);state.other=null;
  if(!state.tabs.length)return add();
  state.current=Math.max(0,Math.min(state.current-(i<state.current?1:0),state.tabs.length-1));draw()
 }
-function closeOtherTabs(i){
+// Notes and clean files close together, then each changed file asks in turn.
+async function closeOtherTabs(i){
  const keep=state.tabs[i];
  state.tabs=state.tabs.filter(id=>{
    const n=state.notes[id];
-   if(id===keep)return true;
-   if(!n.file)return false;
-   if(!window.yadFiles.mayClose(n))return true;
-   delete state.notes[id];return false
+   if(id===keep||n.file?.dirty)return true;
+   if(n.file){delete state.notes[id];window.yadHistory?.forget(id)}
+   return false
  });
- state.current=state.tabs.indexOf(keep);state.other=null;draw()
+ state.current=state.tabs.indexOf(keep);state.other=null;draw();
+ for(const id of state.tabs.filter(x=>x!==keep))await closeTab(state.tabs.indexOf(id))
 }
 function tools(){
  document.body.classList?.toggle('file',!!note().file);
@@ -218,7 +229,26 @@ document.addEventListener('keydown',e=>{
  // Any later edit hands Ctrl+Z back to the text field.
  if(note()!==last.n||last.n.updated!==last.stamp||last.n.blocks[last.at]?.json!==last.json)return;
  e.preventDefault();autoJson=null;
- Object.assign(last.n,last.plain,{cursor:last.cursor,updated:Date.now()});active=null;draw()
+ Object.assign(last.n,last.plain,{cursor:last.cursor,updated:Date.now()});window.yadHistory?.amend(last.n);active=null;draw()
+},true);
+// Undo and redo come from the note's own history (history.js), which outlives the text boxes.
+function travel(t,redo){
+ const n=state.notes[t.closest('section')?.dataset.note]||note();
+ if(!window.yadHistory?.[redo?'redo':'undo'](n))return;
+ autoJson=null;claim(n);active=null;draw();center(active)
+}
+const editorTarget=t=>t?.matches?.('main textarea')?t:null;
+document.addEventListener('keydown',e=>{
+ if(e.defaultPrevented||!(e.ctrlKey||e.metaKey)||e.altKey||document.querySelector('dialog[open]'))return;
+ const redo=(e.code==='KeyZ'&&e.shiftKey)||(e.code==='KeyY'&&!e.shiftKey),undo=e.code==='KeyZ'&&!e.shiftKey;
+ const t=editorTarget(e.target)||(e.target===document.body?active:null);
+ if(!(undo||redo)||!t)return;
+ e.preventDefault();travel(t,redo)
+},true);
+document.addEventListener('beforeinput',e=>{
+ const t=editorTarget(e.target);
+ if(!t||!/^history(Undo|Redo)$/.test(e.inputType))return;
+ e.preventDefault();travel(t,e.inputType==='historyRedo')
 },true);
 // Move the caret to the nearest focusable block above (-1) or below (1) block i.
 function jump(n,els,i,dir){
@@ -235,7 +265,7 @@ function render(p,n){
  scrollTargets.delete(p);
  // Returning false from a DOM handler cancels native selection and wheel scrolling.
  p.onwheel=p.onpointerdown=()=>{scrollTargets.delete(p)};
- p.replaceChildren();p.classList.toggle('focus',n.focus);
+ p.replaceChildren();p.classList.toggle('focus',n.focus);if(p.dataset)p.dataset.note=n.id;
  const a=document.createElement('article');p.append(a);
  p.classList.toggle('selecting',false);
  a.classList.toggle('centered',!!n.centered);
@@ -327,7 +357,7 @@ function draw(){
  $('b').replaceChildren();
  if(other!==null)render($(state.reversed?'a':'b'),state.notes[state.tabs[other]]);
  render($(state.reversed?'b':'a'),note());
- tabs();tools();save()
+ tabs();tools();save();window.yadFind?.refresh()
 }
 function wake(){document.body.classList.remove('quiet')}
 document.onpointermove=wake;

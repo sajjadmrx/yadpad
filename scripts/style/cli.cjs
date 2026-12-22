@@ -10,6 +10,10 @@ const root = path.join(__dirname, '..', '..');
 const FILES = [
   'ui/json.js',
   'json.test.cjs',
+  'ui/history.js',
+  'history.test.cjs',
+  'ui/find.js',
+  'find.test.cjs',
   'ui/theme.js',
   'theme.test.cjs',
   'ui/menu.js',

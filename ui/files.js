@@ -165,6 +165,7 @@
 
     if (open) {
       Object.assign(open, fileNote(data, open), { cursor: [0, 0] });
+      window.yadHistory.forget(open.id);
       return openNote(open.id);
     }
 
@@ -196,8 +197,8 @@
     }
   }
 
-  async function saveCurrent(asNew) {
-    const n = note();
+  // True once the content is on disk.
+  async function saveNote(n, asNew) {
     let path = n.file?.path;
     let stamp = n.file?.stamp ?? null;
 
@@ -206,14 +207,14 @@
       path = await invoke('pick_save', { name: suggested });
       stamp = null;
 
-      if (!path) return;
+      if (!path) return false;
     }
 
     const done = await write(n, path, stamp);
-    if (!done) return;
+    if (!done) return false;
 
     // A note with styles, tables or media keeps them; the file is only a text copy of it.
-    if (!n.file && !isPlain(n)) return;
+    if (!n.file && !isPlain(n)) return true;
 
     // Typing may have gone on while the file was being written.
     const dirty = exportText(n) !== done.text;
@@ -228,9 +229,30 @@
       tabs();
       save();
     }
+
+    return !dirty;
   }
 
-  const mayClose = n => !n.file.dirty || confirm(tr('file.discard', { name: name(n.file.path) }));
+  const saveCurrent = asNew => saveNote(note(), asNew);
+
+  // Save, don't save or cancel, as Notepad asks. A clean file closes without a question.
+  function askSave(n) {
+    const dialog = document.getElementById('closeask');
+    document.getElementById('closetext').textContent = tr('file.close.ask', { name: name(n.file.path) });
+    dialog.returnValue = '';
+    dialog.showModal();
+
+    return new Promise(done => dialog.addEventListener('close', () => done(dialog.returnValue), { once: true }));
+  }
+
+  // Answers at once for a clean file, otherwise once the person has chosen.
+  function mayClose(n) {
+    if (!n.file.dirty) return true;
+
+    if (document.getElementById('closeask').open) return false;
+
+    return askSave(n).then(choice => (choice === 'save' ? saveNote(n, false) : choice === 'discard'));
+  }
 
   // Clean file tabs show what is on disk now; a missing file keeps its text and counts as unsaved.
   async function refresh() {
@@ -245,6 +267,7 @@
         if (data.stamp === n.file.stamp) continue;
 
         Object.assign(n, fileNote(data, n), { cursor: [0, 0] });
+        window.yadHistory.forget(n.id);
       } catch {
         n.file.dirty = true;
       }

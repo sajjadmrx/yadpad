@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" dir="ltr">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Yad</title><script src="theme.js"></script><link rel="stylesheet" href="themes.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chrome.css"><link rel="stylesheet" href="blocks.css"><link rel="stylesheet" href="voice-mic.css"><link rel="stylesheet" href="voice-bar.css"><link rel="stylesheet" href="voice-ghost.css"><link rel="stylesheet" href="json.css"></head>
+<title>Yad</title><script src="theme.js"></script><link rel="stylesheet" href="themes.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chrome.css"><link rel="stylesheet" href="blocks.css"><link rel="stylesheet" href="voice-mic.css"><link rel="stylesheet" href="voice-bar.css"><link rel="stylesheet" href="voice-ghost.css"><link rel="stylesheet" href="json.css"><link rel="stylesheet" href="edit.css"></head>
 <body>
 <header data-tauri-drag-region>
 <div class="lead"><button id="mainmenu" data-icon="menu" data-i18n-title="menu" aria-haspopup="menu" aria-expanded="false"></button>
@@ -15,6 +15,7 @@
 <div class="popmenu" id="mainpop" role="menu">
 <button id="openfile" role="menuitem" data-icon="upload"><span data-i18n="menu.open"></span><kbd>Ctrl+O</kbd></button>
 <button id="savefile" role="menuitem" data-icon="note"><span data-i18n="menu.save"></span><kbd>Ctrl+S</kbd></button>
+<button id="findmenu" role="menuitem"><span data-i18n="menu.find"></span><kbd>Ctrl+F</kbd></button>
 <hr>
 <button id="library" role="menuitem" data-icon="panel"><span data-i18n="menu.library"></span><kbd>Ctrl+K</kbd></button>
 <button id="split" role="menuitem" data-icon="split"><span data-i18n="menu.split"></span><kbd>Ctrl+\</kbd></button>
@@ -48,7 +49,12 @@
 <i></i><button id="add" data-icon="clip" data-i18n-title="tools.attach"></button>
 <div id="voicebar" hidden><span class="vmeter" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><p id="voicetext" role="status"></p><button id="voicestop" type="button"></button></div>
 </div></footer>
+<div id="findbar" role="search" hidden>
+<div class="row"><button id="findtoggle" type="button" data-i18n-title="find.toggle" aria-expanded="false">⇅</button><input id="findtext" dir="auto" autocomplete="off" spellcheck="false" data-i18n-placeholder="find.label" data-i18n-label="find.label"><span id="findcount" role="status"></span><button id="findprev" type="button" data-i18n-title="find.prev">↑</button><button id="findnext" type="button" data-i18n-title="find.next">↓</button><button id="findclose" type="button" data-i18n-title="close">✕</button></div>
+<div class="row" id="replacerow" hidden><input id="replacetext" dir="auto" autocomplete="off" spellcheck="false" data-i18n-placeholder="find.with" data-i18n-label="find.with"><button id="replaceone" type="button" data-i18n="find.one"></button><button id="replaceall" type="button" data-i18n="find.all"></button></div>
+</div>
 <input id="upload" type="file" accept="image/*,audio/*,video/*" hidden>
+<dialog id="closeask" aria-labelledby="closetext"><form method="dialog"><p id="closetext" dir="auto"></p><div class="choices"><button value="save" class="primary" data-i18n="file.close.save" autofocus></button><button value="discard" data-i18n="file.close.discard"></button><button value="cancel" data-i18n="file.close.cancel"></button></div></form></dialog>
 <dialog id="list" data-i18n-label="lib.title">
 <label class="lq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14ZM20 20l-4-4"/></svg><input id="lq" data-i18n-placeholder="lib.search" autocomplete="off" data-i18n-label="lib.searchLabel"></label>
 <div id="lres"></div>
@@ -123,4 +129,4 @@
 <div id="emojisug" role="listbox" data-i18n-label="emoji.suggest" hidden></div>
 <script src="i18n.js"></script><script src="lang/en.js"></script><script src="lang/fa.js"></script><script src="lang/ar.js"></script><script src="lang/tr.js"></script><script src="lang/es.js"></script>
 <script src="sounds.js"></script>
-<script src="queue.js"></script><script src="chrome.js"></script><script src="selection.js"></script><script src="blocks.js"></script><script src="json.js"></script><script src="emoji.js"></script><script src="ai.js"></script><script src="library.js"></script><script src="menu.js"></script><script src="files.js"></script><script src="voice-mic.js"></script><script src="voice-ghost.js"></script><script src="voice.js"></script><script src="app.js"></script></body></html>
+<script src="queue.js"></script><script src="chrome.js"></script><script src="selection.js"></script><script src="blocks.js"></script><script src="json.js"></script><script src="emoji.js"></script><script src="ai.js"></script><script src="library.js"></script><script src="menu.js"></script><script src="history.js"></script><script src="files.js"></script><script src="voice-mic.js"></script><script src="voice-ghost.js"></script><script src="voice.js"></script><script src="app.js"></script><script src="find.js"></script></body></html>
