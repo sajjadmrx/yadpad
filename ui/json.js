@@ -122,7 +122,52 @@
     return list ? null : text;
   }
 
-  const api = { parse, format, detect };
+  // The parts to open so that about `limit` rows show, the outer levels first. A path is the place of each
+  // step among its siblings: "/1/0".
+  function expansion(root, limit) {
+    const open = [];
+    const queue = [{ node: root, path: '' }];
+    let rows = 1;
+
+    for (const { node, path } of queue) {
+      const shown = Math.min(node.children?.length ?? 0, PAGE);
+
+      if (!shown || (path && rows + shown > limit)) continue;
+
+      rows += shown;
+      open.push(path);
+      node.children.slice(0, shown).forEach((child, i) => queue.push({ node: child.value, path: `${path}/${i}` }));
+    }
+
+    return open;
+  }
+
+  // Every key and value whose text passes the test, from top to bottom.
+  function search(root, test) {
+    const found = [];
+
+    const visit = (node, path) => {
+      if (!node.children) {
+        if (test(node.raw)) found.push({ path, key: false });
+
+        return;
+      }
+
+      node.children.forEach((child, i) => {
+        const here = `${path}/${i}`;
+
+        if (child.key !== null && test(child.key)) found.push({ path: here, key: true });
+
+        visit(child.value, here);
+      });
+    };
+
+    visit(root, '');
+
+    return found;
+  }
+
+  const api = { parse, format, detect, expansion, search };
 
   if (typeof document === 'undefined') {
     module.exports = api;
@@ -155,6 +200,8 @@
   // One value and, when it is an open object or array, everything under it.
   function branch(node, key, path, state, last) {
     const item = element('div', 'jnode');
+    item.dataset.path = path;
+
     const label = key === null ? [] : [element('bdi', 'jkey', key), element('span', 'jp', ': ')];
     const comma = () => (last ? [] : [element('span', 'jp', ',')]);
 
@@ -219,10 +266,14 @@
     return item;
   }
 
-  // focused, changed, remove and leave(-1 | 1) are how the block talks to the note around it.
-  function render(block, { focused, changed, remove, leave }) {
+  // How many rows a file shows when it opens, and at most after "Expand all".
+  const FIRST_ROWS = 200;
+  const ALL_ROWS = 5000;
+
+  // focused, changed, remove and leave(-1 | 1) are how the block talks to the note around it. A file fills its
+  // whole tab: it opens unfolded and can unfold or fold everything.
+  function render(block, { focused, changed, remove, leave, full = false }) {
     const state = seen.get(block) ?? { view: null, open: new Map(), limits: new Map() };
-    seen.set(block, state);
 
     const wrap = element('div', 'jsonblock');
     wrap.dir = 'ltr';
@@ -244,6 +295,13 @@
 
     let result;
 
+    const unfold = limit => {
+      state.open.clear();
+      state.limits.clear();
+
+      if (full && result.ok) for (const path of expansion(result.node, limit)) state.open.set(path, true);
+    };
+
     const check = () => {
       result = parse(input.value);
       treeTab.disabled = format_.disabled = !result.ok;
@@ -255,26 +313,34 @@
       }
     };
 
+    // In a file the box is as tall as its text. Older web views need help with that.
+    const grow = () => {
+      if (full && input.isConnected) fit(input);
+    };
+
     const show = view => {
       state.view = view;
 
       const asTree = view === 'tree' && result.ok;
-      tree.hidden = !asTree;
+      tree.hidden = expand.hidden = collapse.hidden = !asTree;
       input.hidden = asTree;
+      if (!full) expand.hidden = collapse.hidden = true;
 
       treeTab.setAttribute('aria-pressed', String(asTree));
       textTab.setAttribute('aria-pressed', String(!asTree));
       tree.replaceChildren();
 
       if (asTree) tree.append(branch(result.node, null, '', state, true));
+      else grow();
+
+      window.yadFind?.refresh();
     };
 
     const edit = text => {
       input.value = block.json = text;
-      state.open.clear();
-      state.limits.clear();
       changed();
       check();
+      unfold(FIRST_ROWS);
     };
 
     const treeTab = button('jtab', 'json.tree', () => show('tree'));
@@ -283,6 +349,14 @@
       show('text');
       input.focus();
     });
+
+    const refold = limit => () => {
+      unfold(limit);
+      show('tree');
+    };
+
+    const expand = button('jact', 'json.expand', refold(ALL_ROWS));
+    const collapse = button('jact', 'json.collapse', refold(0));
 
     const format_ = button('jact', 'json.format', () => {
       edit(format(result.node));
@@ -296,7 +370,13 @@
     const drop = button('jact rm', 'json.delete', remove);
     drop.hidden = !remove;
 
-    input.oninput = () => edit(input.value);
+    // Find and replace can change the text while the tree is showing.
+    input.oninput = () => {
+      edit(input.value);
+
+      if (!tree.hidden) show('tree');
+      else grow();
+    };
 
     input.onkeydown = e => {
       if (e.isComposing || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -314,25 +394,81 @@
       if (step && leave(step)) e.preventDefault();
     };
 
-    bar.append(element('span', 'jname', 'JSON'), treeTab, textTab, format_, copy, drop);
+    bar.append(element('span', 'jname', 'JSON'), treeTab, textTab, expand, collapse, format_, copy, drop);
     wrap.append(bar, tree, input, error);
 
     check();
+
+    if (!seen.has(block)) unfold(FIRST_ROWS);
+
+    seen.set(block, state);
     show(state.view ?? (result.ok ? 'tree' : 'text'));
 
     const enter = dir => {
       if (input.hidden) {
-        tree.focus();
+        tree.focus({ preventScroll: full });
         return;
       }
 
-      input.focus();
+      input.focus({ preventScroll: full });
 
       const at = dir > 0 ? 0 : input.value.length;
       input.setSelectionRange(at, at);
     };
 
-    return { element: wrap, enter };
+    const clearMarks = () => {
+      for (const el of tree.querySelectorAll('.jhit')) el.classList.remove('jhit', 'now');
+    };
+
+    // What find.js uses while the tree covers the text.
+    input.yadTree = {
+      element: tree,
+      showText: () => show('text'),
+      search: test => search(result.node, test),
+      clear: clearMarks,
+
+      // Marks the matches and, on request, opens whatever hides the current one. Returns that one's element.
+      mark(hits, now, reveal) {
+        if (now && reveal) {
+          const steps = now.path.split('/').slice(1);
+
+          steps.forEach((step, i) => {
+            const parent = steps
+              .slice(0, i)
+              .map(s => '/' + s)
+              .join('');
+
+            state.open.set(parent, true);
+
+            const page = Math.ceil((Number(step) + 1) / PAGE) * PAGE;
+            state.limits.set(parent, Math.max(page, state.limits.get(parent) ?? PAGE));
+          });
+
+          if (!tree.querySelector(`[data-path="${now.path}"]`))
+            tree.replaceChildren(branch(result.node, null, '', state, true));
+        }
+
+        clearMarks();
+
+        const items = new Map([...tree.querySelectorAll('.jnode')].map(item => [item.dataset.path, item]));
+        let current = null;
+
+        for (const hit of hits) {
+          const row = items.get(hit.path)?.firstElementChild;
+          const el = row?.querySelector(hit.key ? '.jkey' : 'bdi:not(.jkey, .jsum)');
+
+          el?.classList.add('jhit');
+
+          if (hit === now) current = el;
+        }
+
+        current?.classList.add('now');
+
+        return current;
+      },
+    };
+
+    return { element: wrap, enter, grow };
   }
 
   window.yadJson = Object.assign(api, { render });

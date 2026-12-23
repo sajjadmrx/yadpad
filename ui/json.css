@@ -158,3 +158,89 @@ article .jsonblock textarea.jtext {
 section.focus:has(.jsonblock:focus-within) {
   mask-image: none;
 }
+
+/* A match of the find bar. */
+.jhit {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+}
+
+.jhit.now {
+  outline: 1.5px solid var(--accent);
+}
+
+/* A JSON file is a viewer: it takes the whole tab, and the writing tools step aside. The tab scrolls as one
+   page under its toolbar, so the find bar can bring a match into view. */
+section:has(> article.viewer) {
+  mask-image: none;
+}
+
+section:not(.focus) article.viewer,
+section.focus article.viewer,
+html.phone section:not(.focus) article.viewer,
+html.phone section.focus article.viewer {
+  width: 100%;
+  min-height: 100%;
+  padding: 0;
+}
+
+article.viewer .jsonblock {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  font-size: max(14px, 0.56em);
+}
+
+article.viewer .jbar {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: 7px 16px;
+  border-bottom: 1px solid var(--edge);
+  background: var(--bg);
+  scrollbar-width: none;
+}
+
+article.viewer .jbar > * {
+  flex: none;
+}
+
+article.viewer .jtree,
+article.viewer .jsonblock textarea.jtext {
+  max-height: none;
+  overflow: visible;
+  padding: 14px 20px 40px;
+}
+
+article.viewer .jsonblock textarea.jtext {
+  overflow: hidden;
+}
+
+article.viewer .jtree:focus-visible {
+  box-shadow: none;
+}
+
+article.viewer .jerror {
+  position: sticky;
+  bottom: 0;
+  background: var(--bg);
+}
+
+article.viewer button.jtoggle:hover {
+  background: var(--tint);
+}
+
+body.viewer #tools:not(:has(#voicebar:not([hidden]))) {
+  display: none;
+}
+
+body.viewer main {
+  padding-bottom: 0;
+}
+
+html.phone body.viewer main {
+  bottom: 0;
+}

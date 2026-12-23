@@ -285,13 +285,64 @@ pub async fn pick_open(app: AppHandle, db: State<'_, Db>) -> ResultS<Vec<String>
     Ok(paths)
 }
 
+const SAVE_TYPES: [(&str, &[&str]); 4] = [
+    ("Text", &["txt", "md", "markdown", "log", "srt", "vtt"]),
+    (
+        "Data",
+        &[
+            "json", "geojson", "jsonl", "ndjson", "jsonc", "json5", "yaml", "yml", "toml", "xml",
+            "csv", "tsv",
+        ],
+    ),
+    ("Settings", &["ini", "cfg", "conf", "properties", "env"]),
+    ("Code", &["html", "css", "js", "ts", "py", "sql"]),
+];
+
+/// The kinds offered when saving. Windows adds the first extension of the first kind to a name whose own
+/// extension it does not know, so the file's own extension has to lead.
+fn save_filters(name: &str) -> Vec<(String, Vec<String>)> {
+    let own = Path::new(name)
+        .extension()
+        .map(|e| e.to_string_lossy().to_lowercase());
+
+    let mut filters: Vec<(String, Vec<String>)> = SAVE_TYPES
+        .iter()
+        .map(|(title, list)| {
+            (
+                title.to_string(),
+                list.iter().map(|e| e.to_string()).collect(),
+            )
+        })
+        .collect();
+
+    let Some(own) = own else {
+        return filters;
+    };
+
+    match filters.iter().position(|(_, list)| list.contains(&own)) {
+        Some(at) => {
+            let (title, mut list) = filters.remove(at);
+            list.retain(|e| *e != own);
+            list.insert(0, own);
+            filters.insert(0, (title, list));
+        }
+        None => filters.insert(0, (own.to_uppercase(), vec![own])),
+    }
+
+    filters
+}
+
 #[tauri::command]
 pub async fn pick_save(app: AppHandle, db: State<'_, Db>, name: String) -> ResultS<Option<String>> {
-    let picked = app
-        .dialog()
-        .file()
+    let mut dialog = app.dialog().file();
+
+    for (title, extensions) in save_filters(&name) {
+        let extensions: Vec<&str> = extensions.iter().map(String::as_str).collect();
+        dialog = dialog.add_filter(title, &extensions);
+    }
+
+    let picked = dialog
         .set_file_name(name)
-        .add_filter("Text", &["txt", "md", "json", "log"])
         .add_filter("*", &["*"])
         .blocking_save_file();
 
@@ -349,6 +400,21 @@ mod tests {
         fs::write(&path, bytes).unwrap();
 
         path
+    }
+
+    #[test]
+    fn saving_keeps_the_files_own_extension_first() {
+        let first = |name: &str| {
+            let (title, list) = save_filters(name).remove(0);
+
+            (title, list[0].clone())
+        };
+
+        assert_eq!(first("note.txt"), ("Text".into(), "txt".into()));
+        assert_eq!(first("Cargo.TOML"), ("Data".into(), "toml".into()));
+        assert_eq!(first("shader.glsl"), ("GLSL".into(), "glsl".into()));
+        assert_eq!(first("README"), ("Text".into(), "txt".into()));
+        assert_eq!(save_filters("a.yml")[0].1.len(), SAVE_TYPES[1].1.len());
     }
 
     #[test]

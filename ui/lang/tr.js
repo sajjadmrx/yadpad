@@ -349,6 +349,8 @@ yadLocales.tr = { name: 'Türkçe', dir: 'ltr', strings: {
   'blk.json': 'JSON',
   'json.tree': 'Ağaç',
   'json.text': 'Metin',
+  'json.expand': 'Tümünü aç',
+  'json.collapse': 'Tümünü kapat',
   'json.format': 'Biçimlendir',
   'json.copy': 'Kopyala',
   'json.copied': 'Kopyalandı',

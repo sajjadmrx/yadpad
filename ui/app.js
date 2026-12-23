@@ -77,6 +77,7 @@ async function closeOtherTabs(i){
 }
 function tools(){
  document.body.classList?.toggle('file',!!note().file);
+ document.body.classList?.toggle('viewer',!!note().file&&!state.other&&window.yadFiles.isJson(note().file.path));
  $('align').classList.toggle('on',!!note().centered);
  $('align').ariaPressed=String(!!note().centered);
  $('align').title=$('align').ariaLabel=note().centered?tr('tools.uncenter'):tr('tools.center');
@@ -255,7 +256,8 @@ const editorTarget=t=>t?.matches?.('main textarea')?t:null;
 document.addEventListener('keydown',e=>{
  if(e.defaultPrevented||!(e.ctrlKey||e.metaKey)||e.altKey||document.querySelector('dialog[open]'))return;
  const redo=(e.code==='KeyZ'&&e.shiftKey)||(e.code==='KeyY'&&!e.shiftKey),undo=e.code==='KeyZ'&&!e.shiftKey;
- const t=editorTarget(e.target)||(e.target===document.body?active:null);
+ // A JSON tree or its buttons can have the focus while the text box is hidden.
+ const t=editorTarget(e.target)||e.target.closest?.('main .jsonblock')?.querySelector('textarea')||(e.target===document.body?active:null);
  if(!(undo||redo)||!t)return;
  e.preventDefault();travel(t,redo)
 },true);

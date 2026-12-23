@@ -44,8 +44,9 @@ On a Mac with an M1 or newer, take `mac-apple-silicon.dmg`. On an older one, tak
 Every system comes with a notepad, and most of us never look for another one. Yadpad opens as simply and
 does the same job, then goes further:
 
-- **It opens the same files.** Open and save `.txt`, `.md`, `.log` and `.json` files with Ctrl+S as usual,
-  and make Yadpad your default app for them.
+- **It opens the same files, and more.** Text, Markdown, logs, settings files, YAML, TOML, XML, CSV and other
+  plain text open and save with Ctrl+S as usual. You can make Yadpad your default app for them.
+- **JSON files open as a viewer.** The tab shows the file as a tree you can fold and search.
 - **Notes don't need a file.** Start typing and it's saved. Every note stays searchable, and a deleted one
   can be restored for 30 days.
 - **It does more than plain text.** Checklists, tables, pictures, reminders, voice typing and readable JSON

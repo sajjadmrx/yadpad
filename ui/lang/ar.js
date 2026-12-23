@@ -349,6 +349,8 @@ yadLocales.ar = { name: 'العربية', dir: 'rtl', strings: {
   'blk.json': 'JSON',
   'json.tree': 'شجرة',
   'json.text': 'نص',
+  'json.expand': 'توسيع الكل',
+  'json.collapse': 'طي الكل',
   'json.format': 'تنسيق',
   'json.copy': 'نسخ',
   'json.copied': 'تم النسخ',

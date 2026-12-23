@@ -1,5 +1,15 @@
 {
   "bundle": {
+    "fileAssociations": [
+      { "ext": ["txt"], "name": "Text document", "role": "Editor", "mimeType": "text/plain" },
+      { "ext": ["md", "markdown"], "name": "Markdown document", "role": "Editor", "mimeType": "text/markdown" },
+      { "ext": ["log"], "name": "Log file", "role": "Editor", "mimeType": "text/plain" },
+      { "ext": ["json"], "name": "JSON document", "role": "Editor", "mimeType": "application/json" },
+      { "ext": ["ini", "cfg", "conf"], "name": "Settings file", "role": "Editor", "mimeType": "text/plain" }
+    ],
+    "windows": {
+      "nsis": { "installerHooks": "windows/file-types.nsh" }
+    },
     "resources": {
       "redist/vulkan-1.dll": "redist/vulkan-1.dll",
       "redist/NOTICE.txt": "redist/NOTICE.txt"

@@ -14,6 +14,8 @@ test('a file tab keeps what is needed to write the file back unchanged', () => {
   assert.equal(F.label(n), '• config.JSON');
   assert.equal(F.isJson(data.path), true);
   assert.equal(F.isJson('/home/a.json.txt'), false);
+  assert.equal(F.isJson('content://x/1#/map.geojson'), true);
+  assert.equal(F.isJson('a.jsonl'), false);
   assert.equal(F.name('/home/x/a.txt'), 'a.txt');
 });
 

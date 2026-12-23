@@ -80,3 +80,32 @@ test('a paste is taken as JSON only when it is clearly a document', () => {
 
   assert.equal(J.detect('\r\n{\r\n"a":1\r\n}\r\n'), '{\n"a":1\n}');
 });
+
+test('a small document opens fully and a large one only as far as fits', () => {
+  const small = J.parse('{"a":{"b":[1,2]},"c":{}}').node;
+
+  assert.deepEqual(J.expansion(small, 200), ['', '/0', '/0/0']);
+
+  const wide = J.parse(JSON.stringify({ big: Array(300).fill(0), little: { x: 1 } })).node;
+
+  assert.deepEqual(J.expansion(wide, 200), ['', '/1']);
+  assert.deepEqual(J.expansion(J.parse('5').node, 200), []);
+});
+
+test('searching a tree finds keys and values in reading order, closed parts included', () => {
+  const { node } = J.parse('{"name":"Ada","list":[{"name":"x"},"named"],"n":12}');
+
+  assert.deepEqual(
+    J.search(node, text => text.includes('name')),
+    [
+      { path: '/0', key: true },
+      { path: '/1/0/0', key: true },
+      { path: '/1/1', key: false },
+    ],
+  );
+
+  assert.deepEqual(
+    J.search(node, text => text.includes('12')),
+    [{ path: '/2', key: false }],
+  );
+});

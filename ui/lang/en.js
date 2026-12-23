@@ -349,6 +349,8 @@ yadLocales.en = { name: 'English', dir: 'ltr', strings: {
   'blk.json': 'JSON',
   'json.tree': 'Tree',
   'json.text': 'Text',
+  'json.expand': 'Expand all',
+  'json.collapse': 'Collapse all',
   'json.format': 'Format',
   'json.copy': 'Copy',
   'json.copied': 'Copied',

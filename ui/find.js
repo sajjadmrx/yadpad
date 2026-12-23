@@ -68,14 +68,28 @@
 
   const fields = () => [...document.querySelectorAll('main section[data-note="' + note().id + '"] article textarea')];
 
+  // A JSON block that shows its tree is searched there, since its text box is out of sight.
+  const treeOf = t => (t.hidden ? t.yadTree : undefined);
+
   function search(from) {
     const query = el('findtext').value;
-    hits = fields().flatMap(t => matches(t.value, query).map(([a, b]) => ({ t, a, b })));
+    const has = text => matches(text, query).length > 0;
+
+    hits = fields().flatMap(t => {
+      const inTree = treeOf(t)?.search(has);
+
+      if (inTree) return inTree.map(hit => ({ ...hit, t, a: 0, b: 0 }));
+
+      return matches(t.value, query).map(([a, b]) => ({ t, a, b }));
+    });
+
     at = hits.length ? Math.max(0, from ? hits.findIndex(from) : Math.min(at, hits.length - 1)) : -1;
   }
 
   function clear() {
     for (const layer of document.querySelectorAll('.findlayer')) layer.remove();
+
+    for (const t of document.querySelectorAll('textarea.jtext')) t.yadTree?.clear();
   }
 
   // A copy of each matching box's text, drawn over it, with only the marks visible.
@@ -86,6 +100,12 @@
     let shown;
 
     for (const t of new Set(painted.map(h => h.t))) {
+      if (treeOf(t)) {
+        const mine = painted.filter(h => h.t === t);
+        shown = treeOf(t).mark(mine, mine.includes(hits[at]) ? hits[at] : null, reveal) ?? shown;
+        continue;
+      }
+
       const style = getComputedStyle(t);
       const layer = document.createElement('div');
       layer.className = 'findlayer';
@@ -167,7 +187,17 @@
     save();
   }
 
+  // Replacing works on text, so trees make way for it.
+  function leaveTrees() {
+    const trees = fields().map(treeOf).filter(Boolean);
+    for (const tree of trees) tree.showText();
+
+    return trees.length > 0;
+  }
+
   function replaceOne() {
+    if (leaveTrees()) return show(true);
+
     const hit = hits[at];
 
     if (!hit) return;
@@ -179,6 +209,8 @@
   }
 
   function replaceAll() {
+    leaveTrees();
+
     const query = el('findtext').value;
     const by = el('replacetext').value;
     const formatted = note().marks?.some(runs => runs?.length);
@@ -205,6 +237,8 @@
     el('replacerow').hidden = !withReplace && el('replacerow').hidden;
     el('findtoggle').setAttribute('aria-expanded', String(!el('replacerow').hidden));
 
+    if (!el('replacerow').hidden) leaveTrees();
+
     if (picked && !picked.includes('\n')) el('findtext').value = picked;
 
     el('findtext').focus();
@@ -221,7 +255,8 @@
     hits = [];
     at = -1;
 
-    if (hit?.t.isConnected) {
+    if (hit?.t.isConnected && treeOf(hit.t)) treeOf(hit.t).element.focus({ preventScroll: true });
+    else if (hit?.t.isConnected) {
       hit.t.focus({ preventScroll: true });
       hit.t.setSelectionRange(hit.a, hit.b);
     } else active?.focus({ preventScroll: true });
@@ -250,6 +285,8 @@
     el('findtoggle').onclick = () => {
       el('replacerow').hidden = !el('replacerow').hidden;
       el('findtoggle').setAttribute('aria-expanded', String(!el('replacerow').hidden));
+
+      if (!el('replacerow').hidden && leaveTrees()) show(true);
     };
 
     el('findbar').onkeydown = e => {

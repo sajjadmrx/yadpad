@@ -25,9 +25,18 @@
     "active": true,
     "fileAssociations": [
       { "ext": ["txt"], "name": "Text document", "role": "Editor", "mimeType": "text/plain" },
-      { "ext": ["md"], "name": "Markdown document", "role": "Editor", "mimeType": "text/markdown" },
+      { "ext": ["md", "markdown"], "name": "Markdown document", "role": "Editor", "mimeType": "text/markdown" },
       { "ext": ["log"], "name": "Log file", "role": "Editor", "mimeType": "text/plain" },
-      { "ext": ["json"], "name": "JSON document", "role": "Editor", "mimeType": "application/json" }
+      { "ext": ["json"], "name": "JSON document", "role": "Editor", "mimeType": "application/json" },
+      { "ext": ["ini", "cfg", "conf"], "name": "Settings file", "role": "Editor", "mimeType": "text/plain" },
+      { "ext": ["geojson"], "name": "GeoJSON document", "role": "Editor", "mimeType": "application/geo+json", "rank": "Alternate" },
+      { "ext": ["jsonl", "ndjson"], "name": "JSON Lines document", "role": "Editor", "mimeType": "application/x-ndjson", "rank": "Alternate" },
+      { "ext": ["yaml", "yml"], "name": "YAML document", "role": "Editor", "mimeType": "application/yaml", "rank": "Alternate" },
+      { "ext": ["toml"], "name": "TOML document", "role": "Editor", "mimeType": "application/toml", "rank": "Alternate" },
+      { "ext": ["xml"], "name": "XML document", "role": "Editor", "mimeType": "application/xml", "rank": "Alternate" },
+      { "ext": ["csv"], "name": "CSV document", "role": "Editor", "mimeType": "text/csv", "rank": "Alternate" },
+      { "ext": ["tsv"], "name": "TSV document", "role": "Editor", "mimeType": "text/tab-separated-values", "rank": "Alternate" },
+      { "ext": ["srt"], "name": "Subtitles", "role": "Editor", "mimeType": "application/x-subrip", "rank": "Alternate" }
     ],
     "targets": "all",
     "macOS": { "minimumSystemVersion": "10.15", "signingIdentity": "-", "hardenedRuntime": false },

@@ -349,6 +349,8 @@ yadLocales.fa = { name: 'فارسی', dir: 'rtl', strings: {
   'blk.json': 'JSON',
   'json.tree': 'درختی',
   'json.text': 'متن',
+  'json.expand': 'باز کردن همه',
+  'json.collapse': 'بستن همه',
   'json.format': 'مرتب کن',
   'json.copy': 'کپی',
   'json.copied': 'کپی شد',

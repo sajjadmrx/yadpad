@@ -3,7 +3,8 @@
 
   // File tabs: a note with a `file` field holds one plain string and is written back only on request.
   const name = path => path.split(/[\\/]/).pop();
-  const isJson = path => /\.json$/i.test(path);
+  // Files that are JSON inside, whatever they are called. Variants with comments or one value per line stay text.
+  const isJson = path => /\.(json|geojson|topojson|jsonld|webmanifest|har|ipynb)$/i.test(path);
   const label = n => (n.file.dirty ? '• ' : '') + name(n.file.path);
 
   const fileNote = (data, base) => ({
@@ -95,9 +96,12 @@
         },
         changed: () => edited(n),
         leave: () => false,
+        full: true,
       });
 
+      article.classList.add('viewer');
       article.append(view.element);
+      view.grow();
       if (isCurrent) view.enter(1);
       return;
     }
